@@ -1,0 +1,137 @@
+---
+name: create-pr
+description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; labels (feature/task/bug/chore plus a base-branch label such as develop/staging/main/master) are created with the right colors and attached. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
+---
+
+# create-pr
+
+Turn the current branch's work into a clean commit and a well-formed GitHub PR. The team wants every commit and PR to look the same so history is scannable and PRs can be filtered by label. So: **suggest first, let the user confirm, then act.** Committing, pushing and opening a PR are visible to other people, so never do them before the user has seen the exact text.
+
+Reply in the language the user writes in (often Vietnamese), but write commit messages, PR titles and labels in English. Write the PR description in the language of the PR template (English if the template has no clear language).
+
+## Workflow
+
+### 1. Look at what changed
+
+Run these (read-only) to understand the work:
+
+```bash
+git status --short
+git branch --show-current
+git diff --stat HEAD            # uncommitted work
+git log --oneline <base>..HEAD  # commits already on the branch
+git diff <base>...HEAD --stat   # what the PR will contain
+```
+
+- Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides a label.
+- If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
+- Read the actual diff when the stat isn't enough to name the scope or explain the *why*.
+
+### 2. Suggest the commit message
+
+Format: `type(scope): subject`
+
+| type | use for |
+|------|---------|
+| feat | new user-facing capability |
+| fix | bug fix |
+| refactor | restructure without behavior change |
+| perf | performance improvement |
+| docs | documentation only |
+| test | adding/fixing tests |
+| style | formatting, no logic change |
+| build / ci | build system, dependencies, pipelines |
+| chore | tooling, config, housekeeping |
+
+Rules: subject is lowercase, imperative ("add", not "added"), no trailing period, ideally ≤ 72 chars total. `scope` is the module/feature/area touched (`checkout`, `api`, `auth`) — short, one word if possible; omit the parentheses when no scope fits. Describe the intent, not the file list.
+
+```
+feat(checkout): support Apple Pay
+fix(api): handle timeout when calling payment gateway
+```
+
+Offer 1 best suggestion plus 1–2 alternatives when the type or scope is genuinely ambiguous. If the change mixes unrelated concerns (e.g. a feature plus an unrelated dependency bump), suggest splitting into separate commits. Add a body only when the *why* isn't obvious from the subject. Mark breaking changes with `!` (`feat(api)!: ...`) and a `BREAKING CHANGE:` footer.
+
+### 3. Suggest the PR title
+
+The PR title uses a different style from the commit message: a readable sentence led by a bracketed kind tag, not `type(scope):`.
+
+Format: `[Kind] Subject`
+
+- `Kind` is one of `Feature`, `Bug`, `Task`, `Chore` — the same kind as the PR's kind label (step 5), capitalized.
+- `Subject` starts with a capital letter, uses the imperative ("Add", "Fix", "Update"), says what the PR delivers in plain words, and has no trailing period. No scope in parentheses. Keep the whole title under ~72 characters.
+
+```
+[Feature] Add Apple Pay support to checkout
+[Bug] Fix timeout when calling payment gateway
+[Chore] Update eslint and prettier config
+[Task] Refactor checkout state handling
+```
+
+With a single commit, derive the title from it; with several, write one title that covers the whole PR using the dominant kind. Because the kind tag and the kind label come from the same decision, decide the kind once and reuse it.
+
+### 4. Write the PR description from the template
+
+Read `.github/pull_request_template.md` (also try `.github/PULL_REQUEST_TEMPLATE.md`, `docs/pull_request_template.md` and the repo root). Keep every heading and checkbox from the template in its original order, and fill each section from the real diff and commits — don't invent test results or tick checklist boxes you haven't verified (leave unverified boxes unchecked and tell the user). Link issues the work closes (`Closes #123`) when a number appears in the branch name or commits. Templates often put guidance under a heading as HTML comments or `>` quote lines ("Describe what it implement"): replace that guidance with your content, but keep notes that apply to the whole section (like a "Note: developer is responsible for…" line under Checklist). Where the template has link placeholders such as `[Task/Bug URL]()`, fill in a real URL if the branch, commits or the user gave one, otherwise leave the placeholder for the author. Write "N/A" for sections that don't apply (e.g. Screenshots for a backend-only change).
+
+Long checklists (performance, security, UI/UX…) are the author's attestation, not yours. Tick only what you actually observed in this session (for example tests you ran, or a diff that plainly contains no secrets); leave everything else unchecked and mention to the user that they still need to go through it.
+
+If no template exists, say so, and use this minimal structure instead (then offer to save it as `.github/pull_request_template.md`):
+
+```markdown
+## Summary
+## Changes
+## How to test
+## Checklist
+```
+
+### 5. Pick the labels
+
+Every PR gets **two labels**: one for the kind of work and one for the branch it targets.
+
+**Kind label** (derived from the commit type; it is also the `[Kind]` tag of the PR title):
+
+| Label | Color | Use for types |
+|-------|-------|---------------|
+| feature | #0e8a16 | feat |
+| task | #0e8a16 | refactor, perf, test, docs — planned work that is neither a new feature nor a fix |
+| bug | #d93f0b | fix |
+| chore | #bfd4f2 | chore, build, ci, style |
+
+**Base-branch label**:
+
+| Target branch | Label | Color |
+|---------------|-------|-------|
+| develop | develop | #1d76db |
+| staging, stg | staging | #5319e7 |
+| main | main | #d93f0b |
+| master | master | #d93f0b |
+
+Any other target branch (release/*, feature branches): add only the kind label. If the type mapping is unclear (e.g. a `docs` change that the team treats as a chore), pick the closest one and mention the alternative in your suggestion.
+
+### 6. Confirm, then execute
+
+Show the user one compact summary and wait for a yes (they may edit any part):
+
+- commit message (and which files get staged)
+- base ← head branches
+- PR title (`[Kind] Subject`)
+- PR description (full text)
+- labels
+
+After approval:
+
+1. Commit (`git commit -m ...`; use a HEREDOC for multi-line messages).
+2. Push the branch if it isn't on the remote: `git push -u origin <branch>`.
+3. Ensure labels exist with the right colors (idempotent — creates or updates):
+   ```bash
+   bash <skill-dir>/scripts/ensure-labels.sh feature develop
+   ```
+   `<skill-dir>` is this skill's folder (`.claude/skills/create-pr`).
+4. Write the description to a temp file and create the PR:
+   ```bash
+   gh pr create --base <base> --title "<title>" --body-file <file> --label <kind> --label <base-label>
+   ```
+5. Report the PR URL and the labels applied. If `gh` isn't installed or authenticated, give the user the title, body and labels to paste and say what to run (`gh auth login`).
+
+If the user only asked for a commit message or PR text ("gợi ý thôi"), stop after step 4 and don't touch git or GitHub.
