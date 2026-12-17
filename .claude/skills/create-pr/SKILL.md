@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; labels (feature/task/bug/chore plus a base-branch label such as develop/staging/main/master) are created with the right colors and attached. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
+description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; labels (feature/task/bug/chore plus a base-branch label for develop/staging; none for main/master) are created with the right colors and attached. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
 ---
 
 # create-pr
@@ -23,7 +23,7 @@ git log --oneline <base>..HEAD  # commits already on the branch
 git diff <base>...HEAD --stat   # what the PR will contain
 ```
 
-- Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides a label.
+- Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
 - Read the actual diff when the stat isn't enough to name the scope or explain the *why*.
 
@@ -87,7 +87,7 @@ If no template exists, say so, and use this minimal structure instead (then offe
 
 ### 5. Pick the labels
 
-Every PR gets **two labels**: one for the kind of work and one for the branch it targets.
+Every PR gets a **kind label**, plus a **base-branch label** when it targets `develop` or `staging`. PRs into `main`/`master` get only the kind label.
 
 **Kind label** (derived from the commit type; it is also the `[Kind]` tag of the PR title):
 
@@ -104,10 +104,8 @@ Every PR gets **two labels**: one for the kind of work and one for the branch it
 |---------------|-------|-------|
 | develop | develop | #1d76db |
 | staging, stg | staging | #5319e7 |
-| main | main | #d93f0b |
-| master | master | #d93f0b |
 
-Any other target branch (release/*, feature branches): add only the kind label. If the type mapping is unclear (e.g. a `docs` change that the team treats as a chore), pick the closest one and mention the alternative in your suggestion.
+`main` and `master` get no base-branch label (the kind label is enough). Any other target branch (release/*, feature branches): add only the kind label. If the type mapping is unclear (e.g. a `docs` change that the team treats as a chore), pick the closest one and mention the alternative in your suggestion.
 
 ### 6. Confirm, then execute
 
