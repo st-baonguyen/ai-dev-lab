@@ -30,7 +30,7 @@ Hiện trạng repo:
 - Chạy `/init`, tạo `CLAUDE.md` gồm `@AGENTS.md` + chỉ những gì code không tự nói được (lệnh pnpm, Prisma output ở `generated/prisma`, DB port 5433, quy ước commit). Cắt bỏ phần lặp README.
 - 3 scoped rules `.claude/rules/`: `app-router.md` (paths `app/**`), `prisma.md` (paths `prisma/**`, `core/db/**`), `testing.md` (paths `**/*.test.ts`). Mỗi rule ghi lỗi mà nó ngăn.
 - Skills: giữ 4 skill hiện có, rà lại description cho rõ trigger; thêm 1 skill lặp lại nhiều nhất (vd `add-prisma-model` hoặc `write-test`).
-- Bằng chứng: PR agent-assisted đầu tiên; đếm review comment về convention (< 1/PR).
+- Bằng chứng: PR agent-assisted đầu tiên merge trong 1 ngày. (2026-12-21: bỏ metric "< 1 review comment về convention/PR" khỏi L1.)
 
 **L2 — Advanced setup**
 - `.devcontainer/devcontainer.json` dựa trên cùng image Node 26-alpine của `Dockerfile`, dùng service `db` trong `docker-compose.yml`; không mount `.env` production, không credential thật.
