@@ -27,8 +27,8 @@ Hiện trạng repo:
 ### Phase 1 · Foundation
 
 **L1 — Basic setup**
-- Chạy `/init`, tạo `CLAUDE.md` gồm `@AGENTS.md` + chỉ những gì code không tự nói được (lệnh pnpm, Prisma output ở `app/generated/prisma`, DB port 5433, quy ước commit). Cắt bỏ phần lặp README.
-- 3 scoped rules `.claude/rules/`: `app-router.md` (paths `app/**`), `prisma.md` (paths `prisma/**`, `lib/prisma.ts`), `testing.md` (paths `**/*.test.ts`). Mỗi rule ghi lỗi mà nó ngăn.
+- Chạy `/init`, tạo `CLAUDE.md` gồm `@AGENTS.md` + chỉ những gì code không tự nói được (lệnh pnpm, Prisma output ở `generated/prisma`, DB port 5433, quy ước commit). Cắt bỏ phần lặp README.
+- 3 scoped rules `.claude/rules/`: `app-router.md` (paths `app/**`), `prisma.md` (paths `prisma/**`, `core/db/**`), `testing.md` (paths `**/*.test.ts`). Mỗi rule ghi lỗi mà nó ngăn.
 - Skills: giữ 4 skill hiện có, rà lại description cho rõ trigger; thêm 1 skill lặp lại nhiều nhất (vd `add-prisma-model` hoặc `write-test`).
 - Bằng chứng: PR agent-assisted đầu tiên; đếm review comment về convention (< 1/PR).
 

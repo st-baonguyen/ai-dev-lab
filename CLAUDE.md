@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+## What this repo is
+
+A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is still the create-next-app starter plus a sample Prisma schema (`User`, `Post`); most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and `docs/ai-levels/CHECKLIST.md` (English, what counts as done).
+
+## Commands
+
+pnpm only (`packageManager: pnpm@10.24.0`). `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` (3 days), so a package version published more recently will fail to install: pick an older version rather than working around it.
+
+```bash
+pnpm dev                       # next dev on :3000
+pnpm build                     # next build (output: standalone)
+pnpm lint                      # eslint, flat config (eslint-config-next core-web-vitals + typescript)
+pnpm exec tsc --noEmit         # typecheck; needs the Prisma client generated first
+
+docker compose up -d db        # Postgres 17 on host port 5433 (override with DB_PORT)
+pnpm prisma generate           # regenerate client after any schema change
+pnpm prisma migrate dev        # create/apply migrations
+pnpm prisma db seed            # runs `tsx prisma/seed.ts` (configured in prisma.config.ts)
+docker compose up --build      # full stack: db -> migrate (one-shot) -> app
+```
+
+There is no test runner yet (Vitest/Playwright arrive at L5/L6 per the plan).
+
+## Architecture notes that need more than one file to see
+
+- **Prisma 7, not 6.** Datasource URL lives in `prisma.config.ts` (loaded via `dotenv/config`), not in `schema.prisma`. The generator is `prisma-client` with output `generated/prisma` at the repo root (git-ignored, kept out of the `app/` routing folder), so import from `@/generated/prisma/client` (server) or `@/generated/prisma/browser` (client code), never `@prisma/client`. The client is constructed with the `@prisma/adapter-pg` driver adapter.
+- **One client instance:** app code imports the singleton default export from `core/db/prisma.ts` (`server-only`, cached on `global` outside production), and only from Part 1 of a service in `core/services`. `prisma/seed.ts` builds its own client because it runs outside Next.
+- **No real auth yet:** `core/auth.ts` (when created from the `api-design` skill) returns no user, so protected endpoints answer 401. Outside production you can act as a seeded user by setting `DEV_ACTOR_ID` (and `DEV_ACTOR_ROLE=ADMIN`) in `.env.local`.
+- **Seed is not idempotent:** it `create`s users with unique emails, so a second run fails. Reset the DB or change it to `upsert` before re-seeding.
+- **Check `DATABASE_URL` before destructive Prisma commands.** `.env` may point at a hosted database rather than the local compose `db` (`postgresql://postgres:postgres@localhost:5433/ailab`). Do not run `migrate reset`, `db push` or the seed against a non-local URL without asking.
+- **Next.js 16 config** (`next.config.ts`): `cacheComponents` and `partialPrefetching` are on, which change how data fetching and caching behave in Server Components; check `node_modules/next/dist/docs/` before using caching, `fetch`, or dynamic APIs. Tailwind v4 is wired through the Turbopack CSS loader (`@tailwindcss/turbopack`), not PostCSS. Route props use the generated global types (`LayoutProps<"/">`, `PageProps<...>`).
+- **Docker build:** the `builder` stage runs `prisma generate` with a dummy `DATABASE_URL`, so nothing in the build may connect to the DB at build time. `.dockerignore` excludes `.env*`, `.claude` and `generated`.
+- `@/*` maps to the repo root (`tsconfig.json`).
+
+## Conventions
+
+- Commits: Conventional Commits `type(scope): subject` (e.g. `docs(ai-levels): ...`, `chore(tooling): ...`). PR titles: `[Feature] ...` / `[Task] ...` style, description from `.github/pull_request_template.md`, labels via the `create-pr` skill. Use that skill for any commit or PR.
+- Lab work: one level = one branch `chore/lN-<name>` + one PR. Record evidence in `docs/ai-levels/evidence/LN.md` (copy `_template.md`); tick a CHECKLIST box only once it has a link or a measured number, and update the README overview table and "Current level" when a level is reached.
+- Code layout and layer rules: `.claude/rules/architecture.md` (always loaded; adapts `docs/frontend-skill/` to the App Router), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI and TypeScript.
+- Project skills in `.claude/skills/`: `api-design`, `errors`, `database`, `components`, `typescript` (house conventions with verified templates), `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`. Use the Prisma skills rather than memory for Prisma 7 APIs.
+- Docs and plans may be written in Vietnamese; code, commit messages, PR titles and the checklist stay in English.
