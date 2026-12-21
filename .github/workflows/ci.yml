@@ -1,0 +1,100 @@
+# Each job is its own status check, so the ruleset can require them one by one.
+# Actions are pinned to full commit SHAs (tag in the comment): semgrep rule
+# github-actions-mutable-action-tag fails on tag-only pins, since a tag can be moved.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Code quality, whole repo
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+      - run: pnpm lint --max-warnings 0
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+
+  # Security
+  gitleaks:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" |
+            tar -xz gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      # --ignore-gitleaks-allow: a gitleaks:allow comment can't hide a secret.
+      - name: Scan commits
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            gitleaks git --log-opts="origin/$BASE_REF..HEAD" --ignore-gitleaks-allow --redact --no-banner --verbose
+          else
+            gitleaks git --ignore-gitleaks-allow --redact --no-banner --verbose
+          fi
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.182.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # --disable-nosem: a nosemgrep comment can't switch a rule off.
+      - run: >-
+          semgrep scan --error --metrics=off --disable-nosem
+          --config p/typescript --config p/react --config p/owasp-top-ten
+
+  # OSV-Scanner instead of Dependency Review: the repo is private, where Dependency
+  # Review needs GitHub Code Security. Fails only when the PR adds vulnerabilities.
+  osv-scanner:
+    # The reusable workflow checks out $GITHUB_BASE_REF, which only exists on PRs.
+    if: github.event_name == 'pull_request'
+    # The called workflow declares these permissions, so the calling job must grant them.
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      # Uploading to Code Scanning needs GitHub Advanced Security on private repos.
+      upload-sarif: false
