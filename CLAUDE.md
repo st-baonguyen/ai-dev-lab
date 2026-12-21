@@ -15,8 +15,9 @@ pnpm only (`packageManager: pnpm@10.24.0`). `pnpm-workspace.yaml` sets `minimumR
 ```bash
 pnpm dev                       # next dev on :3000
 pnpm build                     # next build (output: standalone)
-pnpm lint                      # eslint, flat config (eslint-config-next core-web-vitals + typescript)
-pnpm exec tsc --noEmit         # typecheck; needs the Prisma client generated first
+pnpm lint --max-warnings 0     # eslint, flat config (eslint-config-next core-web-vitals + typescript); CI fails on any warning
+pnpm format / format:check     # prettier write / check
+pnpm typecheck                 # next typegen && tsc --noEmit; needs the Prisma client generated first
 pnpm test                      # vitest run (unit tests, *.test.ts next to the code)
 pnpm test:watch                # vitest in watch mode
 
@@ -28,6 +29,15 @@ docker compose up --build      # full stack: db -> migrate (one-shot) -> app
 ```
 
 Unit tests use Vitest (`vitest.config.mts`, see the `testing` rule); Playwright and Stryker arrive at L6 per the plan.
+
+## Checks that will stop you (L5)
+
+Fix what a check reports; never switch it off. Details and evidence: `docs/ai-levels/evidence/L5.md`.
+
+- **Agent guards** (`.claude/settings.json`, `.claude/hooks/`): a Bash command that names an env file, `.git/hooks` or `.git/config` is blocked, so edit files with Edit and pass commit messages with `git commit -F <file>`. `rm -rf`, `git push --force`, `--no-verify` and writing `git config` are blocked. Editing `.claude/**`, `lefthook.yml` or `.github/**` asks the user first.
+- **Git hooks** (`lefthook.yml`, installed by `pnpm install`): pre-commit runs Prettier, ESLint and gitleaks on staged files; pre-push runs `pnpm typecheck` and `pnpm test`.
+- **No suppression comments:** ESLint ignores `eslint-disable` comments (`noInlineConfig`) and bans `@ts-ignore` / `@ts-expect-error` / `@ts-nocheck`; Semgrep ignores `nosemgrep`, gitleaks ignores `gitleaks:allow`.
+- **CI** (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test`, `build`, `gitleaks`, `semgrep`, `osv-scanner`. There is no `CODEOWNERS` (one-person repo). The `main` ruleset is not enabled yet (private repo on GitHub Free).
 
 ## Architecture notes that need more than one file to see
 
