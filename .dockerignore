@@ -12,7 +12,7 @@ README.md
 .agents
 .claude
 .windsurf
-app/generated
+generated
 *.tsbuildinfo
 npm-debug.log*
 .DS_Store
