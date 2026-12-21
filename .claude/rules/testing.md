@@ -8,9 +8,9 @@ paths:
 
 # Tests
 
-No test runner is installed yet: Vitest (unit) arrives at L5, Playwright (e2e) and Stryker (mutation) at L6. Do not install one as a side effect of another task; ask first.
+Unit tests run on Vitest (`pnpm test`, `pnpm test:watch`; config in `vitest.config.mts`: Node environment, `@/` alias, `server-only` stubbed so service files can be imported). Playwright (e2e) and Stryker (mutation) arrive at L6: do not install them, or any other test tool, as a side effect of another task; ask first.
 
-- Unit tests sit next to the code they test (`core/services/post.service.test.ts`); end-to-end tests live in `e2e/`. Prevents: tests nobody finds or runs.
+- Unit tests sit next to the code they test (`shared/utils/pagination.test.ts`, `core/services/post.service.test.ts`); end-to-end tests live in `e2e/`. Import `describe`, `it`, `expect` from `vitest` explicitly (no globals). Prevents: tests nobody finds or runs.
 - Test business rules (Part 2 of a service) as plain functions with plain values: no Prisma, no Next.js, no mocks. Prevents: tests that break on every query change and still prove nothing about the rule.
 - Tests that need a database use the local compose Postgres (`localhost:5433`), never the `DATABASE_URL` in `.env` when it points elsewhere. Prevents: a test run wiping a shared or hosted database.
 - Test through the public surface: a use case's result or thrown `AppError`, a route handler's status and `{ error: { code } }`, what the user sees on screen. Do not assert on private helpers or Prisma call arguments. Prevents: tests that fail on every refactor.
