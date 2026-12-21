@@ -4,38 +4,40 @@ Adapted from `docs/frontend-skill/frontend-architecture.md` to the Next.js App R
 
 Top-level folders: `app/` (routes only), `core/`, `shared/`, plus tooling folders `prisma/` (schema, migrations, seed), `generated/` (Prisma output, git-ignored, never edited) and `public/`. Do not add another top-level code folder such as `lib/` or `utils/`.
 
-| What the code does | Where it goes |
-| --- | --- |
-| Route entry: `page`, `layout`, `loading`, `error`, `not-found` | `app/<route>/` (thin) |
-| Component used by one route only | `app/<route>/_components/` |
-| Server Actions of a route | `app/<route>/actions.ts` (`'use server'`, thin) |
-| REST endpoint | `app/api/<resource>/route.ts`, `app/api/<resource>/[id]/route.ts` |
-| Prisma query + mapping row → domain type | `core/services/<resource>.service.ts`, Part 1 (not exported) |
-| Business rule, permission check (pure) | same file, Part 2 |
-| Use case = one user task (data + rules) | same file, Part 3 (what entry points call) |
-| Prisma client singleton | `core/db/prisma.ts` (`server-only`) |
-| Current user lookup (`getCurrentUser`) | `core/auth.ts` (`server-only`) |
-| Cached reader of public data (`'use cache'` + `cacheTag`) | `core/cache/<resource>.ts` |
-| Error classes, HTTP/action error mapping | `core/errors.ts`, `core/http/` |
-| Client-side calls to our REST API | `core/api-client/` |
-| Global client state, React contexts | `core/store/`, `core/contexts/` |
-| Constants, enums, cache tags | `core/constants/` |
-| Generic UI primitive (Button, Modal, Skeleton) | `shared/components/ui/` |
-| Domain component reused by several routes | `shared/components/<domain>/` |
-| Client hook with state or lifecycle | `shared/hooks/` |
-| Pure helper (format, parse, calculate) | `shared/utils/` |
-| Domain types, DTOs, `ActionResult`, API envelopes | `shared/types/` |
-| Zod schemas and their `z.infer` input types | `shared/validators/` |
+| What the code does                                             | Where it goes                                                     |
+| -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Route entry: `page`, `layout`, `loading`, `error`, `not-found` | `app/<route>/` (thin)                                             |
+| Component used by one route only                               | `app/<route>/_components/`                                        |
+| Server Actions of a route                                      | `app/<route>/actions.ts` (`'use server'`, thin)                   |
+| REST endpoint                                                  | `app/api/<resource>/route.ts`, `app/api/<resource>/[id]/route.ts` |
+| Prisma query + mapping row → domain type                       | `core/services/<resource>.service.ts`, Part 1 (not exported)      |
+| Business rule, permission check (pure)                         | same file, Part 2                                                 |
+| Use case = one user task (data + rules)                        | same file, Part 3 (what entry points call)                        |
+| Prisma client singleton                                        | `core/db/prisma.ts` (`server-only`)                               |
+| Current user lookup (`getCurrentUser`)                         | `core/auth.ts` (`server-only`)                                    |
+| Cached reader of public data (`'use cache'` + `cacheTag`)      | `core/cache/<resource>.ts`                                        |
+| Error classes, HTTP/action error mapping                       | `core/errors.ts`, `core/http/`                                    |
+| Client-side calls to our REST API                              | `core/api-client/`                                                |
+| Global client state, React contexts                            | `core/store/`, `core/contexts/`                                   |
+| Constants, enums, cache tags                                   | `core/constants/`                                                 |
+| Generic UI primitive (Button, Modal, Skeleton)                 | `shared/components/ui/`                                           |
+| Domain component reused by several routes                      | `shared/components/<domain>/`                                     |
+| Client hook with state or lifecycle                            | `shared/hooks/`                                                   |
+| Pure helper (format, parse, calculate)                         | `shared/utils/`                                                   |
+| Domain types, DTOs, `ActionResult`, API envelopes              | `shared/types/`                                                   |
+| Zod schemas and their `z.infer` input types                    | `shared/validators/`                                              |
 
 ## Dependency rules
 
 Allowed:
+
 - `app/` → `core/services` use cases (Part 3), `core/cache`, `core/auth`, `core/http`, `shared/*`
 - `core/services` → `core/db`, `core/errors`, `core/constants`, `shared/types`, `shared/utils`, `shared/validators`
 - `core/cache` → `core/services` use cases, `core/constants`, `next/cache`
 - `shared/hooks` → `core/api-client`, Server Actions, `shared/utils`
 
 Forbidden, and the mistake each rule prevents:
+
 - Prisma (`core/db/prisma`, `@/generated/prisma/client`) outside `core/services` → queries and permission checks scattered over pages and handlers, one of them forgets the check.
 - `core/services` importing React or `next/*` → business rules that cannot run in a plain Node test and break when moved between a page, an action and a route handler. Next-specific wrappers (caching) go in `core/cache`.
 - A `'use client'` file importing `core/services`, `core/db`, `core/auth`, `core/cache` or the generated `client` → server code and secrets pulled into the browser bundle. Client code imports Prisma enums and types from `@/generated/prisma/browser`.

@@ -131,14 +131,14 @@ Each `*.service.ts` in `core/services/` (except `api.service.ts`) consists of **
 ```ts
 // core/services/booking.service.ts
 
-import api from './api.service';
-import { isAdmin } from './user.service';
+import api from "./api.service";
+import { isAdmin } from "./user.service";
 import type {
   Booking,
   BookingRaw,
   User,
-  CreateBookingPayload
-} from '@/shared/types';
+  CreateBookingPayload,
+} from "@/shared/types";
 
 // ─────────────────────────────────────────────────────────────────────
 // PART 1 - HTTP CALLS
@@ -156,12 +156,12 @@ function toBooking(raw: BookingRaw): Booking {
     userId: raw.user_id,
     status: raw.status,
     startTime: new Date(raw.start_time),
-    endTime: new Date(raw.end_time)
+    endTime: new Date(raw.end_time),
   };
 }
 
 async function fetchBookings(): Promise<Booking[]> {
-  const res = await api.get('/bookings');
+  const res = await api.get("/bookings");
   return res.data.map(toBooking);
 }
 
@@ -171,9 +171,9 @@ async function fetchBookingById(id: string): Promise<Booking> {
 }
 
 async function createBookingRequest(
-  payload: CreateBookingPayload
+  payload: CreateBookingPayload,
 ): Promise<Booking> {
-  const res = await api.post('/bookings', payload);
+  const res = await api.post("/bookings", payload);
   return toBooking(res.data);
 }
 
@@ -193,7 +193,7 @@ async function cancelBookingRequest(id: string): Promise<Booking> {
 
 export function filterBookingsByUser(
   bookings: Booking[],
-  user: User
+  user: User,
 ): Booking[] {
   // Rule: admin sees all bookings; regular user only sees their own bookings
   if (isAdmin(user)) return bookings;
@@ -203,7 +203,7 @@ export function filterBookingsByUser(
 export function canCancelBooking(booking: Booking, user: User): boolean {
   // Rule: can only cancel your own booking (or admin)
   // A booking that's already cancelled or already past can no longer be cancelled
-  if (booking.status === 'cancelled') return false;
+  if (booking.status === "cancelled") return false;
   if (booking.endTime < new Date()) return false;
   return booking.userId === user.id || isAdmin(user);
 }
@@ -214,15 +214,15 @@ export function isUpcoming(booking: Booking): boolean {
 
 export function hasConflict(
   newBooking: CreateBookingPayload,
-  existing: Booking[]
+  existing: Booking[],
 ): boolean {
   // Rule: cannot book a room for a time slot that overlaps an existing booking for the same room
   return existing.some(
     (b) =>
       b.roomId === newBooking.roomId &&
-      b.status !== 'cancelled' &&
+      b.status !== "cancelled" &&
       newBooking.startTime < b.endTime &&
-      newBooking.endTime > b.startTime
+      newBooking.endTime > b.startTime,
   );
 }
 
@@ -242,13 +242,13 @@ export async function getBookingsForUser(user: User): Promise<Booking[]> {
 
 export async function cancelBooking(
   bookingId: string,
-  currentUser: User
+  currentUser: User,
 ): Promise<Booking> {
   const booking = await fetchBookingById(bookingId);
 
   if (!canCancelBooking(booking, currentUser)) {
     throw new Error(
-      'This booking cannot be cancelled — it has already ended, is already cancelled, or you do not have permission.'
+      "This booking cannot be cancelled — it has already ended, is already cancelled, or you do not have permission.",
     );
   }
 
@@ -257,17 +257,17 @@ export async function cancelBooking(
 
 export async function createBooking(
   payload: CreateBookingPayload,
-  currentUser: User
+  currentUser: User,
 ): Promise<Booking> {
   // Validate input before calling the API
   if (payload.startTime >= payload.endTime) {
-    throw new Error('Start time must be before end time.');
+    throw new Error("Start time must be before end time.");
   }
 
   // Check for conflicts with existing bookings
   const existing = await fetchBookings();
   if (hasConflict(payload, existing)) {
-    throw new Error('The room is already booked during this time slot.');
+    throw new Error("The room is already booked during this time slot.");
   }
 
   return createBookingRequest({ ...payload, userId: currentUser.id });

@@ -26,7 +26,10 @@ export async function parseJsonBody<S extends z.ZodType>(
 }
 
 /** Parse URL search params with a Zod schema (use z.coerce for numbers/booleans). */
-export function parseSearchParams<S extends z.ZodType>(request: Request, schema: S): z.output<S> {
+export function parseSearchParams<S extends z.ZodType>(
+  request: Request,
+  schema: S,
+): z.output<S> {
   return schema.parse(Object.fromEntries(new URL(request.url).searchParams));
 }
 
@@ -37,7 +40,10 @@ export function ok<T>(data: T): Response {
 
 /** 201 with `{ data }` and a Location header pointing at the new resource. */
 export function created<T>(data: T, location: string): Response {
-  return Response.json({ data }, { status: 201, headers: { Location: location } });
+  return Response.json(
+    { data },
+    { status: 201, headers: { Location: location } },
+  );
 }
 
 /** 204, no body. */
@@ -77,12 +83,27 @@ export type Pagination = z.infer<typeof paginationSchema>;
 ```ts
 import type { PageMeta } from "@/shared/types/api";
 
-export function toSkipTake({ page, pageSize }: { page: number; pageSize: number }) {
+export function toSkipTake({
+  page,
+  pageSize,
+}: {
+  page: number;
+  pageSize: number;
+}) {
   return { skip: (page - 1) * pageSize, take: pageSize };
 }
 
-export function toPageMeta(total: number, page: number, pageSize: number): PageMeta {
-  return { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+export function toPageMeta(
+  total: number,
+  page: number,
+  pageSize: number,
+): PageMeta {
+  return {
+    page,
+    pageSize,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 ```
 
@@ -153,23 +174,43 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
  * The only place client code calls our REST API (the doc's api.service).
  * Returns the parsed body; 204 returns undefined. Network failures become a friendly error.
  */
-export async function apiFetch<T>(path: `/api/${string}`, init: RequestInit = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: `/api/${string}`,
+  init: RequestInit = {},
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {
       ...init,
-      headers: { "Content-Type": "application/json", Accept: "application/json", ...init.headers },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...init.headers,
+      },
     });
   } catch {
-    throw new ApiClientError(0, "INTERNAL_ERROR", "Cannot reach the server. Check your connection and retry.");
+    throw new ApiClientError(
+      0,
+      "INTERNAL_ERROR",
+      "Cannot reach the server. Check your connection and retry.",
+    );
   }
   if (res.status === 204) return undefined as T;
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     if (isApiErrorBody(body)) {
-      throw new ApiClientError(res.status, body.error.code, body.error.message, body.error.fieldErrors);
+      throw new ApiClientError(
+        res.status,
+        body.error.code,
+        body.error.message,
+        body.error.fieldErrors,
+      );
     }
-    throw new ApiClientError(res.status, "INTERNAL_ERROR", "Something went wrong. Please try again.");
+    throw new ApiClientError(
+      res.status,
+      "INTERNAL_ERROR",
+      "Something went wrong. Please try again.",
+    );
   }
   return body as T;
 }

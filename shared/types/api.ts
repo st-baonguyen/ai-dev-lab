@@ -41,5 +41,4 @@ export type Page<T> = ApiList<T>;
 
 /** Return type of every Server Action. Expected failures are values, not exceptions. */
 export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: ApiError };
+  { ok: true; data: T } | { ok: false; error: ApiError };

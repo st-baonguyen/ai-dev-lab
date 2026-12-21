@@ -2,8 +2,8 @@
 
 > Describe what it related
 
-- [Task/Bug URL]()
-- [Related PR URL]()
+- [Task/Bug URL](<>)
+- [Related PR URL](<>)
 
 #### Description
 
