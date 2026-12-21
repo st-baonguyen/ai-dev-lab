@@ -8,6 +8,7 @@ description: Data-layer conventions for this repo (Prisma 7 + PostgreSQL 17 via 
 The database is reached from one place: **Part 1 of a service in `core/services/`**, through the `server-only` singleton in `core/db/prisma.ts`. Pages, route handlers, actions and components never import Prisma. This keeps every query next to the permission check that guards it and the mapping that hides columns the rest of the app should not see.
 
 Prisma 7 specifics that differ from older habits (details in `CLAUDE.md` and the `prisma-*` skills):
+
 - Import from `@/generated/prisma/client` on the server; client code imports types/enums from `@/generated/prisma/browser`. Never `@prisma/client`.
 - The datasource URL is in `prisma.config.ts`, not in `schema.prisma`.
 - `migrate dev` no longer runs `generate`; run `pnpm prisma generate` yourself.
@@ -34,6 +35,7 @@ If the URL is not local, stop and ask the user. Do not run `migrate reset` or `d
 7. Update domain types, validators and the service. Then `pnpm exec tsc --noEmit`.
 
 Changes that need extra care:
+
 - **Rename** a field or model: Prisma generates `DROP` + `ADD`, which loses data. Run `migrate dev --create-only`, replace them with `ALTER TABLE … RENAME COLUMN …`, then `migrate dev`.
 - **New required column on a table with rows**: give it a `@default(...)`, or add it optional, backfill, then make it required in a second migration.
 - **Never edit a migration that is committed or already applied.** Add a new migration instead. Editing history makes environments disagree about the schema.
@@ -79,7 +81,7 @@ The template is [references/service-template.md](references/service-template.md)
 - **Race-free uniqueness**: insert and catch `P2002`, instead of "check if exists, then insert" (two requests can both pass the check).
 - **Ownership in the write**: when only the owner may change a row, scope the write itself, e.g. `updateMany({ where: { id, authorId: actor.id }, data })` and treat `count === 0` as not found, or check in Part 3 before writing. Never trust an id from the client alone.
 - **Translate Prisma errors here** when you can say something useful: `P2002` → `ConflictError` naming the field, `P2003` → `ConflictError` ("still in use" / "no longer exists"), `P2025` → `NotFoundError`. Rethrow everything else (see the `errors` skill).
-- Raw SQL only through the tagged template `prisma.$queryRaw\`… ${value}\``. Never `$queryRawUnsafe` or `$executeRawUnsafe` with user input.
+- Raw SQL only through the tagged template `prisma.$queryRaw\`… ${value}\``. Never `$queryRawUnsafe`or`$executeRawUnsafe` with user input.
 - No queries at module scope, and none that run while `next build` prerenders: the Docker build has no database (see `.claude/rules/app-router.md`).
 
 ## Parts 2 and 3 in one line each

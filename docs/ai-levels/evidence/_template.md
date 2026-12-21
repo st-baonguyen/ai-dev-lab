@@ -8,16 +8,16 @@ Copy this file to `LN.md` when you start a level. Tick the matching box in the [
 
 ## Checklist items
 
-| Checklist item | What was done | Evidence (file, PR, commit, CI run) |
-|---|---|---|
-| <item text> | <short description> | <link or path> |
+| Checklist item | What was done       | Evidence (file, PR, commit, CI run) |
+| -------------- | ------------------- | ----------------------------------- |
+| <item text>    | <short description> | <link or path>                      |
 
 ## Metrics
 
-| Metric | Target | Measured | How it was measured |
-|---|---|---|---|
-| Speed: <metric> | <target> | <value> | <command, PR timestamps, etc.> |
-| Quality: <metric> | <target> | <value> | <review comments counted, CI logs, etc.> |
+| Metric            | Target   | Measured | How it was measured                      |
+| ----------------- | -------- | -------- | ---------------------------------------- |
+| Speed: <metric>   | <target> | <value>  | <command, PR timestamps, etc.>           |
+| Quality: <metric> | <target> | <value>  | <review comments counted, CI logs, etc.> |
 
 ## Watch-outs checked
 

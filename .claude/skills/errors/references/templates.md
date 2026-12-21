@@ -50,8 +50,7 @@ export type Page<T> = ApiList<T>;
 
 /** Return type of every Server Action. Expected failures are values, not exceptions. */
 export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: ApiError };
+  { ok: true; data: T } | { ok: false; error: ApiError };
 ```
 
 ### `core/errors.ts`
@@ -102,7 +101,9 @@ export class NotFoundError extends AppError {
   constructor(resource: string, id?: string | number) {
     super(
       "NOT_FOUND",
-      id === undefined ? `${resource} not found.` : `${resource} ${id} not found.`,
+      id === undefined
+        ? `${resource} not found.`
+        : `${resource} ${id} not found.`,
     );
   }
 }
@@ -132,8 +133,18 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
-import { AppError, ConflictError, NotFoundError, ValidationError } from "@/core/errors";
-import type { ActionResult, ApiErrorBody, ErrorCode, FieldErrors } from "@/shared/types/api";
+import {
+  AppError,
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from "@/core/errors";
+import type {
+  ActionResult,
+  ApiErrorBody,
+  ErrorCode,
+  FieldErrors,
+} from "@/shared/types/api";
 
 export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 400,
@@ -159,14 +170,24 @@ export function toAppError(err: unknown): AppError {
     );
   }
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    if (err.code === "P2002") return new ConflictError("This value is already taken.");
+    if (err.code === "P2002")
+      return new ConflictError("This value is already taken.");
     if (err.code === "P2025") return new NotFoundError("Record");
-    if (err.code === "P2003") return new ConflictError("A related record is missing or still in use.");
+    if (err.code === "P2003")
+      return new ConflictError("A related record is missing or still in use.");
   }
-  return new AppError("INTERNAL_ERROR", "Something went wrong. Please try again.", { cause: err });
+  return new AppError(
+    "INTERNAL_ERROR",
+    "Something went wrong. Please try again.",
+    { cause: err },
+  );
 }
 
-function logIfUnexpected(appError: AppError, original: unknown, context: string) {
+function logIfUnexpected(
+  appError: AppError,
+  original: unknown,
+  context: string,
+) {
   if (appError.code === "INTERNAL_ERROR") {
     // Full error only in server logs, never in the response.
     console.error(`[${context}]`, original);
@@ -191,7 +212,10 @@ export function errorResponse(err: unknown, context = "route"): Response {
  * For Server Actions: `catch (err) { return toActionFailure(err) }`.
  * Re-throws redirect()/notFound() so Next.js can handle them.
  */
-export function toActionFailure(err: unknown, context = "action"): Extract<ActionResult<never>, { ok: false }> {
+export function toActionFailure(
+  err: unknown,
+  context = "action",
+): Extract<ActionResult<never>, { ok: false }> {
   unstable_rethrow(err);
   const appError = toAppError(err);
   logIfUnexpected(appError, err, context);

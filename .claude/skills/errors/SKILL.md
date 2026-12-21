@@ -16,29 +16,29 @@ The point is that every layer knows its job: the user always gets a message they
 
 `shared/types/api.ts` (codes, envelopes, `ActionResult`), `core/errors.ts` (classes), `core/http/errors.ts` (mapping). If any is missing, create it from [references/templates.md](references/templates.md) before writing code that needs it. Use the existing ones if present.
 
-| Class | `code` | HTTP |
-| --- | --- | --- |
-| `ValidationError(message?, fieldErrors?)` | `VALIDATION_ERROR` | 400 |
-| `UnauthenticatedError()` | `UNAUTHENTICATED` | 401 |
-| `ForbiddenError(message?)` | `FORBIDDEN` | 403 |
-| `NotFoundError(resource, id?)` | `NOT_FOUND` | 404 |
-| `ConflictError(message, fieldErrors?)` | `CONFLICT` | 409 |
-| `BusinessRuleError(message)` | `BUSINESS_RULE` | 422 |
-| anything else | `INTERNAL_ERROR` | 500 |
+| Class                                     | `code`             | HTTP |
+| ----------------------------------------- | ------------------ | ---- |
+| `ValidationError(message?, fieldErrors?)` | `VALIDATION_ERROR` | 400  |
+| `UnauthenticatedError()`                  | `UNAUTHENTICATED`  | 401  |
+| `ForbiddenError(message?)`                | `FORBIDDEN`        | 403  |
+| `NotFoundError(resource, id?)`            | `NOT_FOUND`        | 404  |
+| `ConflictError(message, fieldErrors?)`    | `CONFLICT`         | 409  |
+| `BusinessRuleError(message)`              | `BUSINESS_RULE`    | 422  |
+| anything else                             | `INTERNAL_ERROR`   | 500  |
 
 Add a new class only for a new `code`; otherwise reuse these with a specific message.
 
 ## Who does what
 
-| Layer | Responsibility |
-| --- | --- |
+| Layer                                | Responsibility                                                                                                                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core/services` Part 1 (data access) | Catch Prisma errors you can explain and rethrow as `AppError` with context: `P2002` → `ConflictError("A post with this slug already exists.", { slug: [...] })`, `P2003` → `ConflictError`. Rethrow anything else untouched. |
-| Part 2 (rules) | Pure: return `boolean` or a value. No throwing, no messages. |
-| Part 3 (use cases) | Decide and throw: `NotFoundError` for a missing target of a mutation, `ForbiddenError` when Part 2 says no, `BusinessRuleError` for a broken rule. Read-one use cases return `null` instead of throwing. |
-| Route Handler | `try { … } catch (err) { return errorResponse(err, "METHOD /path") }`. Turn a `null` from a read use case into `NotFoundError`. |
-| Server Action | `try { … } catch (err) { return toActionFailure(err, "nameAction") }`. Returns `{ ok: false, error }`; never throws an expected error at the client. |
-| Server Component page | `null` → `notFound()`. Let unexpected errors reach `error.tsx`. Do not wrap in `try/catch` to render a message. |
-| Client component | Read `ActionResult`: `fieldErrors` under the fields, `message` in an error toast. For REST calls, catch `ApiClientError`. For render errors, rely on `error.tsx` / `catchError`. |
+| Part 2 (rules)                       | Pure: return `boolean` or a value. No throwing, no messages.                                                                                                                                                                 |
+| Part 3 (use cases)                   | Decide and throw: `NotFoundError` for a missing target of a mutation, `ForbiddenError` when Part 2 says no, `BusinessRuleError` for a broken rule. Read-one use cases return `null` instead of throwing.                     |
+| Route Handler                        | `try { … } catch (err) { return errorResponse(err, "METHOD /path") }`. Turn a `null` from a read use case into `NotFoundError`.                                                                                              |
+| Server Action                        | `try { … } catch (err) { return toActionFailure(err, "nameAction") }`. Returns `{ ok: false, error }`; never throws an expected error at the client.                                                                         |
+| Server Component page                | `null` → `notFound()`. Let unexpected errors reach `error.tsx`. Do not wrap in `try/catch` to render a message.                                                                                                              |
+| Client component                     | Read `ActionResult`: `fieldErrors` under the fields, `message` in an error toast. For REST calls, catch `ApiClientError`. For render errors, rely on `error.tsx` / `catchError`.                                             |
 
 `errorResponse` and `toActionFailure` both call `toAppError`, which also converts a stray `ZodError` (→ 400 with `fieldErrors`) and common Prisma codes. That is a safety net, not a reason to skip translating Prisma errors in Part 1 with a better message.
 
@@ -70,17 +70,36 @@ Every route segment that loads data gets an `error.tsx`. Its props changed in Ne
 import { useEffect } from "react";
 import { Button } from "@/shared/components/ui/Button";
 
-export default function PostsError({ error, retry }: { error: unknown; retry: () => void }) {
+export default function PostsError({
+  error,
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
   useEffect(() => {
     console.error(error);
   }, [error]);
-  const digest = error instanceof Error && "digest" in error ? String(error.digest) : undefined;
+  const digest =
+    error instanceof Error && "digest" in error
+      ? String(error.digest)
+      : undefined;
   return (
-    <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-3 p-12 text-center">
-      <h2 className="text-lg font-semibold">We couldn&apos;t load the posts.</h2>
+    <div
+      role="alert"
+      className="mx-auto flex max-w-md flex-col items-center gap-3 p-12 text-center"
+    >
+      <h2 className="text-lg font-semibold">
+        We couldn&apos;t load the posts.
+      </h2>
       <p className="text-sm text-black/60 dark:text-white/60">
         Check your connection and try again.
-        {digest && <> If it keeps failing, report code <code>{digest}</code>.</>}
+        {digest && (
+          <>
+            {" "}
+            If it keeps failing, report code <code>{digest}</code>.
+          </>
+        )}
       </p>
       <Button onClick={() => retry()}>Try again</Button>
     </div>

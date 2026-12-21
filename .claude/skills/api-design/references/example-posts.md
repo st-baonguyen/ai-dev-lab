@@ -34,7 +34,11 @@ import { paginationSchema } from "./common";
 
 /** One schema per input, used by the route handler, the Server Action and the form. */
 export const createPostSchema = z.object({
-  title: z.string().trim().min(1, "Title is required.").max(200, "Title must be 200 characters or fewer."),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Title is required.")
+    .max(200, "Title must be 200 characters or fewer."),
   content: z.string().trim().max(20_000).optional(),
 });
 
@@ -61,7 +65,10 @@ import { errorResponse } from "@/core/http/errors";
 import { created, parseJsonBody, parseSearchParams } from "@/core/http/route";
 import { listPublishedPostsCached } from "@/core/cache/post";
 import { createPost } from "@/core/services/post.service";
-import { createPostSchema, listPostsQuerySchema } from "@/shared/validators/post";
+import {
+  createPostSchema,
+  listPostsQuerySchema,
+} from "@/shared/validators/post";
 
 // GET /api/posts?page=1&pageSize=20&q=prisma&sort=-id → 200 { data, meta }
 export async function GET(request: Request) {
@@ -102,7 +109,10 @@ import { idSchema } from "@/shared/validators/common";
 import { updatePostSchema } from "@/shared/validators/post";
 
 // GET /api/posts/42 → 200 { data } | 404
-export async function GET(_request: Request, ctx: RouteContext<"/api/posts/[id]">) {
+export async function GET(
+  _request: Request,
+  ctx: RouteContext<"/api/posts/[id]">,
+) {
   try {
     const id = idSchema.parse((await ctx.params).id);
     const post = await getPost(id);
@@ -114,7 +124,10 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/posts/[id]"
 }
 
 // PATCH /api/posts/42 { title?, content? } → 200 { data }
-export async function PATCH(request: Request, ctx: RouteContext<"/api/posts/[id]">) {
+export async function PATCH(
+  request: Request,
+  ctx: RouteContext<"/api/posts/[id]">,
+) {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
@@ -129,7 +142,10 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/posts/[id]
 }
 
 // DELETE /api/posts/42 → 204
-export async function DELETE(_request: Request, ctx: RouteContext<"/api/posts/[id]">) {
+export async function DELETE(
+  _request: Request,
+  ctx: RouteContext<"/api/posts/[id]">,
+) {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();

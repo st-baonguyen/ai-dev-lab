@@ -9,14 +9,14 @@ Two documents define how UI is built here: `docs/frontend-skill/frontend-archite
 
 ## Where things go
 
-| What | Where |
-| --- | --- |
-| Route entry (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) | `app/<route>/` |
-| Component used by one route | `app/<route>/_components/PascalCase.tsx` |
-| Domain component reused across routes (`PostCard`) | `shared/components/<domain>/` |
-| Generic primitive (`Button`, `ConfirmDialog`, `Skeleton`) | `shared/components/ui/` |
-| Client hook (`useZodForm`, `usePostSearch`) | `shared/hooks/useX.ts` |
-| Cross-cutting context (toasts, theme) | `core/contexts/` |
+| What                                                                                | Where                                    |
+| ----------------------------------------------------------------------------------- | ---------------------------------------- |
+| Route entry (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) | `app/<route>/`                           |
+| Component used by one route                                                         | `app/<route>/_components/PascalCase.tsx` |
+| Domain component reused across routes (`PostCard`)                                  | `shared/components/<domain>/`            |
+| Generic primitive (`Button`, `ConfirmDialog`, `Skeleton`)                           | `shared/components/ui/`                  |
+| Client hook (`useZodForm`, `usePostSearch`)                                         | `shared/hooks/useX.ts`                   |
+| Cross-cutting context (toasts, theme)                                               | `core/contexts/`                         |
 
 Components in `shared/components/` get data and callbacks through props; they never import `core/services` or a route's actions. Route-private components in `_components/` may import their route's `actions.ts`.
 
@@ -25,7 +25,9 @@ Components in `shared/components/` get data and callbacks through props; they ne
 The doc's rule "page = get data, compose components, no logic" holds; in the App Router the page gets data by awaiting a **use case** from `core/services` (it plays the role the doc gives to hooks), not through `useEffect`.
 
 ```tsx
-export default function AdminPostsPage({ searchParams }: PageProps<"/admin/posts">) {
+export default function AdminPostsPage({
+  searchParams,
+}: PageProps<"/admin/posts">) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
       <h1 className="text-2xl font-semibold">Posts</h1>
@@ -36,7 +38,11 @@ export default function AdminPostsPage({ searchParams }: PageProps<"/admin/posts
   );
 }
 
-async function PostList({ searchParams }: { searchParams: PageProps<"/admin/posts">["searchParams"] }) {
+async function PostList({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/posts">["searchParams"];
+}) {
   const parsed = listPostsQuerySchema.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
   const { data: posts } = await listPublishedPosts(query);
@@ -54,17 +60,17 @@ async function PostList({ searchParams }: { searchParams: PageProps<"/admin/post
 
 Before building a screen, check `shared/components/ui/`, `core/contexts/` and `shared/hooks/`. Create whatever is missing from [references/primitives.md](references/primitives.md); reuse what exists. A full worked screen (list + delete + create form) is in [references/example-admin-posts.md](references/example-admin-posts.md).
 
-| Need | Use |
-| --- | --- |
-| Any button | `Button` (`variant`: primary / secondary / destructive / ghost, `pending`) or `buttonClasses()` on a `<Link>` |
-| Form submit | `SubmitButton` (`pending`, `pendingLabel`) |
-| Destructive confirmation | `ConfirmDialog` (`destructive`, `confirmText` for typed confirmation, `pending`) |
-| Loading placeholder | `Skeleton`, `TableSkeleton` |
-| No data | `EmptyState` (`title`, `description`, `action`) |
-| Label + control + inline error | `Field` |
-| Success/error feedback | `useToast()` from `core/contexts/ToastContext.tsx` (`ToastProvider` in `app/layout.tsx`) |
-| Inline validation | `useZodForm(schema)` |
-| Leave-page warning | `useUnsavedChanges(isDirty)` |
+| Need                           | Use                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Any button                     | `Button` (`variant`: primary / secondary / destructive / ghost, `pending`) or `buttonClasses()` on a `<Link>` |
+| Form submit                    | `SubmitButton` (`pending`, `pendingLabel`)                                                                    |
+| Destructive confirmation       | `ConfirmDialog` (`destructive`, `confirmText` for typed confirmation, `pending`)                              |
+| Loading placeholder            | `Skeleton`, `TableSkeleton`                                                                                   |
+| No data                        | `EmptyState` (`title`, `description`, `action`)                                                               |
+| Label + control + inline error | `Field`                                                                                                       |
+| Success/error feedback         | `useToast()` from `core/contexts/ToastContext.tsx` (`ToastProvider` in `app/layout.tsx`)                      |
+| Inline validation              | `useZodForm(schema)`                                                                                          |
+| Leave-page warning             | `useUnsavedChanges(isDirty)`                                                                                  |
 
 ## UI/UX rules and how to meet them
 
@@ -92,6 +98,7 @@ function confirmDelete(post: PostSummary) {
 ```
 
 **Forms.**
+
 - Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema)` checks a field on blur, then on every change once touched. Server `fieldErrors` from the `ActionResult` show under the same fields.
 - Dispatch the action yourself (`onSubmit` → `validateAll` → `startTransition(() => dispatch(formData))`). With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
 - `useUnsavedChanges(isDirty)` warns on tab close/reload; call its `confirmLeave` in `onClick` of in-app Cancel/Back links (the App Router has no navigation-blocking API).

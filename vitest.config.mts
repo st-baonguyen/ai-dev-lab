@@ -11,7 +11,10 @@ export default defineConfig({
       // Next.js resolves `server-only` itself; plain Node (Vitest) gets Next's empty stub,
       // so service files that start with `import "server-only"` can be unit-tested.
       "server-only": fileURLToPath(
-        new URL("node_modules/next/dist/compiled/server-only/empty.js", import.meta.url),
+        new URL(
+          "node_modules/next/dist/compiled/server-only/empty.js",
+          import.meta.url,
+        ),
       ),
     },
   },

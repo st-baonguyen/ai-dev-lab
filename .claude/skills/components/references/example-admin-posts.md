@@ -16,7 +16,9 @@ import { PostTable } from "./_components/PostTable";
 type SearchParams = PageProps<"/admin/posts">["searchParams"];
 
 // Thin page: static shell renders now, the DB read streams behind Suspense.
-export default function AdminPostsPage({ searchParams }: PageProps<"/admin/posts">) {
+export default function AdminPostsPage({
+  searchParams,
+}: PageProps<"/admin/posts">) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
       <header className="flex items-center justify-between">
@@ -64,19 +66,38 @@ import { useEffect } from "react";
 import { Button } from "@/shared/components/ui/Button";
 
 // Next.js 16.4 props: `error` is unknown (narrow it), `retry` re-fetches and re-renders.
-export default function PostsError({ error, retry }: { error: unknown; retry: () => void }) {
+export default function PostsError({
+  error,
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
-  const digest = error instanceof Error && "digest" in error ? String(error.digest) : undefined;
+  const digest =
+    error instanceof Error && "digest" in error
+      ? String(error.digest)
+      : undefined;
 
   return (
-    <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-3 p-12 text-center">
-      <h2 className="text-lg font-semibold">We couldn&apos;t load the posts.</h2>
+    <div
+      role="alert"
+      className="mx-auto flex max-w-md flex-col items-center gap-3 p-12 text-center"
+    >
+      <h2 className="text-lg font-semibold">
+        We couldn&apos;t load the posts.
+      </h2>
       <p className="text-sm text-black/60 dark:text-white/60">
         Check your connection and try again.
-        {digest && <> If it keeps failing, report code <code>{digest}</code>.</>}
+        {digest && (
+          <>
+            {" "}
+            If it keeps failing, report code <code>{digest}</code>.
+          </>
+        )}
       </p>
       <Button onClick={() => retry()}>Try again</Button>
     </div>
@@ -141,11 +162,18 @@ export function PostTable({ posts }: { posts: PostSummary[] }) {
         </thead>
         <tbody>
           {posts.map((post) => (
-            <tr key={post.id} className="border-b border-black/5 dark:border-white/5">
+            <tr
+              key={post.id}
+              className="border-b border-black/5 dark:border-white/5"
+            >
               <td className="py-2">{post.title}</td>
               <td className="py-2">{post.published ? "Published" : "Draft"}</td>
               <td className="py-2 text-right">
-                <Button variant="ghost" className="text-red-600" onClick={() => setToDelete(post)}>
+                <Button
+                  variant="ghost"
+                  className="text-red-600"
+                  onClick={() => setToDelete(post)}
+                >
                   Delete
                 </Button>
               </td>
@@ -157,7 +185,12 @@ export function PostTable({ posts }: { posts: PostSummary[] }) {
       {toDelete && (
         <ConfirmDialog
           title="Delete this post?"
-          description={<>&quot;{toDelete.title}&quot; will be removed permanently. This cannot be undone.</>}
+          description={
+            <>
+              &quot;{toDelete.title}&quot; will be removed permanently. This
+              cannot be undone.
+            </>
+          }
           confirmLabel="Delete post"
           destructive
           // Published posts are critical: make the user type the title.
@@ -215,7 +248,10 @@ export function CreatePostForm() {
   const { confirmLeave } = useUnsavedChanges(form.isDirty);
 
   const [state, dispatch, pending] = useActionState(
-    async (previous: ActionResult<{ id: number }> | null, formData: FormData) => {
+    async (
+      previous: ActionResult<{ id: number }> | null,
+      formData: FormData,
+    ) => {
       const result = await createPostAction(previous, formData);
       if (result.ok) {
         form.markClean();
@@ -244,7 +280,12 @@ export function CreatePostForm() {
   const contentError = errorFor("content");
 
   return (
-    <form onSubmit={handleSubmit} {...form.formProps} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit}
+      {...form.formProps}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <Field id="title" label="Title" error={titleError}>
         <input
           id="title"
@@ -255,7 +296,12 @@ export function CreatePostForm() {
           className={inputClass}
         />
       </Field>
-      <Field id="content" label="Content" error={contentError} hint="Markdown is supported.">
+      <Field
+        id="content"
+        label="Content"
+        error={contentError}
+        hint="Markdown is supported."
+      >
         <textarea
           id="content"
           name="content"
@@ -266,7 +312,11 @@ export function CreatePostForm() {
         />
       </Field>
       <div className="flex justify-end gap-3">
-        <Link href="/admin/posts" onClick={confirmLeave} className={buttonClasses("secondary")}>
+        <Link
+          href="/admin/posts"
+          onClick={confirmLeave}
+          className={buttonClasses("secondary")}
+        >
           Cancel
         </Link>
         <SubmitButton pending={pending} pendingLabel="Creating…">
