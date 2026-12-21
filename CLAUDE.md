@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is still the create-next-app starter plus a sample Prisma schema (`User`, `Post`); most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and `docs/ai-levels/CHECKLIST.md` (English, what counts as done).
+A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is still the create-next-app starter plus a sample Prisma schema (`User`, `Post`); most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
 
 ## Commands
 
@@ -41,7 +41,7 @@ There is no test runner yet (Vitest/Playwright arrive at L5/L6 per the plan).
 ## Conventions
 
 - Commits: Conventional Commits `type(scope): subject` (e.g. `docs(ai-levels): ...`, `chore(tooling): ...`). PR titles: `[Feature] ...` / `[Task] ...` style, description from `.github/pull_request_template.md`, labels via the `create-pr` skill. Use that skill for any commit or PR.
-- Lab work: one level = one branch `chore/lN-<name>` + one PR. Record evidence in `docs/ai-levels/evidence/LN.md` (copy `_template.md`); tick a CHECKLIST box only once it has a link or a measured number, and update the README overview table and "Current level" when a level is reached.
+- Lab work: one level = one branch `chore/lN-<name>` + one PR. Record evidence in `docs/ai-levels/evidence/LN.md` (copy `_template.md`); tick a README checklist box only once it has a link or a measured number, and update the overview table and "Current level" when a level is reached.
 - Code layout and layer rules: `.claude/rules/architecture.md` (always loaded; adapts `docs/frontend-skill/` to the App Router), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI and TypeScript.
 - Project skills in `.claude/skills/`: `api-design`, `errors`, `database`, `components`, `typescript` (house conventions with verified templates), `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`. Use the Prisma skills rather than memory for Prisma 7 APIs.
 - Docs and plans may be written in Vietnamese; code, commit messages, PR titles and the checklist stay in English.

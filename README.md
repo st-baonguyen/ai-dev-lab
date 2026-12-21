@@ -1,9 +1,5 @@
 # ai-lab
 
-A lab repo for proving the levels of the SupremeTech **AI-Driven Development** playbook (2026/10), one level at a time, with evidence kept in the repo.
-
-Stack: Next.js 16 (App Router), React 19, Prisma 7 with the `pg` adapter, PostgreSQL 17 in Docker, pnpm.
-
 ## Getting Started
 
 ```bash
@@ -32,23 +28,111 @@ Run the whole stack (db + migrate + app) in containers instead:
 docker compose up --build
 ```
 
----
-
 ## AI-Driven Development Lab
 
-**Current level: L0** · Detailed checklist: [docs/ai-levels/CHECKLIST.md](docs/ai-levels/CHECKLIST.md) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L0** (L1 in progress: [evidence](docs/ai-levels/evidence/L1.md)) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
-A level is reached only when every box for it in the checklist, and in every lower level, is ticked with evidence. Then mark its row ✅ and update **Current level**.
+Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
 ### Overview
 
-| Level | Phase | Capability | Quality target | Status |
-|---|---|---|---|---|
-| L1 | Foundation | Basic setup | < 1 convention comment per PR | ⬜ |
-| L2 | Foundation | Advanced setup | 0 repeated mistakes a rule already covers | ⬜ |
-| L3 | Foundation | Plan-first | 100% of multi-file PRs have an approved plan | ⬜ |
-| L4 | Discipline | Isolation | 0 incidents from shared state | ⬜ |
-| L5 | Discipline | Enforcement | 0 lint / type / secret findings reach CI | ⬜ |
-| L6 | Discipline | Spec + TDD | 100% criteria tested, mutation score > 70% | ⬜ |
-| L7 | Scale | Parallel | Change failure rate no higher than L6 | ⬜ |
-| L8 | Scale | Autonomous | > 70% of agent PRs merged without manual rework | ⬜ |
+| Level | Phase      | Capability     | Status |
+| ----- | ---------- | -------------- | ------ |
+| L1    | Foundation | Basic setup    | 🟡     |
+| L2    | Foundation | Advanced setup | ⬜     |
+| L3    | Foundation | Plan-first     | ⬜     |
+| L4    | Discipline | Isolation      | ⬜     |
+| L5    | Discipline | Enforcement    | ⬜     |
+| L6    | Discipline | Spec + TDD     | ⬜     |
+| L7    | Scale      | Parallel       | ⬜     |
+| L8    | Scale      | Autonomous     | ⬜     |
+
+### How to use the checklist
+
+1. Work through the levels in order. Each level is one branch (`chore/lN-<name>`) and one PR.
+2. Tick a box only when the work is merged **and** recorded in `docs/ai-levels/evidence/LN.md` (copy [`_template.md`](docs/ai-levels/evidence/_template.md)).
+3. A level is **reached** only when every box in it, and in every lower level, is ticked. Then set its row in the overview above to ✅ and update **Current level**.
+4. Metric boxes need a measured number in the evidence file, not an estimate.
+
+### L1 · Basic setup — ready on day one
+
+- [x] `CLAUDE.md` created with `/init`, imports `@AGENTS.md`, trimmed by hand to what the code cannot tell the agent (no README duplication)
+- [ ] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `core/db/**`, tests), each stating the mistake it prevents
+- [x] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (now: `api-design`, `errors`, `database`, `components`, `typescript`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
+- [ ] One approved agent for this repo, documented in `CLAUDE.md`
+- [ ] No rule contradicts `CLAUDE.md`; each rule stays inside its scope
+- [x] Metric (speed): first agent-assisted PR merged within 1 day — PR link in `L1.md`
+
+### L2 · Advanced setup — a controlled environment
+
+- [ ] `.devcontainer/devcontainer.json` runs the repo on the same Node image as `Dockerfile`, with the `db` service from `docker-compose.yml`
+- [ ] No production credentials in the sandbox; `.env` and secrets are not mounted from the host
+- [ ] `.mcp.json` added only for tasks that need outside data, with least access (e.g. Context7 docs, Postgres MCP via a read-only role)
+- [ ] Session rules in `CLAUDE.md`: one task per session, `/clear` between tasks, `/compact` before the context fills
+- [ ] `docs/ai-levels/mistakes-log.md` tracks repeated agent mistakes, each turned into a rule or skill; pruned every sprint
+- [ ] Metric (speed): clone → first green build inside the sandbox < 1 hour (measured)
+- [ ] Metric (quality): 0 repeated mistakes that an existing rule already covers
+
+### L3 · Plan-first — think before coding
+
+- [ ] `.github/pull_request_template.md` has a **Plan** section (files to change, interfaces touched, how to verify)
+- [ ] Rule in `CLAUDE.md`: multi-file or unclear tasks start in read-only plan mode; one-sentence diffs skip it
+- [ ] Plans fit on one screen and are saved with the PR (`docs/plans/<branch>.md`)
+- [ ] A person approves the plan before coding; a change of direction updates the plan first, then the code
+- [ ] `FEAT-01` delivered through plan → approval → code → PR with the plan attached
+- [ ] Metric (speed): < 10% of PRs need a second design round
+- [ ] Metric (quality): 100% of multi-file PRs have an approved plan attached
+
+### L4 · Isolation — tasks never collide
+
+- [ ] `scripts/worktree-setup.sh <task>` creates one worktree + one branch per task, copies `.env`, installs from the shared pnpm store
+- [ ] Each worktree gets its own port (3001, 3002, …) and its own Postgres schema
+- [ ] `scripts/worktree-prune.sh` removes merged worktrees, branches and schemas
+- [ ] Worktree folder is git-ignored; the sandbox mounts the repo root (not just the worktree)
+- [ ] Two tasks run side by side without touching each other's state
+- [ ] Metric (speed): new task workspace ready < 2 minutes (`time scripts/worktree-setup.sh demo`)
+- [ ] Metric (quality): 0 incidents caused by state shared between tasks
+
+### L5 · Enforcement — checks that never forget
+
+- [ ] Layer 1 · Agent hooks in `.claude/settings.json`: lint + typecheck after edits; block destructive commands, `.env*` reads and non-local migrations
+- [ ] Layer 2 · Git hooks (Lefthook): Prettier, ESLint, `tsc`, gitleaks on pre-commit, under 30 seconds
+- [ ] Layer 3 · CI gate `.github/workflows/ci.yml`: install, `prisma generate`, lint, typecheck, test, build, secret scan
+- [ ] CI fails on new `eslint-disable` / `@ts-ignore` or unapproved lint/tsconfig changes
+- [ ] Layer 4 · Merge policy: branch ruleset on `main` (CI green, 1 approval, no force push)
+- [ ] Every PR passes a read-only reviewer agent (blocking comments only) before human review
+- [ ] A deliberately bad change is caught at each of the four layers (recorded in `L5.md`)
+- [ ] Metric (speed): 0 mechanical comments in human review per PR
+- [ ] Metric (quality): 0 lint, type or secret findings reaching CI
+
+### L6 · Spec-driven + TDD — specs define done
+
+- [ ] `docs/specs/_template.md`: EARS requirements, criterion IDs (`FEAT-xx-ACn`), out-of-scope, unchanged behavior
+- [ ] Specs stay at ≤ 7 criteria, one reviewable PR each
+- [ ] Test stack in place: Vitest (unit), Playwright (e2e), Stryker (mutation)
+- [ ] Tests cite criterion IDs, are committed first and fail for the right reason
+- [ ] CI rejects test edits in implementation commits; spec changes land before behavior changes
+- [ ] `FEAT-02` delivered: approved spec → red tests → implementation → green
+- [ ] Metric (speed): ≤ 1 QA round trip per feature
+- [ ] Metric (quality): 100% of criteria covered by tests, mutation score > 70%
+
+### L7 · Parallel — more work, same quality
+
+- [ ] 2–3 features (`FEAT-03..05`) with approved specs, each touching a separate module
+- [ ] At most 3 sessions in parallel, one worktree each (L4)
+- [ ] Hooks stop edits outside the plan, to tests or to migrations
+- [ ] Notification / Stop hooks call the reviewer; draft PRs act as the status board
+- [ ] Review done in batches, WIP limit lowered when PR wait time grows
+- [ ] Metric (speed): lead time from spec approval to merge 30% below L6 (`FEAT-02` baseline)
+- [ ] Metric (quality): change failure rate no higher than at L6
+
+### L8 · Autonomous — agents deliver, people decide
+
+- [ ] `.github/workflows/agent.yml` (`claude-code-action@v1`) runs only on issues labeled `agent-ready` by someone with rights
+- [ ] Each run has a turn limit, retry limit, timeout and budget, with full logs
+- [ ] Least-privilege token (OIDC or scoped secret); agents cannot merge, all four check layers stay on
+- [ ] Cap on open agent PRs; issue and comment content treated as data (prompt-injection guard)
+- [ ] Review by risk: daily feature map (criteria met, risk, evidence, deviations) in `L8.md`
+- [ ] 3–5 `agent-ready` issues with specs processed end to end
+- [ ] Metric (speed): > 50% of agent-ready issues reach a PR unattended
+- [ ] Metric (quality): > 70% of agent PRs merged without manual rework

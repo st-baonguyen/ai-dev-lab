@@ -1,6 +1,6 @@
 # LN · <Capability> — evidence
 
-Copy this file to `LN.md` when you start a level. Tick the matching box in [CHECKLIST.md](../CHECKLIST.md) only after the row here has a link or a measured number.
+Copy this file to `LN.md` when you start a level. Tick the matching box in the [README checklist](../../../README.md#ai-driven-development-lab) only after the row here has a link or a measured number.
 
 - **Status:** in progress | reached
 - **Date reached:** YYYY-MM-DD
