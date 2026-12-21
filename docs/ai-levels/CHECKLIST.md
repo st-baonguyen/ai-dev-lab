@@ -13,7 +13,7 @@ Overview and current level: [README](../../README.md#ai-driven-development-lab) 
 ## L1 · Basic setup — ready on day one
 
 - [ ] `CLAUDE.md` created with `/init`, imports `@AGENTS.md`, trimmed by hand to what the code cannot tell the agent (no README duplication)
-- [ ] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `lib/prisma.ts`, tests), each stating the mistake it prevents
+- [ ] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `core/db/**`, tests), each stating the mistake it prevents
 - [ ] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (existing: `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
 - [ ] One approved agent for this repo, documented in `CLAUDE.md`
 - [ ] No rule contradicts `CLAUDE.md`; each rule stays inside its scope

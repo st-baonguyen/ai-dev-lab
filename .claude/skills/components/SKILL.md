@@ -1,0 +1,119 @@
+---
+name: components
+description: How to build pages and UI components in this Next.js 16 App Router repo, following the team's frontend architecture (docs/frontend-skill/frontend-architecture.md) and UI/UX rules (docs/frontend-skill/ui-ux.md). Covers thin pages, Server vs Client Components, where components and hooks live, Suspense skeletons, empty and error states with Retry, confirm dialogs for destructive actions (typed confirmation for critical data), pending/disabled submit buttons, success and error toasts, inline Zod form validation, unsaved-changes guard, focus and keyboard handling, with verified primitives (ConfirmDialog, SubmitButton, EmptyState, Skeleton, Field, ToastProvider). Use this whenever you create or edit a page.tsx, layout, loading.tsx, error.tsx, a form, table, list, modal, button or any .tsx UI, even for a small UI change, and when the user says "làm màn hình", "tạo trang", "tạo form", "thêm nút xoá", "hiển thị danh sách", "UI/UX".
+---
+
+# components
+
+Two documents define how UI is built here: `docs/frontend-skill/frontend-architecture.md` (layers) and `docs/frontend-skill/ui-ux.md` (behaviour). This skill maps them onto the App Router and gives you primitives that already satisfy them, so each screen does not reinvent a modal or a toast.
+
+## Where things go
+
+| What | Where |
+| --- | --- |
+| Route entry (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) | `app/<route>/` |
+| Component used by one route | `app/<route>/_components/PascalCase.tsx` |
+| Domain component reused across routes (`PostCard`) | `shared/components/<domain>/` |
+| Generic primitive (`Button`, `ConfirmDialog`, `Skeleton`) | `shared/components/ui/` |
+| Client hook (`useZodForm`, `usePostSearch`) | `shared/hooks/useX.ts` |
+| Cross-cutting context (toasts, theme) | `core/contexts/` |
+
+Components in `shared/components/` get data and callbacks through props; they never import `core/services` or a route's actions. Route-private components in `_components/` may import their route's `actions.ts`.
+
+## Pages are thin Server Components
+
+The doc's rule "page = get data, compose components, no logic" holds; in the App Router the page gets data by awaiting a **use case** from `core/services` (it plays the role the doc gives to hooks), not through `useEffect`.
+
+```tsx
+export default function AdminPostsPage({ searchParams }: PageProps<"/admin/posts">) {
+  return (
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
+      <h1 className="text-2xl font-semibold">Posts</h1>
+      <Suspense fallback={<TableSkeleton rows={5} columns={3} />}>
+        <PostList searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function PostList({ searchParams }: { searchParams: PageProps<"/admin/posts">["searchParams"] }) {
+  const parsed = listPostsQuerySchema.safeParse(await searchParams);
+  const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
+  const { data: posts } = await listPublishedPosts(query);
+  return <PostTable posts={posts} />;
+}
+```
+
+- `cacheComponents` is on: the DB read and `await searchParams` sit inside `<Suspense>`, so the static shell (heading, layout) renders at once and the build never touches the DB.
+- No Prisma, no `fetch('/api/…')` to our own API, no business rules in a page.
+- A missing record → `notFound()`; bad search params → defaults, not a crash.
+- Server Components by default. `'use client'` only on the leaf that needs state, effects, event handlers or browser APIs (the table with a delete button, the form), never on the page.
+- Props crossing into a Client Component must be serializable: plain objects, arrays, `Date`, Server Actions. No class instances, no other functions.
+
+## Primitives
+
+Before building a screen, check `shared/components/ui/`, `core/contexts/` and `shared/hooks/`. Create whatever is missing from [references/primitives.md](references/primitives.md); reuse what exists. A full worked screen (list + delete + create form) is in [references/example-admin-posts.md](references/example-admin-posts.md).
+
+| Need | Use |
+| --- | --- |
+| Any button | `Button` (`variant`: primary / secondary / destructive / ghost, `pending`) or `buttonClasses()` on a `<Link>` |
+| Form submit | `SubmitButton` (`pending`, `pendingLabel`) |
+| Destructive confirmation | `ConfirmDialog` (`destructive`, `confirmText` for typed confirmation, `pending`) |
+| Loading placeholder | `Skeleton`, `TableSkeleton` |
+| No data | `EmptyState` (`title`, `description`, `action`) |
+| Label + control + inline error | `Field` |
+| Success/error feedback | `useToast()` from `core/contexts/ToastContext.tsx` (`ToastProvider` in `app/layout.tsx`) |
+| Inline validation | `useZodForm(schema)` |
+| Leave-page warning | `useUnsavedChanges(isDirty)` |
+
+## UI/UX rules and how to meet them
+
+**Destructive actions.** Delete, purge, cancel an order, overwrite: always a `ConfirmDialog` with a red `destructive` confirm button whose label names the action ("Delete post", never "OK"). For critical data (published content, a whole project, anything with many children) pass `confirmText` so the user types the name. Button order is the same everywhere: Cancel left, primary right. Render the dialog only while it is needed (`{target && <ConfirmDialog … />}`).
+
+**No double submission.** The moment a submit or delete is pressed, the button is disabled and shows a spinner: `SubmitButton` inside a form, or `pending` from `useActionState`/`useTransition` passed to `Button`/`ConfirmDialog`.
+
+**Loading.** Skeletons shaped like the coming content: `loading.tsx` for the route, `<Suspense fallback={<…Skeleton />}>` around each slow part. No blank areas, no centered full-page spinner. Long uploads or jobs show a % progress bar (`XMLHttpRequest.upload.onprogress`; `fetch` has no upload progress).
+
+**Feedback.** Every mutation ends in a toast. Success: short, auto-dismisses (the provider uses 4 s). Error: the server's `message` (it says why and how to fix), stays until dismissed. Show the toast where the `ActionResult` arrives:
+
+```tsx
+const [pending, startTransition] = useTransition();
+function confirmDelete(post: PostSummary) {
+  startTransition(async () => {
+    const result = await deletePostAction(post.id);
+    if (result.ok) {
+      toast.success(`"${post.title}" was deleted.`);
+      setToDelete(null);
+    } else {
+      toast.error(result.error.message);
+    }
+  });
+}
+```
+
+**Forms.**
+- Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema)` checks a field on blur, then on every change once touched. Server `fieldErrors` from the `ActionResult` show under the same fields.
+- Dispatch the action yourself (`onSubmit` → `validateAll` → `startTransition(() => dispatch(formData))`). With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
+- `useUnsavedChanges(isDirty)` warns on tab close/reload; call its `confirmLeave` in `onClick` of in-app Cancel/Back links (the App Router has no navigation-blocking API).
+- Every control has a `<label>` (`Field`), `aria-invalid` and `aria-describedby` pointing at its error.
+- The first field gets `autoFocus`; Enter submits (a real `<form>` with a submit button).
+
+**Modals.** Built on `<dialog>` (`ConfirmDialog` shows the pattern): opens with `showModal()` so focus is trapped, focuses the first input or the safe default button, Esc closes, Enter submits.
+
+**Empty states.** A list or table with no rows renders `EmptyState` with a friendly message and the next action ("Create post"), never an empty `<table>`. Distinguish "nothing yet" from "no results for this filter" (offer "Clear filters").
+
+**Errors.** Each data-loading segment has `error.tsx` with a Retry button (`retry` prop in Next 16; see the `errors` skill). Wrap independent widgets with a `catchError` boundary so one failure does not blank the page.
+
+## Styling
+
+Tailwind v4 utilities (configured through `@tailwindcss/turbopack`; tokens `bg-background`/`text-foreground` from `app/globals.css`). Use `red-600` for destructive and error states. Support dark mode with `dark:` variants like the primitives do. Keep class lists in the component; extract a primitive when the same cluster appears three times.
+
+## Done checklist
+
+- [ ] Page is a thin Server Component; slow reads inside `<Suspense>` with a skeleton; `loading.tsx` and `error.tsx` present
+- [ ] `'use client'` only on leaves; no `core/services` import from client or shared components
+- [ ] Destructive actions confirmed (typed confirmation for critical data), red, Cancel left / primary right
+- [ ] Buttons disabled with a spinner while pending; every mutation ends in a toast
+- [ ] Forms: inline validation with the shared schema, server field errors shown, unsaved-changes guard, first field focused
+- [ ] Empty lists show `EmptyState` with a next action
+- [ ] `pnpm exec tsc --noEmit` and `pnpm lint` pass
