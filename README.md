@@ -30,7 +30,7 @@ docker compose up --build
 
 ## AI-Driven Development Lab
 
-**Current level: L0** (L1 in progress: [evidence](docs/ai-levels/evidence/L1.md)) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -38,7 +38,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 | Level | Phase      | Capability     | Status |
 | ----- | ---------- | -------------- | ------ |
-| L1    | Foundation | Basic setup    | 🟡     |
+| L1    | Foundation | Basic setup    | ✅     |
 | L2    | Foundation | Advanced setup | ⬜     |
 | L3    | Foundation | Plan-first     | ⬜     |
 | L4    | Discipline | Isolation      | ⬜     |
@@ -57,10 +57,10 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 ### L1 · Basic setup — ready on day one
 
 - [x] `CLAUDE.md` created with `/init`, imports `@AGENTS.md`, trimmed by hand to what the code cannot tell the agent (no README duplication)
-- [ ] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `core/db/**`, tests), each stating the mistake it prevents
+- [x] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `core/db/**`, tests), each stating the mistake it prevents
 - [x] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (now: `api-design`, `errors`, `database`, `components`, `typescript`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
-- [ ] One approved agent for this repo, documented in `CLAUDE.md`
-- [ ] No rule contradicts `CLAUDE.md`; each rule stays inside its scope
+- [x] One approved agent for this repo, documented in `CLAUDE.md`
+- [x] No rule contradicts `CLAUDE.md`; each rule stays inside its scope
 - [x] Metric (speed): first agent-assisted PR merged within 1 day — PR link in `L1.md`
 
 ### L2 · Advanced setup — a controlled environment

@@ -13,4 +13,4 @@ paths:
 - Return domain types from `shared/types`, never raw Prisma rows.
 - `core/errors.ts` and `core/api-client/**` must stay free of `server-only` imports: client code uses them.
 - `core/db/prisma.ts` is the only Prisma client in the app; only Part 1 of a service imports it.
-- `core/cache/**` is the one place in `core/` that imports `next/cache`: `'use cache'` wrappers around use cases, for public data only (no actor, cookies or headers inside). Prevents: one user's data cached and served to another.
+- `core/cache/**` is the one place in `core/` that imports `next/cache`: `'use cache'` wrappers around use cases, for public data only (no actor, cookies or headers inside). Call a cached reader only after a runtime API (`await connection()`, `searchParams`, `request.url`), otherwise Next prerenders it at build time, where the Docker build has no database. Prevents: one user's data cached and served to another, and a build that connects to the DB.

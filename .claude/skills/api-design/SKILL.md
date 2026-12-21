@@ -148,6 +148,7 @@ With `cacheComponents` on, a read is **uncached by default**: it runs per reques
 | Route Handler | cached with tag `x` | `revalidateTag(CACHE_TAGS.x, "max")` |
 | Route Handler | uncached | nothing |
 
+- Call a cached reader only after a runtime API: `await connection()` (from `next/server`), awaiting `searchParams`, or reading `request.url` in a handler. Without one, Next prerenders the call at build time, and the Docker build has no database.
 - `updateTag` and `refresh` throw outside Server Actions.
 - Before calling `updateTag`/`revalidateTag`, find the `cacheTag(` call that sets that tag. If there is none, the call is a no-op that only looks like it works: either add the cached reader or drop the call.
 - Tag names come from `core/constants/cache-tags.ts`. Delete a tag there once no reader uses it.

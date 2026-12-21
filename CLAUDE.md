@@ -32,16 +32,23 @@ There is no test runner yet (Vitest/Playwright arrive at L5/L6 per the plan).
 - **Prisma 7, not 6.** Datasource URL lives in `prisma.config.ts` (loaded via `dotenv/config`), not in `schema.prisma`. The generator is `prisma-client` with output `generated/prisma` at the repo root (git-ignored, kept out of the `app/` routing folder), so import from `@/generated/prisma/client` (server) or `@/generated/prisma/browser` (client code), never `@prisma/client`. The client is constructed with the `@prisma/adapter-pg` driver adapter.
 - **One client instance:** app code imports the singleton default export from `core/db/prisma.ts` (`server-only`, cached on `global` outside production), and only from Part 1 of a service in `core/services`. `prisma/seed.ts` builds its own client because it runs outside Next.
 - **No real auth yet:** `core/auth.ts` (when created from the `api-design` skill) returns no user, so protected endpoints answer 401. Outside production you can act as a seeded user by setting `DEV_ACTOR_ID` (and `DEV_ACTOR_ROLE=ADMIN`) in `.env.local`.
-- **Seed is not idempotent:** it `create`s users with unique emails, so a second run fails. Reset the DB or change it to `upsert` before re-seeding.
-- **Check `DATABASE_URL` before destructive Prisma commands.** `.env` may point at a hosted database rather than the local compose `db` (`postgresql://postgres:postgres@localhost:5433/ailab`). Do not run `migrate reset`, `db push` or the seed against a non-local URL without asking.
+- **Seed is not idempotent yet:** it `create`s users with unique emails, so a second run fails. The `prisma` rule requires `upsert`; until the seed is converted, reset the local DB before re-seeding.
+- **Check `DATABASE_URL` before destructive Prisma commands.** `.env` may point at a hosted database rather than the local compose `db` (`postgresql://postgres:postgres@localhost:5433/ailab`). Do not run `migrate dev`, `migrate reset`, `db push` or the seed against a non-local URL without asking.
 - **Next.js 16 config** (`next.config.ts`): `cacheComponents` and `partialPrefetching` are on, which change how data fetching and caching behave in Server Components; check `node_modules/next/dist/docs/` before using caching, `fetch`, or dynamic APIs. Tailwind v4 is wired through the Turbopack CSS loader (`@tailwindcss/turbopack`), not PostCSS. Route props use the generated global types (`LayoutProps<"/">`, `PageProps<...>`).
 - **Docker build:** the `builder` stage runs `prisma generate` with a dummy `DATABASE_URL`, so nothing in the build may connect to the DB at build time. `.dockerignore` excludes `.env*`, `.claude` and `generated`.
 - `@/*` maps to the repo root (`tsconfig.json`).
+
+## Approved agent
+
+Claude Code is the one approved coding agent for this repo (CLI, desktop app or IDE extension). It reads this file, `.claude/rules/` and `.claude/skills/`; that is the whole agent setup.
+
+- Do not add configuration for other agents (`.cursor/`, `.windsurf/`, `.github/copilot-instructions.md`, …). `AGENTS.md` exists only because `next dev` writes it, and it is imported at the top of this file.
+- Changing the approved agent is a team decision: update this section in its own PR.
 
 ## Conventions
 
 - Commits: Conventional Commits `type(scope): subject` (e.g. `docs(ai-levels): ...`, `chore(tooling): ...`). PR titles: `[Feature] ...` / `[Task] ...` style, description from `.github/pull_request_template.md`, labels via the `create-pr` skill. Use that skill for any commit or PR.
 - Lab work: one level = one branch `chore/lN-<name>` + one PR. Record evidence in `docs/ai-levels/evidence/LN.md` (copy `_template.md`); tick a README checklist box only once it has a link or a measured number, and update the overview table and "Current level" when a level is reached.
-- Code layout and layer rules: `.claude/rules/architecture.md` (always loaded; adapts `docs/frontend-skill/` to the App Router), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI and TypeScript.
+- Code layout and layer rules: `.claude/rules/architecture.md` (always loaded; adapts `docs/frontend-skill/` to the App Router), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI, TypeScript and tests.
 - Project skills in `.claude/skills/`: `api-design`, `errors`, `database`, `components`, `typescript` (house conventions with verified templates), `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`. Use the Prisma skills rather than memory for Prisma 7 APIs.
 - Docs and plans may be written in Vietnamese; code, commit messages, PR titles and the checklist stay in English.

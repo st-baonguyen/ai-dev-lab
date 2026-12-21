@@ -109,7 +109,11 @@ import { CACHE_TAGS } from "@/core/constants/cache-tags";
 import { listPublishedPosts } from "@/core/services/post.service";
 import type { ListPostsQuery } from "@/shared/validators/post";
 
-/** Public post list. Invalidated by updateTag/revalidateTag(CACHE_TAGS.posts) after any post write. */
+/**
+ * Public post list. Invalidated by updateTag/revalidateTag(CACHE_TAGS.posts) after any post write.
+ * Callers must reach this after a runtime API (await connection(), searchParams, request.url):
+ * otherwise it is prerendered at build time, and the Docker build has no database.
+ */
 export async function listPublishedPostsCached(query: ListPostsQuery) {
   "use cache";
   cacheTag(CACHE_TAGS.posts);
