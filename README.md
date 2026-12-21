@@ -24,7 +24,7 @@ pnpm prisma db seed
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The Prisma client is generated into `app/generated/prisma`.
+Open [http://localhost:3000](http://localhost:3000). The Prisma client is generated into `generated/prisma`.
 
 Run the whole stack (db + migrate + app) in containers instead:
 
