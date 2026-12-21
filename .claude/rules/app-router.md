@@ -5,7 +5,7 @@ paths:
 
 # App Router files
 
-- Read the matching guide in `node_modules/next/dist/docs/` before using caching, `fetch`, Server Actions, `error.tsx` or dynamic APIs. This is Next.js 16.4: `error.tsx` receives `{ error: unknown, retry }` (not `reset`), route `params`/`searchParams` are Promises, `updateTag` only works in Server Actions. Prevents: code written from memory of Next 13–15 that fails to build.
+- Read the matching guide in `node_modules/next/dist/docs/` before using caching, `fetch`, Server Actions, `error.tsx` or dynamic APIs. This is Next.js 16.4: `error.tsx` receives `{ error: unknown, retry }` (use `retry`; `reset` still exists but does not re-fetch), route `params`/`searchParams` are Promises, `updateTag` only works in Server Actions. Prevents: code written from memory of Next 13–15 that fails to build.
 - Server Components by default. Put `'use client'` on the smallest leaf that needs state, effects or browser APIs. Prevents: whole pages shipped as client JS.
 - `page.tsx` stays thin: read params, call a use case from `core/services`, pass the result to components. No Prisma, no business rules, no `fetch('/api/...')` to our own API from a Server Component. Prevents: logic that cannot be reused or tested, and a needless HTTP hop.
 - A read use case returns `null` for a missing record; the page calls `notFound()`. Prevents: a missing record rendered by `error.tsx` as a crash.
