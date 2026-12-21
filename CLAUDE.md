@@ -10,7 +10,7 @@ A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development 
 
 ## Commands
 
-pnpm only (`packageManager: pnpm@10.24.0`). `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` (3 days), so a package version published more recently will fail to install: pick an older version rather than working around it.
+pnpm only (`packageManager: pnpm@10.24.0`). `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080` (7 days), so a package version published more recently will fail to install: pick an older version rather than working around it.
 
 ```bash
 pnpm dev                       # next dev on :3000
