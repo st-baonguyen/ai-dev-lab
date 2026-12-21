@@ -10,7 +10,7 @@ Hiện trạng repo:
 - Chưa có: `CLAUDE.md`, `.claude/rules/`, hooks, `.mcp.json`, devcontainer, test runner, CI, branch ruleset, spec.
 - Mục tiêu: L1–L8 đầy đủ. Feature demo chọn sau (plan dùng placeholder `FEAT-xx`). Checklist viết bằng English.
 
-**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong ngày 2026-12-17. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
+**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong ngày 2026-12-17. L1 đạt ngày 2026-12-21. L5 đang làm (2026-12-21, làm trước L2–L4; lớp 4 tạm bỏ qua). Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
 
 ## Quy ước chung (áp dụng mọi level)
 
@@ -59,16 +59,19 @@ Hiện trạng repo:
 - Thêm `.claude/worktrees/` vào `.gitignore`.
 - Bằng chứng: thời gian setup worktree (< 2 phút, ghi lại `time`); 2 worktree chạy song song không đụng nhau.
 
-**L5 — Enforcement (4 lớp)**
+**L5 — Enforcement (4 lớp + chống lách)**
 
-1. Agent hooks `.claude/settings.json`: PostToolUse chạy `eslint --fix` + `tsc --noEmit` trên file vừa sửa; PreToolUse chặn `rm -rf`, `git push --force`, đọc `.env*`, `prisma migrate reset`/`db push` khi DATABASE_URL không phải localhost.
-2. Git hooks: Lefthook (`lefthook.yml`) pre-commit: prettier, eslint, tsc, gitleaks (< 30s).
-3. CI gate `.github/workflows/ci.yml`: install, prisma generate, lint, typecheck, test, build, gitleaks; fail nếu diff thêm `eslint-disable`/`@ts-ignore` hoặc sửa config lint không có label `config-change`.
-4. Merge policy: GitHub branch ruleset cho `main` (bắt buộc CI xanh + 1 review, cấm force push).
+Theo chuẩn Level 5 của skill `setup-level-5` (kiểm bằng `check.sh` của skill). Trạng thái 2026-12-21: lớp 1–3 và chống lách đã xong, lớp 4 tạm bỏ qua; chi tiết trong [evidence/L5.md](evidence/L5.md).
 
-- Reviewer agent read-only trước human review (skill `/code-review` hoặc subagent chỉ đọc, chỉ comment blocking).
-- Thêm Prettier, test runner (Vitest) vào `package.json`.
-- Bằng chứng: 1 PR cố tình vi phạm bị chặn ở từng lớp; số comment máy móc trong human review = 0.
+1. Agent hooks `.claude/settings.json` + `.claude/hooks/`: `permissions.deny` chặn đọc file env và secret, sửa git hook/config, in biến môi trường, `gh pr merge`, `sudo`; `permissions.ask` khi sửa `.claude/**`, `lefthook.yml`, `.github/**`; PreToolUse chặn `rm -rf`, `git push --force`, `--no-verify`, lệnh nhắc file env. Không có PostToolUse lint (đã có ở lớp 2, 3) và chưa chặn `prisma migrate reset`/`db push` với DATABASE_URL không phải localhost (vẫn là quy tắc trong `CLAUDE.md`).
+2. Git hooks Lefthook (`lefthook.yml`): pre-commit prettier, eslint, gitleaks trên file staged (đo được 3,3 s); pre-push typecheck, test.
+3. CI gate `.github/workflows/ci.yml`: install đúng lockfile, prisma generate, format, lint, typecheck, test, build, gitleaks, Semgrep (`p/typescript`, `p/react`, `p/owasp-top-ten`), OSV-Scanner (repo private nên không dùng được Dependency Review).
+4. Merge policy: file `.github/rulesets/main-protection.json` (CI xanh, 1 review, cấm force push, không ai bypass). **Tạm bỏ qua:** repo private gói Free không bật được ruleset; bật khi nâng GitHub Pro hoặc chuyển public.
+
+- Chống lách: ESLint `noInlineConfig` + `@typescript-eslint/ban-ts-comment`; Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`. Không dùng `CODEOWNERS` (2026-12-21: repo chỉ có một người, quyết định bỏ); thay đổi config của các lớp chỉ được giữ bởi `permissions.ask` (agent phải hỏi trước khi sửa `.claude/**`, `lefthook.yml`, `.github/**`) và review thường. Bỏ cả ý tưởng label `config-change`.
+- Reviewer agent read-only trước human review (skill `/code-review` hoặc subagent chỉ đọc, chỉ comment blocking): chưa làm.
+- Prettier, Vitest đã thêm vào `package.json`.
+- Bằng chứng: thay đổi cố tình vi phạm bị chặn ở lớp 1, 2 (đã ghi), lớp 3 (chờ CI chạy trên PR); số comment máy móc trong human review = 0.
 
 **L6 — Spec-driven + TDD**
 

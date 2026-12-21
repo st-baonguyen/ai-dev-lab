@@ -22,7 +22,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm prisma generate && pnpm build
 
 FROM builder AS migrate
-CMD ["pnpm", "prisma", "migrate", "deploy"]
+# Run as the image's non-root user. Call the Prisma CLI directly: corepack cached
+# pnpm for root only, so `pnpm` would download it again at run time.
+USER node
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 FROM node:${NODE_VERSION} AS runner
 WORKDIR /app

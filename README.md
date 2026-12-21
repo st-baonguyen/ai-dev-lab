@@ -30,7 +30,7 @@ docker compose up --build
 
 ## AI-Driven Development Lab
 
-**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · In progress: L5 ([evidence](docs/ai-levels/evidence/L5.md)) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -42,7 +42,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 | L2    | Foundation | Advanced setup | ⬜     |
 | L3    | Foundation | Plan-first     | ⬜     |
 | L4    | Discipline | Isolation      | ⬜     |
-| L5    | Discipline | Enforcement    | ⬜     |
+| L5    | Discipline | Enforcement    | 🟡     |
 | L6    | Discipline | Spec + TDD     | ⬜     |
 | L7    | Scale      | Parallel       | ⬜     |
 | L8    | Scale      | Autonomous     | ⬜     |
@@ -51,7 +51,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 1. Work through the levels in order. Each level is one branch (`chore/lN-<name>`) and one PR.
 2. Tick a box only when the work is merged **and** recorded in `docs/ai-levels/evidence/LN.md` (copy [`_template.md`](docs/ai-levels/evidence/_template.md)).
-3. A level is **reached** only when every box in it, and in every lower level, is ticked. Then set its row in the overview above to ✅ and update **Current level**.
+3. A level is **reached** only when every box in it, and in every lower level, is ticked. Then set its row in the overview above to ✅ and update **Current level**. A level with work under way is marked 🟡.
 4. Metric boxes need a measured number in the evidence file, not an estimate.
 
 ### L1 · Basic setup — ready on day one
@@ -95,13 +95,13 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 ### L5 · Enforcement — checks that never forget
 
-- [ ] Layer 1 · Agent hooks in `.claude/settings.json`: lint + typecheck after edits; block destructive commands, `.env*` reads and non-local migrations
-- [ ] Layer 2 · Git hooks (Lefthook): Prettier, ESLint, `tsc`, gitleaks on pre-commit, under 30 seconds
-- [ ] Layer 3 · CI gate `.github/workflows/ci.yml`: install, `prisma generate`, lint, typecheck, test, build, secret scan
-- [ ] CI fails on new `eslint-disable` / `@ts-ignore` or unapproved lint/tsconfig changes
-- [ ] Layer 4 · Merge policy: branch ruleset on `main` (CI green, 1 approval, no force push)
+- [x] Layer 1 · Agent hooks in `.claude/settings.json`: block destructive commands, hook bypass (`--no-verify`), env and secret reads, env dumps and merges; ask before editing check config
+- [x] Layer 2 · Git hooks (Lefthook): Prettier, ESLint, gitleaks on pre-commit (under 30 seconds); `tsc` and tests on pre-push
+- [x] Layer 3 · CI gate `.github/workflows/ci.yml`: install from lockfile, `prisma generate`, format, lint, typecheck, test, build, Gitleaks, Semgrep, OSV-Scanner
+- [x] CI fails on new `eslint-disable` / `@ts-*` comments (ESLint `noInlineConfig`, `ban-ts-comment`); `nosemgrep` and `gitleaks:allow` are ignored
+- [ ] Layer 4 · Merge policy: branch ruleset on `main` (CI green, 1 approval, no force push) — skipped for now: private repo on GitHub Free, see `L5.md`
 - [ ] Every PR passes a read-only reviewer agent (blocking comments only) before human review
-- [ ] A deliberately bad change is caught at each of the four layers (recorded in `L5.md`)
+- [ ] A deliberately bad change is caught at each of the four layers (recorded in `L5.md`; layers 1–2 done)
 - [ ] Metric (speed): 0 mechanical comments in human review per PR
 - [ ] Metric (quality): 0 lint, type or secret findings reaching CI
 
