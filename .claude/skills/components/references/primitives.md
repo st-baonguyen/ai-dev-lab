@@ -24,16 +24,22 @@ import type { ComponentProps } from "react";
 export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-foreground text-background hover:opacity-90 focus-visible:outline-foreground",
+  primary:
+    "bg-foreground text-background hover:opacity-90 focus-visible:outline-foreground",
   secondary:
     "border border-black/15 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10 focus-visible:outline-foreground",
   // Semantic red for anything destructive (delete, purge, overwrite).
-  destructive: "bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600",
-  ghost: "hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-foreground",
+  destructive:
+    "bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600",
+  ghost:
+    "hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-foreground",
 };
 
 /** Use on <Link> too, so links that act as buttons look the same. */
-export function buttonClasses(variant: ButtonVariant = "primary", className = ""): string {
+export function buttonClasses(
+  variant: ButtonVariant = "primary",
+  className = "",
+): string {
   return [
     "inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors",
     "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
@@ -44,9 +50,26 @@ export function buttonClasses(variant: ButtonVariant = "primary", className = ""
 
 export function Spinner({ className = "" }: { className?: string }) {
   return (
-    <svg className={`size-4 animate-spin ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25" />
-      <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+    <svg
+      className={`size-4 animate-spin ${className}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+        className="opacity-25"
+      />
+      <path
+        d="M22 12a10 10 0 0 0-10-10"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -100,7 +123,12 @@ type SubmitButtonProps = Omit<ButtonProps, "type"> & {
  * Inside <form action={…}> it reads useFormStatus(); when you dispatch the action yourself
  * (startTransition), pass `pending` from useActionState instead.
  */
-export function SubmitButton({ pending, pendingLabel, children, ...rest }: SubmitButtonProps) {
+export function SubmitButton({
+  pending,
+  pendingLabel,
+  children,
+  ...rest
+}: SubmitButtonProps) {
   const status = useFormStatus();
   const isPending = pending ?? status.pending;
   return (
@@ -156,7 +184,8 @@ export function ConfirmDialog({
   const [typed, setTyped] = useState("");
   const titleId = useId();
   const descriptionId = useId();
-  const canConfirm = !pending && (confirmText === undefined || typed === confirmText);
+  const canConfirm =
+    !pending && (confirmText === undefined || typed === confirmText);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -187,13 +216,17 @@ export function ConfirmDialog({
         <h2 id={titleId} className="text-lg font-semibold">
           {title}
         </h2>
-        <div id={descriptionId} className="mt-2 text-sm text-black/70 dark:text-white/70">
+        <div
+          id={descriptionId}
+          className="mt-2 text-sm text-black/70 dark:text-white/70"
+        >
           {description}
         </div>
 
         {confirmText !== undefined && (
           <label className="mt-4 block text-sm">
-            Type <strong className="font-mono">{confirmText}</strong> to confirm.
+            Type <strong className="font-mono">{confirmText}</strong> to
+            confirm.
             <input
               ref={inputRef}
               value={typed}
@@ -207,7 +240,12 @@ export function ConfirmDialog({
 
         {/* Same order everywhere: Cancel left, primary action right. */}
         <div className="mt-6 flex justify-end gap-3">
-          <Button ref={cancelRef} variant="secondary" onClick={onCancel} disabled={pending}>
+          <Button
+            ref={cancelRef}
+            variant="secondary"
+            onClick={onCancel}
+            disabled={pending}
+          >
             {cancelLabel}
           </Button>
           <Button
@@ -239,18 +277,36 @@ type EmptyStateProps = {
 };
 
 /** Shown instead of an empty list or table. */
-export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-black/15 px-6 py-12 text-center dark:border-white/15">
       <div className="text-black/40 dark:text-white/40" aria-hidden="true">
         {icon ?? (
-          <svg className="size-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M3 13h4l2 3h6l2-3h4M5 5h14l2 8v6H3v-6l2-8Z" strokeLinejoin="round" />
+          <svg
+            className="size-10"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <path
+              d="M3 13h4l2 3h6l2-3h4M5 5h14l2 8v6H3v-6l2-8Z"
+              strokeLinejoin="round"
+            />
           </svg>
         )}
       </div>
       <h3 className="text-base font-semibold">{title}</h3>
-      {description && <p className="max-w-sm text-sm text-black/60 dark:text-white/60">{description}</p>}
+      {description && (
+        <p className="max-w-sm text-sm text-black/60 dark:text-white/60">
+          {description}
+        </p>
+      )}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -262,10 +318,21 @@ export function EmptyState({ title, description, action, icon }: EmptyStateProps
 ```tsx
 /** Placeholder block. Size it like the content it stands for. */
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-md bg-black/10 dark:bg-white/10 ${className}`} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-md bg-black/10 dark:bg-white/10 ${className}`}
+    />
+  );
 }
 
-export function TableSkeleton({ rows = 5, columns = 3 }: { rows?: number; columns?: number }) {
+export function TableSkeleton({
+  rows = 5,
+  columns = 3,
+}: {
+  rows?: number;
+  columns?: number;
+}) {
   return (
     <div role="status" className="flex flex-col gap-3">
       {Array.from({ length: rows }, (_, row) => (
@@ -323,7 +390,15 @@ export function Field({ id, label, error, hint, children }: FieldProps) {
 ```tsx
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 const SUCCESS_TIMEOUT_MS = 4000; // success: 3–5 s, then gone
 
@@ -356,7 +431,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 
   const api = useMemo<ToastApi>(
-    () => ({ success: (m) => show("success", m), error: (m) => show("error", m) }),
+    () => ({
+      success: (m) => show("success", m),
+      error: (m) => show("error", m),
+    }),
     [show],
   );
 
@@ -369,11 +447,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role={toast.kind === "error" ? "alert" : "status"}
             className={`flex items-start gap-3 rounded-md px-4 py-3 text-sm shadow-lg ${
-              toast.kind === "error" ? "bg-red-600 text-white" : "bg-foreground text-background"
+              toast.kind === "error"
+                ? "bg-red-600 text-white"
+                : "bg-foreground text-background"
             }`}
           >
             <p className="flex-1">{toast.message}</p>
-            <button type="button" onClick={() => dismiss(toast.id)} aria-label="Dismiss" className="opacity-80 hover:opacity-100">
+            <button
+              type="button"
+              onClick={() => dismiss(toast.id)}
+              aria-label="Dismiss"
+              className="opacity-80 hover:opacity-100"
+            >
               ×
             </button>
           </div>
@@ -385,7 +470,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 export function useToast(): ToastApi {
   const context = useContext(ToastContext);
-  if (!context) throw new Error("useToast must be used inside <ToastProvider>.");
+  if (!context)
+    throw new Error("useToast must be used inside <ToastProvider>.");
   return context;
 }
 ```
@@ -434,11 +520,15 @@ import type { FieldErrors } from "@/shared/types/api";
 
 function errorsOf(schema: z.ZodType, form: HTMLFormElement): FieldErrors {
   const result = schema.safeParse(Object.fromEntries(new FormData(form)));
-  return result.success ? {} : (z.flattenError(result.error).fieldErrors as FieldErrors);
+  return result.success
+    ? {}
+    : (z.flattenError(result.error).fieldErrors as FieldErrors);
 }
 
 function only(errors: FieldErrors, names: ReadonlySet<string>): FieldErrors {
-  return Object.fromEntries(Object.entries(errors).filter(([name]) => names.has(name)));
+  return Object.fromEntries(
+    Object.entries(errors).filter(([name]) => names.has(name)),
+  );
 }
 
 function fieldName(target: EventTarget): string {
@@ -473,7 +563,8 @@ export function useZodForm(schema: z.ZodType) {
   function onChange(event: FormEvent<HTMLFormElement>) {
     setIsDirty(true);
     const name = fieldName(event.target);
-    if (name && touched.has(name)) setErrors(only(errorsOf(schema, event.currentTarget), touched));
+    if (name && touched.has(name))
+      setErrors(only(errorsOf(schema, event.currentTarget), touched));
   }
 
   /** Validates every field, shows all errors, focuses the first invalid control. */

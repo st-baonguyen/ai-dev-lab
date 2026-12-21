@@ -9,13 +9,13 @@ description: TypeScript conventions for this Next.js 16 + React 19 + Prisma 7 re
 
 ## Where each type comes from
 
-| Kind | Source of truth | Location |
-| --- | --- | --- |
-| Input (body, form, query, params) | Zod schema → `z.infer<typeof schema>` | `shared/validators/<resource>.ts` |
-| Domain type the app passes around | hand-written `type` | `shared/types/<resource>.ts` |
-| DB row shape | `Prisma.<Model>GetPayload<{ select: typeof select }>` | inside `core/services/<resource>.service.ts` only |
-| Wire contracts (`ApiError`, `ApiList<T>`, `ActionResult<T>`) | | `shared/types/api.ts` |
-| Route props | generated globals `PageProps<'/route'>`, `LayoutProps<'/route'>`, `RouteContext<'/api/route'>` | none to write |
+| Kind                                                         | Source of truth                                                                                | Location                                          |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Input (body, form, query, params)                            | Zod schema → `z.infer<typeof schema>`                                                          | `shared/validators/<resource>.ts`                 |
+| Domain type the app passes around                            | hand-written `type`                                                                            | `shared/types/<resource>.ts`                      |
+| DB row shape                                                 | `Prisma.<Model>GetPayload<{ select: typeof select }>`                                          | inside `core/services/<resource>.service.ts` only |
+| Wire contracts (`ApiError`, `ApiList<T>`, `ActionResult<T>`) |                                                                                                | `shared/types/api.ts`                             |
+| Route props                                                  | generated globals `PageProps<'/route'>`, `LayoutProps<'/route'>`, `RouteContext<'/api/route'>` | none to write                                     |
 
 Why the separation: Prisma types change when the schema changes and may contain columns that must not leave the server. Domain types are the stable contract between layers; the service's mapper is the one place that converts.
 
@@ -29,7 +29,10 @@ Why the separation: Prisma types change when the schema changes and may contain 
 
 ```ts
 const postSelect = { id: true, title: true } satisfies Prisma.PostSelect;
-const STATUS_BY_CODE = { VALIDATION_ERROR: 400 /* … */ } satisfies Record<ErrorCode, number>;
+const STATUS_BY_CODE = { VALIDATION_ERROR: 400 /* … */ } satisfies Record<
+  ErrorCode,
+  number
+>;
 ```
 
 - **Non-null `!`**: handle the `null` (early return, `notFound()`, throw `NotFoundError`).
@@ -39,12 +42,18 @@ const STATUS_BY_CODE = { VALIDATION_ERROR: 400 /* … */ } satisfies Record<Erro
 
 ```ts
 // Page: params and searchParams are Promises
-export default async function Page({ params, searchParams }: PageProps<"/posts/[id]">) {
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/posts/[id]">) {
   const { id } = await params;
 }
 
 // Route Handler
-export async function GET(request: Request, ctx: RouteContext<"/api/posts/[id]">) {
+export async function GET(
+  request: Request,
+  ctx: RouteContext<"/api/posts/[id]">,
+) {
   const { id } = await ctx.params; // string: parse with idSchema before use
 }
 ```

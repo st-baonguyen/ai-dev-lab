@@ -41,26 +41,26 @@ The reason for the split: the UI form and the REST client must get the same rule
 
 ## Methods and status codes
 
-| Request | Success | Body |
-| --- | --- | --- |
-| `GET /api/posts` | 200 | `{ data: T[], meta: { page, pageSize, total, totalPages } }` |
-| `GET /api/posts/42` | 200 | `{ data: T }` |
-| `POST /api/posts` | **201** + `Location: /api/posts/43` | `{ data: T }` |
-| `PATCH /api/posts/42` (partial) | 200 | `{ data: T }` |
-| `PUT /api/posts/42` (full replace, rare) | 200 | `{ data: T }` |
-| `DELETE /api/posts/42` | **204** | none |
+| Request                                  | Success                             | Body                                                         |
+| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| `GET /api/posts`                         | 200                                 | `{ data: T[], meta: { page, pageSize, total, totalPages } }` |
+| `GET /api/posts/42`                      | 200                                 | `{ data: T }`                                                |
+| `POST /api/posts`                        | **201** + `Location: /api/posts/43` | `{ data: T }`                                                |
+| `PATCH /api/posts/42` (partial)          | 200                                 | `{ data: T }`                                                |
+| `PUT /api/posts/42` (full replace, rare) | 200                                 | `{ data: T }`                                                |
+| `DELETE /api/posts/42`                   | **204**                             | none                                                         |
 
 Errors always use `{ error: { code, message, fieldErrors? } }`, produced by `errorResponse(err)`:
 
-| Status | `code` | When |
-| --- | --- | --- |
-| 400 | `VALIDATION_ERROR` | malformed JSON, schema failure (`fieldErrors` set) |
-| 401 | `UNAUTHENTICATED` | no session |
-| 403 | `FORBIDDEN` | signed in, not allowed |
-| 404 | `NOT_FOUND` | missing record (also for records the user must not know exist) |
-| 409 | `CONFLICT` | unique value taken, record still referenced |
-| 422 | `BUSINESS_RULE` | valid input that breaks a rule ("unpublish before deleting") |
-| 500 | `INTERNAL_ERROR` | a bug; generic message, details only in server logs |
+| Status | `code`             | When                                                           |
+| ------ | ------------------ | -------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR` | malformed JSON, schema failure (`fieldErrors` set)             |
+| 401    | `UNAUTHENTICATED`  | no session                                                     |
+| 403    | `FORBIDDEN`        | signed in, not allowed                                         |
+| 404    | `NOT_FOUND`        | missing record (also for records the user must not know exist) |
+| 409    | `CONFLICT`         | unique value taken, record still referenced                    |
+| 422    | `BUSINESS_RULE`    | valid input that breaks a rule ("unpublish before deleting")   |
+| 500    | `INTERNAL_ERROR`   | a bug; generic message, details only in server logs            |
 
 Never answer 200 with an error inside, and never put `err.message` of an unknown error in a response. The `errors` skill explains the mapping.
 
@@ -83,7 +83,10 @@ Never answer 200 with an error inside, and never put `err.message` of an unknown
 
 ```ts
 // app/api/posts/[id]/route.ts
-export async function PATCH(request: Request, ctx: RouteContext<"/api/posts/[id]">) {
+export async function PATCH(
+  request: Request,
+  ctx: RouteContext<"/api/posts/[id]">,
+) {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
@@ -141,12 +144,12 @@ With `cacheComponents` on, a read is **uncached by default**: it runs per reques
 1. **Reader:** a `'use cache'` function in `core/cache/<resource>.ts` that calls `cacheTag(CACHE_TAGS.x)` and wraps a use case (template in `references/templates.md`). Only for public data: nothing in it may depend on the current user, cookies or headers.
 2. **Writers:** every write that changes that data invalidates the same tag.
 
-| Where | Data the screen shows is… | Call after the write |
-| --- | --- | --- |
-| Server Action | uncached (admin table, "my posts") | `refresh()` |
-| Server Action | cached with tag `x` | `updateTag(CACHE_TAGS.x)` (read-your-own-writes) |
-| Route Handler | cached with tag `x` | `revalidateTag(CACHE_TAGS.x, "max")` |
-| Route Handler | uncached | nothing |
+| Where         | Data the screen shows is…          | Call after the write                             |
+| ------------- | ---------------------------------- | ------------------------------------------------ |
+| Server Action | uncached (admin table, "my posts") | `refresh()`                                      |
+| Server Action | cached with tag `x`                | `updateTag(CACHE_TAGS.x)` (read-your-own-writes) |
+| Route Handler | cached with tag `x`                | `revalidateTag(CACHE_TAGS.x, "max")`             |
+| Route Handler | uncached                           | nothing                                          |
 
 - Call a cached reader only after a runtime API: `await connection()` (from `next/server`), awaiting `searchParams`, or reading `request.url` in a handler. Without one, Next prerenders the call at build time, and the Docker build has no database.
 - `updateTag` and `refresh` throw outside Server Actions.
@@ -172,7 +175,10 @@ export async function getCurrentUser(): Promise<Actor | null> {
   if (process.env.NODE_ENV === "production") return null;
   const id = Number(process.env.DEV_ACTOR_ID);
   if (!Number.isInteger(id) || id <= 0) return null;
-  return { id, role: process.env.DEV_ACTOR_ROLE === "ADMIN" ? "ADMIN" : "USER" };
+  return {
+    id,
+    role: process.env.DEV_ACTOR_ROLE === "ADMIN" ? "ADMIN" : "USER",
+  };
 }
 ```
 

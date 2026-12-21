@@ -25,23 +25,23 @@ git diff <base>...HEAD --stat   # what the PR will contain
 
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
-- Read the actual diff when the stat isn't enough to name the scope or explain the *why*.
+- Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message
 
 Format: `type(scope): subject`
 
-| type | use for |
-|------|---------|
-| feat | new user-facing capability |
-| fix | bug fix |
-| refactor | restructure without behavior change |
-| perf | performance improvement |
-| docs | documentation only |
-| test | adding/fixing tests |
-| style | formatting, no logic change |
+| type       | use for                               |
+| ---------- | ------------------------------------- |
+| feat       | new user-facing capability            |
+| fix        | bug fix                               |
+| refactor   | restructure without behavior change   |
+| perf       | performance improvement               |
+| docs       | documentation only                    |
+| test       | adding/fixing tests                   |
+| style      | formatting, no logic change           |
 | build / ci | build system, dependencies, pipelines |
-| chore | tooling, config, housekeeping |
+| chore      | tooling, config, housekeeping         |
 
 Rules: subject is lowercase, imperative ("add", not "added"), no trailing period, ideally ≤ 72 chars total. `scope` is the module/feature/area touched (`checkout`, `api`, `auth`) — short, one word if possible; omit the parentheses when no scope fits. Describe the intent, not the file list.
 
@@ -50,7 +50,7 @@ feat(checkout): support Apple Pay
 fix(api): handle timeout when calling payment gateway
 ```
 
-Offer 1 best suggestion plus 1–2 alternatives when the type or scope is genuinely ambiguous. If the change mixes unrelated concerns (e.g. a feature plus an unrelated dependency bump), suggest splitting into separate commits. Add a body only when the *why* isn't obvious from the subject. Mark breaking changes with `!` (`feat(api)!: ...`) and a `BREAKING CHANGE:` footer.
+Offer 1 best suggestion plus 1–2 alternatives when the type or scope is genuinely ambiguous. If the change mixes unrelated concerns (e.g. a feature plus an unrelated dependency bump), suggest splitting into separate commits. Add a body only when the _why_ isn't obvious from the subject. Mark breaking changes with `!` (`feat(api)!: ...`) and a `BREAKING CHANGE:` footer.
 
 ### 3. Suggest the PR title
 
@@ -80,8 +80,11 @@ If no template exists, say so, and use this minimal structure instead (then offe
 
 ```markdown
 ## Summary
+
 ## Changes
+
 ## How to test
+
 ## Checklist
 ```
 
@@ -91,19 +94,19 @@ Every PR gets a **kind label**, plus a **base-branch label** when it targets `de
 
 **Kind label** (derived from the commit type; it is also the `[Kind]` tag of the PR title):
 
-| Label | Color | Use for types |
-|-------|-------|---------------|
-| feature | #0e8a16 | feat |
-| task | #0e8a16 | refactor, perf, test, docs — planned work that is neither a new feature nor a fix |
-| bug | #d93f0b | fix |
-| chore | #bfd4f2 | chore, build, ci, style |
+| Label   | Color   | Use for types                                                                     |
+| ------- | ------- | --------------------------------------------------------------------------------- |
+| feature | #0e8a16 | feat                                                                              |
+| task    | #0e8a16 | refactor, perf, test, docs — planned work that is neither a new feature nor a fix |
+| bug     | #d93f0b | fix                                                                               |
+| chore   | #bfd4f2 | chore, build, ci, style                                                           |
 
 **Base-branch label**:
 
-| Target branch | Label | Color |
-|---------------|-------|-------|
-| develop | develop | #1d76db |
-| staging, stg | staging | #5319e7 |
+| Target branch | Label   | Color   |
+| ------------- | ------- | ------- |
+| develop       | develop | #1d76db |
+| staging, stg  | staging | #5319e7 |
 
 `main` and `master` get no base-branch label (the kind label is enough). Any other target branch (release/*, feature branches): add only the kind label. If the type mapping is unclear (e.g. a `docs` change that the team treats as a chore), pick the closest one and mention the alternative in your suggestion.
 

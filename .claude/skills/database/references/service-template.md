@@ -8,12 +8,21 @@ The three-part service for the `Post` model. Types and validators it imports are
 import "server-only";
 import prisma from "@/core/db/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { BusinessRuleError, ConflictError, ForbiddenError, NotFoundError } from "@/core/errors";
+import {
+  BusinessRuleError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from "@/core/errors";
 import type { Page } from "@/shared/types/api";
 import type { Post, PostSummary } from "@/shared/types/post";
 import type { Actor } from "@/shared/types/user";
 import { toPageMeta, toSkipTake } from "@/shared/utils/pagination";
-import type { CreatePostInput, ListPostsQuery, UpdatePostInput } from "@/shared/validators/post";
+import type {
+  CreatePostInput,
+  ListPostsQuery,
+  UpdatePostInput,
+} from "@/shared/validators/post";
 
 // ─────────────────────────────────────────────────────────────────────
 // PART 1 - DATA ACCESS
@@ -36,7 +45,10 @@ function toPost(row: PostRow): Post {
   return { ...row };
 }
 
-const SORT: Record<ListPostsQuery["sort"], Prisma.PostOrderByWithRelationInput> = {
+const SORT: Record<
+  ListPostsQuery["sort"],
+  Prisma.PostOrderByWithRelationInput
+> = {
   id: { id: "asc" },
   "-id": { id: "desc" },
   title: { title: "asc" },
@@ -44,11 +56,16 @@ const SORT: Record<ListPostsQuery["sort"], Prisma.PostOrderByWithRelationInput> 
 };
 
 async function findPostById(id: number): Promise<Post | null> {
-  const row = await prisma.post.findUnique({ where: { id }, select: postSelect });
+  const row = await prisma.post.findUnique({
+    where: { id },
+    select: postSelect,
+  });
   return row ? toPost(row) : null;
 }
 
-async function findPublishedPosts(query: ListPostsQuery): Promise<Page<PostSummary>> {
+async function findPublishedPosts(
+  query: ListPostsQuery,
+): Promise<Page<PostSummary>> {
   const where: Prisma.PostWhereInput = {
     published: true,
     ...(query.q && { title: { contains: query.q, mode: "insensitive" } }),
@@ -65,12 +82,17 @@ async function findPublishedPosts(query: ListPostsQuery): Promise<Page<PostSumma
   return { data: rows, meta: toPageMeta(total, query.page, query.pageSize) };
 }
 
-async function insertPost(data: CreatePostInput & { authorId: number }): Promise<Post> {
+async function insertPost(
+  data: CreatePostInput & { authorId: number },
+): Promise<Post> {
   try {
     const row = await prisma.post.create({ data, select: postSelect });
     return toPost(row);
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2003"
+    ) {
       throw new ConflictError("The author of this post no longer exists.");
     }
     throw err;
@@ -78,7 +100,11 @@ async function insertPost(data: CreatePostInput & { authorId: number }): Promise
 }
 
 async function updatePostRow(id: number, data: UpdatePostInput): Promise<Post> {
-  const row = await prisma.post.update({ where: { id }, data, select: postSelect });
+  const row = await prisma.post.update({
+    where: { id },
+    data,
+    select: postSelect,
+  });
   return toPost(row);
 }
 
@@ -115,18 +141,28 @@ export async function getPost(id: number): Promise<Post | null> {
   return findPostById(id);
 }
 
-export async function listPublishedPosts(query: ListPostsQuery): Promise<Page<PostSummary>> {
+export async function listPublishedPosts(
+  query: ListPostsQuery,
+): Promise<Page<PostSummary>> {
   return findPublishedPosts(query);
 }
 
-export async function createPost(input: CreatePostInput, actor: Actor): Promise<Post> {
+export async function createPost(
+  input: CreatePostInput,
+  actor: Actor,
+): Promise<Post> {
   return insertPost({ ...input, authorId: actor.id });
 }
 
-export async function updatePost(id: number, input: UpdatePostInput, actor: Actor): Promise<Post> {
+export async function updatePost(
+  id: number,
+  input: UpdatePostInput,
+  actor: Actor,
+): Promise<Post> {
   const post = await findPostById(id);
   if (!post) throw new NotFoundError("Post", id);
-  if (!canEditPost(post, actor)) throw new ForbiddenError("You can only edit your own posts.");
+  if (!canEditPost(post, actor))
+    throw new ForbiddenError("You can only edit your own posts.");
   return updatePostRow(id, input);
 }
 
@@ -135,7 +171,9 @@ export async function deletePost(id: number, actor: Actor): Promise<void> {
   if (!post) throw new NotFoundError("Post", id);
   if (!canDeletePost(post, actor)) {
     throw post.published
-      ? new BusinessRuleError("Published posts can only be deleted by an admin. Unpublish it first.")
+      ? new BusinessRuleError(
+          "Published posts can only be deleted by an admin. Unpublish it first.",
+        )
       : new ForbiddenError("You can only delete your own posts.");
   }
   await deletePostRow(id);
