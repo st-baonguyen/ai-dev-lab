@@ -17,6 +17,8 @@ pnpm dev                       # next dev on :3000
 pnpm build                     # next build (output: standalone)
 pnpm lint                      # eslint, flat config (eslint-config-next core-web-vitals + typescript)
 pnpm exec tsc --noEmit         # typecheck; needs the Prisma client generated first
+pnpm test                      # vitest run (unit tests, *.test.ts next to the code)
+pnpm test:watch                # vitest in watch mode
 
 docker compose up -d db        # Postgres 17 on host port 5433 (override with DB_PORT)
 pnpm prisma generate           # regenerate client after any schema change
@@ -25,7 +27,7 @@ pnpm prisma db seed            # runs `tsx prisma/seed.ts` (configured in prisma
 docker compose up --build      # full stack: db -> migrate (one-shot) -> app
 ```
 
-There is no test runner yet (Vitest/Playwright arrive at L5/L6 per the plan).
+Unit tests use Vitest (`vitest.config.mts`, see the `testing` rule); Playwright and Stryker arrive at L6 per the plan.
 
 ## Architecture notes that need more than one file to see
 
