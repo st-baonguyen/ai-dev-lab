@@ -1,0 +1,48 @@
+# Added on top of ../docker-compose.yml by devcontainer.json. Compose resolves every relative path
+# from the first file's folder, so paths here are relative to the repo root, not to .devcontainer/.
+#
+# Manual run without VS Code:
+#   docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml up -d workspace
+
+services:
+  workspace:
+    build:
+      context: .devcontainer
+      args:
+        NODE_VERSION: 26-alpine
+    # Only this idle process runs as root: it hands the named volumes to `node`, then sleeps.
+    # VS Code, the terminal and Claude Code run as `node` (remoteUser in devcontainer.json).
+    user: root
+    command:
+      - sh
+      - -c
+      - chown node:node /workspaces/ai-lab/node_modules /workspaces/ai-lab/.next && exec sleep infinity
+    volumes:
+      - .:/workspaces/ai-lab:cached
+      # Host env files are hidden behind an empty read-only file: the container gets its settings
+      # from `environment` below, never from the host's .env (which may point at a hosted database).
+      - ./.devcontainer/blank:/workspaces/ai-lab/.env:ro
+      - ./.devcontainer/blank:/workspaces/ai-lab/.env.local:ro
+      # Linux packages and build output stay out of the host's macOS/Windows folders.
+      - node_modules:/workspaces/ai-lab/node_modules
+      - next_build:/workspaces/ai-lab/.next
+      - pnpm_store:/home/node/.local/share/pnpm
+      # Claude Code login and history survive a rebuild. Nothing from the host's ~/.claude is mounted.
+      - claude_config:/home/node/.claude
+    environment:
+      # Local compose database only; these are the throwaway passwords from ../docker-compose.yml.
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/ailab
+      READONLY_DATABASE_URL: postgresql://readonly:readonly@db:5432/ailab?sslmode=disable
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Keeps .claude.json inside the claude_config volume too; by default it sits next to ~/.claude
+      # and is lost on a rebuild.
+      CLAUDE_CONFIG_DIR: /home/node/.claude
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  node_modules:
+  next_build:
+  pnpm_store:
+  claude_config:

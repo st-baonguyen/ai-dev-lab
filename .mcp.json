@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "postgres": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@bytebase/dbhub@2.2.0",
+        "--transport",
+        "stdio",
+        "--config",
+        "dbhub.toml"
+      ],
+      "env": {
+        "READONLY_DATABASE_URL": "${READONLY_DATABASE_URL:-postgresql://readonly:readonly@localhost:5433/ailab?sslmode=disable}"
+      }
+    }
+  }
+}

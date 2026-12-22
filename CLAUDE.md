@@ -39,6 +39,19 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 - **No suppression comments:** ESLint ignores `eslint-disable` comments (`noInlineConfig`) and bans `@ts-ignore` / `@ts-expect-error` / `@ts-nocheck`; Semgrep ignores `nosemgrep`, gitleaks ignores `gitleaks:allow`.
 - **CI** (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test`, `build`, `gitleaks`, `semgrep`, `osv-scanner`. There is no `CODEOWNERS` (one-person repo). The `main` ruleset is not enabled yet (private repo on GitHub Free).
 
+## Sessions
+
+- One task per session. A new, unrelated task starts with `/clear` (or a new session), so old files and dead ends do not steer it.
+- Run `/compact` at a natural break (a step is done, checks pass) before the context fills up, and say what to keep: `/compact keep the plan, changed files and open failures`.
+- After two failed attempts at the same fix, stop: write down what was learned, `/clear`, and start again with that in the prompt.
+
+## Dev container and MCP (L2)
+
+- **Dev container** (`.devcontainer/`): same Node image as `Dockerfile`, plus the compose `db`. It mounts the repo but hides the host's `.env` and `.env.local` behind an empty file; settings come from `.devcontainer/docker-compose.yml`. Do not mount `~/.ssh`, `~/.aws`, `~/.claude` or any other credentials.
+- **MCP** (`.mcp.json`): `context7` for library docs (send library names and questions only, never project code or data) and `postgres` for reading the local database. Prefer `node_modules/next/dist/docs/` and the Prisma skills when they cover the question.
+- **`postgres` is read-only**: it logs in as the `readonly` role (`docker/postgres/init/01-readonly-role.sql`) and `dbhub.toml` sets `readonly = true`. Change data through migrations or the seed; never point it at the `postgres` user or a hosted database. A `db` volume created before L2 lacks the role: run the command at the top of that SQL file once.
+- Add an MCP server only for a task that needs outside data, with least access and a pinned version.
+
 ## Architecture notes that need more than one file to see
 
 - **Prisma 7, not 6.** Datasource URL lives in `prisma.config.ts` (loaded via `dotenv/config`), not in `schema.prisma`. The generator is `prisma-client` with output `generated/prisma` at the repo root (git-ignored, kept out of the `app/` routing folder), so import from `@/generated/prisma/client` (server) or `@/generated/prisma/browser` (client code), never `@prisma/client`. The client is constructed with the `@prisma/adapter-pg` driver adapter.

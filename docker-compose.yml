@@ -10,6 +10,8 @@ services:
       - "${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Runs on first start only (empty pgdata): creates the read-only `readonly` role for MCP.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ailab"]
       interval: 5s

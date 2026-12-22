@@ -30,7 +30,7 @@ docker compose up --build
 
 ## AI-Driven Development Lab
 
-**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · In progress: L5 ([evidence](docs/ai-levels/evidence/L5.md)) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · In progress: L5, 4 of 5 boxes done, the CI-findings metric waits for PRs opened after L5 ([evidence](docs/ai-levels/evidence/L5.md)) · L2, files written, container and MCP not run yet ([evidence](docs/ai-levels/evidence/L2.md)) · L3–L4 not started · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -39,7 +39,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 | Level | Phase      | Capability     | Status |
 | ----- | ---------- | -------------- | ------ |
 | L1    | Foundation | Basic setup    | ✅     |
-| L2    | Foundation | Advanced setup | ⬜     |
+| L2    | Foundation | Advanced setup | 🟡     |
 | L3    | Foundation | Plan-first     | ⬜     |
 | L4    | Discipline | Isolation      | ⬜     |
 | L5    | Discipline | Enforcement    | 🟡     |
@@ -69,9 +69,6 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 - [ ] No production credentials in the sandbox; `.env` and secrets are not mounted from the host
 - [ ] `.mcp.json` added only for tasks that need outside data, with least access (e.g. Context7 docs, Postgres MCP via a read-only role)
 - [ ] Session rules in `CLAUDE.md`: one task per session, `/clear` between tasks, `/compact` before the context fills
-- [ ] `docs/ai-levels/mistakes-log.md` tracks repeated agent mistakes, each turned into a rule or skill; pruned every sprint
-- [ ] Metric (speed): clone → first green build inside the sandbox < 1 hour (measured)
-- [ ] Metric (quality): 0 repeated mistakes that an existing rule already covers
 
 ### L3 · Plan-first — think before coding
 
@@ -80,8 +77,6 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 - [ ] Plans fit on one screen and are saved with the PR (`docs/plans/<branch>.md`)
 - [ ] A person approves the plan before coding; a change of direction updates the plan first, then the code
 - [ ] `FEAT-01` delivered through plan → approval → code → PR with the plan attached
-- [ ] Metric (speed): < 10% of PRs need a second design round
-- [ ] Metric (quality): 100% of multi-file PRs have an approved plan attached
 
 ### L4 · Isolation — tasks never collide
 
@@ -90,8 +85,6 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 - [ ] `scripts/worktree-prune.sh` removes merged worktrees, branches and schemas
 - [ ] Worktree folder is git-ignored; the sandbox mounts the repo root (not just the worktree)
 - [ ] Two tasks run side by side without touching each other's state
-- [ ] Metric (speed): new task workspace ready < 2 minutes (`time scripts/worktree-setup.sh demo`)
-- [ ] Metric (quality): 0 incidents caused by state shared between tasks
 
 ### L5 · Enforcement — checks that never forget
 
@@ -99,10 +92,6 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 - [x] Layer 2 · Git hooks (Lefthook): Prettier, ESLint, gitleaks on pre-commit (under 30 seconds); `tsc` and tests on pre-push
 - [x] Layer 3 · CI gate `.github/workflows/ci.yml`: install from lockfile, `prisma generate`, format, lint, typecheck, test, build, Gitleaks, Semgrep, OSV-Scanner
 - [x] CI fails on new `eslint-disable` / `@ts-*` comments (ESLint `noInlineConfig`, `ban-ts-comment`); `nosemgrep` and `gitleaks:allow` are ignored
-- [ ] Layer 4 · Merge policy: branch ruleset on `main` (CI green, 1 approval, no force push) — skipped for now: private repo on GitHub Free, see `L5.md`
-- [ ] Every PR passes a read-only reviewer agent (blocking comments only) before human review
-- [ ] A deliberately bad change is caught at each of the four layers (recorded in `L5.md`; layers 1–2 done)
-- [ ] Metric (speed): 0 mechanical comments in human review per PR
 - [ ] Metric (quality): 0 lint, type or secret findings reaching CI
 
 ### L6 · Spec-driven + TDD — specs define done

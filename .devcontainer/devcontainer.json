@@ -1,0 +1,24 @@
+{
+  "name": "ai-lab",
+  // The root compose file comes first so the `db` service and its data volume are the ones the
+  // host uses; the override adds the `workspace` service the editor attaches to.
+  "dockerComposeFile": ["../docker-compose.yml", "docker-compose.yml"],
+  "service": "workspace",
+  // Start only the workspace and the database, not the `migrate` and `app` production images.
+  "runServices": ["workspace", "db"],
+  "workspaceFolder": "/workspaces/ai-lab",
+  "remoteUser": "node",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [3000],
+  "postCreateCommand": "pnpm install --frozen-lockfile && pnpm prisma generate && pnpm prisma migrate deploy",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "Prisma.prisma"
+      ]
+    }
+  }
+}
