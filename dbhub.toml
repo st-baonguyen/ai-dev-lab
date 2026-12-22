@@ -1,0 +1,22 @@
+# Config of the Postgres MCP server (DBHub, started by .mcp.json).
+#
+# Two locks, so one mistake is not enough to write to the database:
+# 1. `readonly = true` below makes DBHub refuse statements that change data.
+# 2. The connection uses the `readonly` role (docker/postgres/init/01-readonly-role.sql), which
+#    has SELECT only and starts every transaction read-only. DBHub's own docs call its read-only
+#    mode a guardrail, not a permission boundary: the role is the boundary.
+#
+# READONLY_DATABASE_URL is set by .mcp.json (host default: localhost:5433) or by the dev container
+# (db:5432). Point it only at a local database, never at one with real data.
+
+[[sources]]
+id = "local"
+dsn = "${READONLY_DATABASE_URL}"
+connection_timeout = 5
+query_timeout = 10
+
+[[tools]]
+name = "execute_sql"
+source = "local"
+readonly = true
+max_rows = 200
