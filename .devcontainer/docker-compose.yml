@@ -34,6 +34,9 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/ailab
       READONLY_DATABASE_URL: postgresql://readonly:readonly@db:5432/ailab?sslmode=disable
       NEXT_TELEMETRY_DISABLED: "1"
+      # Without this pnpm puts its store in the repo folder (.pnpm-store/), because it prefers the drive
+      # the project is on, and the pnpm_store volume stays empty.
+      npm_config_store_dir: /home/node/.local/share/pnpm/store
       # Keeps .claude.json inside the claude_config volume too; by default it sits next to ~/.claude
       # and is lost on a rebuild.
       CLAUDE_CONFIG_DIR: /home/node/.claude
