@@ -30,7 +30,7 @@ docker compose up --build
 
 ## AI-Driven Development Lab
 
-**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · In progress: L5, 4 of 5 boxes done, the CI-findings metric waits for PRs opened after L5 ([evidence](docs/ai-levels/evidence/L5.md)) · L2, files written, container and MCP not run yet ([evidence](docs/ai-levels/evidence/L2.md)) · L3–L4 not started · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L1** ([evidence](docs/ai-levels/evidence/L1.md)) · In progress: L5, 4 of 5 boxes done, the CI-findings metric is 0 on the 1 PR opened since L5 and needs more PRs ([evidence](docs/ai-levels/evidence/L5.md)) · L2, 2 of 4 boxes done, dev container works after fixes that wait for merge, Postgres MCP not queried yet ([evidence](docs/ai-levels/evidence/L2.md)) · L3–L4 not started · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -66,9 +66,9 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 ### L2 · Advanced setup — a controlled environment
 
 - [ ] `.devcontainer/devcontainer.json` runs the repo on the same Node image as `Dockerfile`, with the `db` service from `docker-compose.yml`
-- [ ] No production credentials in the sandbox; `.env` and secrets are not mounted from the host
+- [x] No production credentials in the sandbox; `.env` and secrets are not mounted from the host
 - [ ] `.mcp.json` added only for tasks that need outside data, with least access (e.g. Context7 docs, Postgres MCP via a read-only role)
-- [ ] Session rules in `CLAUDE.md`: one task per session, `/clear` between tasks, `/compact` before the context fills
+- [x] Session rules in `CLAUDE.md`: one task per session, `/clear` between tasks, `/compact` before the context fills
 
 ### L3 · Plan-first — think before coding
 

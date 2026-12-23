@@ -4,10 +4,23 @@ FROM node:${NODE_VERSION}
 
 # libc6-compat: as in ../Dockerfile.
 # git, bash, openssh-client: VS Code and git inside the container.
-# jq, bash: the Claude Code guard hooks in .claude/hooks/. gitleaks: the Lefthook pre-commit job.
+# jq, bash: the Claude Code guard hooks in .claude/hooks/.
 # ripgrep, libgcc, libstdc++: Claude Code on musl (Alpine). postgresql17-client: psql for the local db.
 RUN apk add --no-cache \
-      libc6-compat git bash openssh-client jq gitleaks ripgrep libgcc libstdc++ postgresql17-client
+      libc6-compat git bash openssh-client jq ripgrep libgcc libstdc++ postgresql17-client
+
+# gitleaks: the Lefthook pre-commit job. Alpine has it only in edge/testing, so install the release that
+# .github/workflows/ci.yml uses. Keep the version in step with CI and update both checksums with it.
+ARG GITLEAKS_VERSION=8.30.1
+RUN case "$(apk --print-arch)" in \
+      aarch64) arch=arm64; sum=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;; \
+      x86_64) arch=x64; sum=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;; \
+      *) echo "gitleaks: unsupported architecture" >&2; exit 1 ;; \
+    esac \
+ && wget -qO /tmp/gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz" \
+ && echo "${sum}  /tmp/gitleaks.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks \
+ && rm /tmp/gitleaks.tar.gz
 
 # Node 25+ no longer ships corepack, so install it as ../Dockerfile does. pnpm itself is fetched on
 # first use, at the version pinned in package.json "packageManager".

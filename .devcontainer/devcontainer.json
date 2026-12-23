@@ -4,6 +4,9 @@
   // host uses; the override adds the `workspace` service the editor attaches to.
   "dockerComposeFile": ["../docker-compose.yml", "docker-compose.yml"],
   "service": "workspace",
+  // Runs on the host first. docker-compose.yml mounts an empty file over these two, and Docker cannot
+  // start the container when one is missing. `touch` creates a missing file and never changes content.
+  "initializeCommand": "touch .env .env.local",
   // Start only the workspace and the database, not the `migrate` and `app` production images.
   "runServices": ["workspace", "db"],
   "workspaceFolder": "/workspaces/ai-lab",
