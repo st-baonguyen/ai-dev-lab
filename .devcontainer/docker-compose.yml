@@ -17,6 +17,15 @@ services:
       - sh
       - -c
       - chown node:node /workspaces/ai-lab/node_modules /workspaces/ai-lab/.next && exec sleep infinity
+    # `next dev` in the container, reachable from the host's browser without a VS Code port forward.
+    # 3000 is the repo root; 3001-3002 are for worktrees (L4). Bound to the host's loopback only.
+    # Docker cannot start this service while a host port is taken, e.g. by `pnpm dev` on the host or
+    # the root file's `app` service (3000). Stop that first, or pick other host ports with WEB_PORT,
+    # WORKTREE_PORT_1 and WORKTREE_PORT_2. The ports inside the container stay the same.
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${WORKTREE_PORT_1:-3001}:3001"
+      - "127.0.0.1:${WORKTREE_PORT_2:-3002}:3002"
     volumes:
       - .:/workspaces/ai-lab:cached
       # Host env files are hidden behind an empty read-only file: the container gets its settings

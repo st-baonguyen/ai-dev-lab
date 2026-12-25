@@ -29,7 +29,8 @@ RUN npm install -g corepack@latest && corepack enable
 
 # Claude Code, the approved agent (CLAUDE.md). Pinned to a release older than 7 days, the same rule as
 # minimumReleaseAge in pnpm-workspace.yaml. Raise the version on purpose; the auto-updater is off.
-ARG CLAUDE_CODE_VERSION=2.1.346
+# Exception (2026-12-25): 2.1.354, released 2026-12-21, is the first version with Opus 5.6.
+ARG CLAUDE_CODE_VERSION=2.1.354
 ENV DISABLE_AUTOUPDATER=1 \
     USE_BUILTIN_RIPGREP=0
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}

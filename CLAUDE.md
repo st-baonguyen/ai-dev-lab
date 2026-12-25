@@ -45,9 +45,19 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 - Run `/compact` at a natural break (a step is done, checks pass) before the context fills up, and say what to keep: `/compact keep the plan, changed files and open failures`.
 - After two failed attempts at the same fix, stop: write down what was learned, `/clear`, and start again with that in the prompt.
 
+## Plan first (L3)
+
+- A task that touches more than one file, or whose approach is unclear, starts in plan mode (read-only). A change you can describe in one sentence (a typo, one renamed variable, one copy fix) skips it.
+- The plan fits on one screen: files to change, interfaces touched (routes, Server Actions, service use cases, schema, env) and how to verify. Save it as `docs/plans/<branch>.md` (`/` becomes `-`, e.g. `docs/plans/feat-quiz-i18n.md`) and commit it with the PR.
+- Write no code until the user approves the plan. If the direction changes while coding, update the plan file first, get it approved, then change the code.
+- The PR description links the plan in its **Plan** section (`.github/pull_request_template.md`).
+- FEAT-01 (quiz app) is split into PRs in `docs/plans/FEAT-01-roadmap.md`; spec in `docs/features/FEAT-01-quiz.md`. Read both before planning one of its PRs.
+
 ## Dev container and MCP (L2)
 
 - **Dev container** (`.devcontainer/`): same Node image as `Dockerfile`, plus the compose `db`. It mounts the repo but hides the host's `.env` and `.env.local` behind an empty file; settings come from `.devcontainer/docker-compose.yml`. Do not mount `~/.ssh`, `~/.aws`, `~/.claude` or any other credentials.
+- **Without the VS Code extension** (run on the host, from the repo root): `touch .env .env.local`, then `docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml up -d --build workspace db`. First time only: `docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml exec -u node -w /workspaces/ai-lab workspace sh -c "pnpm install --frozen-lockfile && pnpm prisma generate && pnpm prisma migrate deploy"`. Then start Claude Code with `... exec -u node -w /workspaces/ai-lab workspace claude` (without `-w` it opens in `/`, not the repo). `pnpm dev` in the container is reachable at `http://localhost:3000` on the host (ports 3001–3002 are for worktrees). The container does not start while one of these host ports is taken, e.g. by `pnpm dev` on the host or the root `app` service: stop that first, or set `WEB_PORT`, `WORKTREE_PORT_1` or `WORKTREE_PORT_2` to a free host port.
+- **Git in the container:** started with `docker compose` as above, it has no git login. Opened with VS Code, it does: VS Code shares the host's git login and SSH agent, so a process inside can push to any repository the user can (accepted in `docs/ai-levels/evidence/L2.md`). Either way, for work in the repo root the user commits, pushes and opens the PR from the host.
 - **MCP** (`.mcp.json`): `context7` for library docs (send library names and questions only, never project code or data) and `postgres` for reading the local database. Prefer `node_modules/next/dist/docs/` and the Prisma skills when they cover the question.
 - **`postgres` is read-only**: it logs in as the `readonly` role (`docker/postgres/init/01-readonly-role.sql`) and `dbhub.toml` sets `readonly = true`. Change data through migrations or the seed; never point it at the `postgres` user or a hosted database. A `db` volume created before L2 lacks the role: run the command at the top of that SQL file once.
 - Add an MCP server only for a task that needs outside data, with least access and a pinned version.
