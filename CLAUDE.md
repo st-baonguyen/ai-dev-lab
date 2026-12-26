@@ -55,7 +55,7 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 
 ## Agent reviews
 
-Two read-only agents (`.claude/agents/`) review the work, started by hooks in `.claude/settings.json`. Test the hooks with `bash .claude/hooks/test-review-hooks.sh`.
+Two read-only agents (`.claude/agents/`, both on Opus) review the work, started by hooks in `.claude/settings.json`. Test the hooks with `bash .claude/hooks/test-review-hooks.sh`.
 
 - **`code-reviewer`, before the commit:** when a turn ends with code that has not been reviewed (docs and `*.md` do not count), the `Stop` hook asks for it. Check each finding, fix the real ones and tell the user what is left.
 - **`pr-reviewer`, after `gh pr create`:** `label-pr.sh` turns its verdict into one label and a comment. Valid: `feature`, `task`, `bug` or `chore`, from the `[Kind]` tag in the title. Otherwise `t6-need-human-review`, which also goes on every PR with a sensitive file (list in `label-pr.sh`), more than 600 changed lines or no tag. Never set these labels yourself.

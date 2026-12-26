@@ -32,7 +32,8 @@ fail() {
 data="$(gh pr view "$pr" --json number,title,body,url,headRefName,headRefOid,baseRefName,labels 2>/dev/null)" || fail "gh could not read the PR"
 number="$(jq -r .number <<<"$data")"
 gh pr diff "$pr" >"$dir/pr-$number.diff" 2>/dev/null || fail "gh could not read the PR's diff"
-echo "$data" >"$dir/pr-$number.json"
+# preparedAt: label-pr.sh ignores anything the agent wrote before this.
+jq '. + {preparedAt: (now | todate)}' <<<"$data" >"$dir/pr-$number.json"
 echo "$number" >"$dir/pr-current"
 
 tree="The files in the working tree are the PR's version."

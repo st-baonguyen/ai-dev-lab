@@ -20,19 +20,32 @@ root="$(git -C "${cwd:-$PWD}" rev-parse --show-toplevel 2>/dev/null)" || exit 0
 cd "$root" || exit 0
 dir=.claude/review
 
-# The agent's own words: its transcript (in auto mode the report is a SubagentHandback call),
-# then its last message. Tool results are left out: they hold text written by the PR's author.
+# The PR under review. None: it was already labelled, or review-pr.sh never prepared one.
+number="$(cat "$dir/pr-current" 2>/dev/null)"
+saved="$dir/pr-$number.json"
+[ -r "$saved" ] || exit 0
+url="$(jq -r .url "$saved")"
+repo="$(sed -E 's#^https://github\.com/([^/]+/[^/]+)/pull/.*#\1#' <<<"$url")"
+
+# The verdict is the last line of the agent's report. The report is its last message or, in auto
+# mode, its last SubagentHandback call since this review was prepared: an agent that is continued
+# keeps its transcript, and an earlier verdict must not count for new code.
+verdict_in() { grep -v '^[[:space:]]*$' | tail -1 | grep -E '^[[:space:]*`]*VERDICT:' | sed -E 's/^[^{]*//; s/[^}]*$//'; }
+verdict="$(field .last_assistant_message | verdict_in)"
 transcript="$(field .agent_transcript_path)"
-words="$(
-  [ -r "$transcript" ] && jq -rR 'fromjson? | select(.type == "assistant") | .message.content | arrays | .[]
-    | if .type == "text" then .text elif .name == "SubagentHandback" then .input.message else empty end' "$transcript"
-  field .last_assistant_message
-)"
-verdict="$(grep -E '^[[:space:]>*`]*VERDICT:' <<<"$words" | tail -1 | sed -E 's/^[^{]*//; s/[^}]*$//')"
+if [ -z "$verdict" ] && [ -r "$transcript" ]; then
+  verdict="$(jq -nrR --arg since "$(jq -r .preparedAt "$saved")" '[inputs | fromjson?
+    | select(.type == "assistant" and (.timestamp // "") > $since) | .message.content | arrays | .[]
+    | select(.type == "tool_use" and .name == "SubagentHandback") | .input.message] | last // empty' "$transcript" | verdict_in)"
+fi
 
 reasons=()
 if jq -e '(.pr | type == "number") and (.valid | type == "boolean") and ((.reasons // []) | type == "array")' <<<"$verdict" >/dev/null 2>&1; then
-  number="$(jq -r .pr <<<"$verdict")"
+  reviewed="$(jq -r .pr <<<"$verdict")"
+  if [ "$reviewed" != "$number" ]; then
+    tell_user "The reviewer's verdict is for PR $reviewed but PR $number was being reviewed, so nothing was labelled. Run .claude/hooks/review-pr.sh for each PR, one at a time."
+    exit 0
+  fi
   while IFS= read -r line; do
     [ -n "$line" ] && reasons+=("$line")
   done < <(jq -r '(.reasons // [])[:10][] | tostring | gsub("\\s+"; " ")' <<<"$verdict")
@@ -42,15 +55,10 @@ else
     jq -n '{decision: "block", reason: "Your report has no readable verdict. End it with one line: VERDICT: {\"pr\": <number>, \"valid\": true or false, \"reasons\": [\"...\"]}"}'
     exit 0
   fi
-  number="$(cat "$dir/pr-current" 2>/dev/null)"
   reasons+=("The reviewer gave no readable verdict.")
   valid=false
 fi
 
-# No saved data: this PR was already labelled, or review-pr.sh never prepared it.
-saved="$dir/pr-$number.json"
-[ -r "$saved" ] || exit 0
-url="$(jq -r .url "$saved")"
 now="$(gh pr view "$url" --json title,headRefOid,labels 2>/dev/null)" || {
   tell_user "PR $number was reviewed but gh could not reach GitHub, so it has no label. Run .claude/hooks/review-pr.sh $number to review it again."
   exit 0
@@ -64,7 +72,6 @@ kind="$(jq -r .title <<<"$now" | sed -nE 's/^\[(Feature|Task|Bug|Chore)\] .*/\1/
 [ -n "$kind" ] || human "The title does not start with [Feature], [Task], [Bug] or [Chore]."
 
 # One line per changed file: lines changed, name, name before a rename.
-repo="$(sed -E 's#^https://github\.com/([^/]+/[^/]+)/pull/.*#\1#' <<<"$url")"
 if files="$(gh api "repos/$repo/pulls/$number/files?per_page=100" --paginate 2>/dev/null |
   jq -r '.[] | [.additions + .deletions, .filename, .previous_filename // ""] | @tsv' 2>/dev/null)" && [ -n "$files" ]; then
   sensitive="$(cut -f2,3 <<<"$files" | tr '\t' '\n' | grep -E "$SENSITIVE" | sort -u | head -5 | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g')"
@@ -77,19 +84,22 @@ fi
 
 if [ "$valid" = true ]; then label="$kind"; else label="$HUMAN"; fi
 
-# One verdict label at a time: drop the others the PR has.
-edit=(--add-label "$label")
-while IFS= read -r old; do
-  [ -n "$old" ] && edit+=(--remove-label "$old")
-done < <(jq -r --arg keep "$label" --arg human "$HUMAN" '.labels[].name | select(. != $keep and IN("feature", "task", "bug", "chore", $human))' <<<"$now")
-gh pr edit "$url" "${edit[@]}" >/dev/null 2>&1 || {
-  tell_user "PR $number was reviewed (label: $label) but gh could not change its labels. Run .claude/hooks/review-pr.sh $number to try again."
+# The REST API, because `gh pr edit` fails on gh versions that still ask for classic projects.
+labels="repos/$repo/issues/$number/labels"
+error="$(gh api -X POST "$labels" -f "labels[]=$label" 2>&1 >/dev/null)" || {
+  tell_user "PR $number was reviewed (label: $label) but the label could not be added: $error. Run .claude/hooks/review-pr.sh $number to try again."
   exit 0
 }
+result="PR $number labelled $label."
+
+# One verdict label at a time: drop the others the PR has.
+while IFS= read -r old; do
+  [ -z "$old" ] || gh api -X DELETE "$labels/$old" >/dev/null 2>&1 || result="$result The old label $old could not be removed."
+done < <(jq -r --arg keep "$label" --arg human "$HUMAN" '.labels[].name | select(. != $keep and IN("feature", "task", "bug", "chore", $human))' <<<"$now")
+
 # From here on the agent stopping again must not post twice.
 rm -f "$saved" "$dir/pr-$number.diff" "$dir/pr-current"
 
-result="PR $number labelled $label."
 {
   if [ "$valid" = true ]; then echo "**Agent review: valid.**"; else echo "**Agent review: needs a person.**"; fi
   echo

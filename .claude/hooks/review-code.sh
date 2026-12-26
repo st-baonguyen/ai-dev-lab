@@ -28,32 +28,33 @@ if [ "$(field .hook_event_name)" = SubagentStop ]; then
   exit 0
 fi
 
-[ "$(field .permission_mode)" = plan ] && exit 0
-# Another agent still works (perhaps the reviewer itself): its result starts a new turn.
-# Shell tasks don't count, or a dev server in the background would switch the review off.
-jq -e 'any(.background_tasks[]?; .type != "shell" and .type != "monitor")' <<<"$input" >/dev/null && exit 0
-
 base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null)" || exit 0
 
 # Diff of the working tree, new files included. They are registered in a copy of the index, so
 # the real one stays as it is and the diff reads the same before and after a commit.
 index="$(mktemp)"
 trap 'rm -f "$index"' EXIT
-cp "$(git rev-parse --git-path index)" "$index" 2>/dev/null
+# -p keeps the index's time: git needs it to notice a file edited in the same second.
+cp -p "$(git rev-parse --git-path index)" "$index" 2>/dev/null
 code=(. ':(exclude)docs' ':(exclude,glob)**/*.md' ':(exclude).claude/review' ':(exclude).claude/worktrees')
 GIT_INDEX_FILE="$index" git add -N -- "${code[@]}" 2>/dev/null
 GIT_INDEX_FILE="$index" git diff --no-ext-diff --no-color "$base" -- "${code[@]}" >"$state.diff"
-[ -s "$state.diff" ] || exit 0
 hash="$(git hash-object --stdin <"$state.diff")"
 
 # The review ran and Claude has dealt with it. Counting its fixes as reviewed ends the loop;
-# the pr-reviewer sees them again in the pull request.
+# the pr-reviewer sees them again in the pull request. This comes before the exits below, so an old
+# marker can never cover code written later.
 if [ -e "$state.done" ]; then
   echo "$hash" >"$state.seen"
   rm -f "$state.done"
   exit 0
 fi
 
+[ -s "$state.diff" ] || exit 0
+[ "$(field .permission_mode)" = plan ] && exit 0
+# Another agent still works (perhaps the reviewer itself): its result starts a new turn.
+# Shell tasks don't count, or a dev server in the background would switch the review off.
+jq -e 'any(.background_tasks[]?; .type != "shell" and .type != "monitor")' <<<"$input" >/dev/null && exit 0
 [ "$hash" = "$(cat "$state.seen" 2>/dev/null)" ] && exit 0
 [ "$(field .stop_hook_active)" = true ] && exit 0
 
