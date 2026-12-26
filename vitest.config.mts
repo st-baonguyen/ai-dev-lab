@@ -23,6 +23,12 @@ export default defineConfig({
     // next-intl imports `next/server` without an extension: Vite resolves that, plain Node does not.
     server: { deps: { inline: ["next-intl"] } },
     include: ["**/*.test.ts", "**/*.test.tsx"],
-    exclude: ["node_modules/**", ".next/**", "generated/**", "e2e/**"],
+    exclude: [
+      "node_modules/**",
+      ".next/**",
+      "generated/**",
+      "e2e/**",
+      ".claude/worktrees/**",
+    ],
   },
 });

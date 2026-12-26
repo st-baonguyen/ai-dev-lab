@@ -28,6 +28,20 @@ Run the whole stack (db + migrate + app) in containers instead:
 docker compose up --build
 ```
 
+### Main packages
+
+| Package                                    | Used for                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `next` 16, `react` 19, `tailwindcss` 4     | App Router, Server Components, styling                                                           |
+| `next-intl`                                | Vietnamese, English and Korean UI (`core/i18n/`)                                                 |
+| `prisma` 7, `@prisma/adapter-pg`           | PostgreSQL access, only from `core/services`                                                     |
+| `zod` 4                                    | One schema per input, shared by forms, Server Actions and the API                                |
+| `react-hook-form`, `@hookform/resolvers`   | Form state and inline validation with the Zod schema                                             |
+| `@tanstack/react-query`                    | Reads the browser repeats by itself (search as you type, polling); pages read data on the server |
+| `vitest`, `eslint`, `prettier`, `lefthook` | Tests, linting, formatting, git hooks                                                            |
+
+`zod`, the form packages and TanStack Query are installed ahead of `FEAT-01` PR 3; no app code uses them yet.
+
 ## AI-Driven Development Lab
 
 **Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, plan rule and PR template added, `FEAT-01` split into PRs and under way ([evidence](docs/ai-levels/evidence/L3.md)) · L5, 4 of 5 boxes done, the CI-findings metric is 0 on the 1 PR opened since L5 and needs more PRs ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started · L6–L8 out of scope for `FEAT-01` (decided 2026-12-24) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
