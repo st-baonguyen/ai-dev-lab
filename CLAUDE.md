@@ -53,6 +53,15 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 - The PR description links the plan in its **Plan** section (`.github/pull_request_template.md`).
 - FEAT-01 (quiz app) is split into PRs in `docs/plans/FEAT-01-roadmap.md`; spec in `docs/features/FEAT-01-quiz.md`. Read both before planning one of its PRs.
 
+## Agent reviews
+
+Two read-only agents (`.claude/agents/`) review the work, started by hooks in `.claude/settings.json`. Test the hooks with `bash .claude/hooks/test-review-hooks.sh`.
+
+- **`code-reviewer`, before the commit:** when a turn ends with code that has not been reviewed (docs and `*.md` do not count), the `Stop` hook asks for it. Check each finding, fix the real ones and tell the user what is left.
+- **`pr-reviewer`, after `gh pr create`:** `label-pr.sh` turns its verdict into one label and a comment. Valid: `feature`, `task`, `bug` or `chore`, from the `[Kind]` tag in the title. Otherwise `t6-need-human-review`, which also goes on every PR with a sensitive file (list in `label-pr.sh`), more than 600 changed lines or no tag. Never set these labels yourself.
+- **Not covered:** PRs opened outside Claude Code and commits pushed after the PR was opened. To review a PR again, run `.claude/hooks/review-pr.sh <number>` and do what it prints.
+- "Valid" is an agent's opinion: CI still has to pass, and a person merges.
+
 ## Dev container and MCP (L2)
 
 - **Dev container** (`.devcontainer/`): same Node image as `Dockerfile`, plus the compose `db`. It mounts the repo but hides the host's `.env` and `.env.local` behind an empty file; settings come from `.devcontainer/docker-compose.yml`. Do not mount `~/.ssh`, `~/.aws`, `~/.claude` or any other credentials.
@@ -76,7 +85,7 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 
 ## Approved agent
 
-Claude Code is the one approved coding agent for this repo (CLI, desktop app or IDE extension). It reads this file, `.claude/rules/` and `.claude/skills/`; that is the whole agent setup.
+Claude Code is the one approved coding agent for this repo (CLI, desktop app or IDE extension). It reads this file, `.claude/rules/`, `.claude/skills/` and `.claude/agents/`; that is the whole agent setup.
 
 - Do not add configuration for other agents (`.cursor/`, `.windsurf/`, `.github/copilot-instructions.md`, …). `AGENTS.md` exists only because `next dev` writes it, and it is imported at the top of this file.
 - Changing the approved agent is a team decision: update this section in its own PR.
