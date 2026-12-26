@@ -235,10 +235,7 @@ import { Field } from "@/shared/components/ui/Field";
 import { SubmitButton } from "@/shared/components/ui/SubmitButton";
 import { useUnsavedChanges } from "@/shared/hooks/useUnsavedChanges";
 import { useZodForm } from "@/shared/hooks/useZodForm";
-import {
-  createPostSchema,
-  type CreatePostInput,
-} from "@/shared/validators/post";
+import { createPostSchema } from "@/shared/validators/post";
 import { createPostAction } from "../actions";
 
 const inputClass =
@@ -262,10 +259,11 @@ export function CreatePostForm() {
   const { confirmLeave } = useUnsavedChanges(isDirty);
   const [isNavigating, startNavigation] = useTransition();
 
-  async function submit(input: CreatePostInput) {
+  async function submit() {
+    const values = form.getValues(); // raw input: the server parses it with the same schema
     let result: Awaited<ReturnType<typeof createPostAction>>;
     try {
-      result = await createPostAction(input);
+      result = await createPostAction(values);
     } catch (err) {
       // The call itself failed (offline, server down). error.tsx does not catch event handlers.
       unstable_rethrow(err); // a redirect() in the action also arrives here
@@ -275,7 +273,7 @@ export function CreatePostForm() {
       return;
     }
     if (result.ok) {
-      form.reset(input); // no longer dirty: leaving is safe
+      form.reset(values); // no longer dirty: leaving is safe
       toast.success("Post created.");
       // Keeps the button pending until the next page shows, so nobody submits twice.
       startNavigation(() => router.push("/admin/posts"));

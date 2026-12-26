@@ -567,7 +567,7 @@ import type { z } from "zod";
 import type { FieldErrors } from "@/shared/types/api";
 
 type ZodFormOptions<Input extends FieldValues> = {
-  /** Give every field a value (`""`, not undefined), or `isDirty` is wrong. */
+  /** Give every text field `""`, not undefined, or `isDirty` is wrong. An empty number is undefined. */
   defaultValues: DefaultValues<Input>;
   /**
    * Turns a Zod issue into translated text, e.g. "At most 200 characters" from `issue.maximum`.
@@ -578,8 +578,9 @@ type ZodFormOptions<Input extends FieldValues> = {
 
 /**
  * React Hook Form with the Zod schema the server uses: a field is checked on blur,
- * then on every change once it has been touched. `handleSubmit` passes parsed values
- * and focuses the first invalid field.
+ * then on every change once it has been touched. `handleSubmit` focuses the first invalid
+ * field. Send the server `form.getValues()`, not the parsed values `handleSubmit` passes:
+ * the server parses again, and a schema that changes a type rejects its own output.
  */
 export function useZodForm<Input extends FieldValues, Output>(
   schema: z.ZodType<Output, Input>,

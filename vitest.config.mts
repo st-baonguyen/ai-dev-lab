@@ -28,7 +28,6 @@ export default defineConfig({
       ".next/**",
       "generated/**",
       "e2e/**",
-      // Other checkouts of this repo, each tested from its own root.
       ".claude/worktrees/**",
     ],
   },

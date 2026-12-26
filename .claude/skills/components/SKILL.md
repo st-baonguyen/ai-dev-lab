@@ -109,13 +109,16 @@ function confirmDelete(post: PostSummary) {
 **Forms.**
 
 - Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema, { defaultValues, errorMessage })` checks a field on blur, then on every change once touched. Spread `{...form.register("title")}` on the control and read `form.formState.errors.title?.message`.
-- Submit with `onSubmit={form.handleSubmit(submit)}` and call the action with the values. With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
+- Submit with `onSubmit={form.handleSubmit(submit)}` and call the action with `form.getValues()`, the raw input. Not with the argument of `submit`: that is already parsed, the server parses again, and a schema that changes a type (`z.stringbool()`, text to `Date`) rejects its own output. With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
 - On failure pass `result.error.fieldErrors` to `form.setServerErrors`, which shows them under the same fields. The server parses again with the same schema; client validation is only for comfort.
 - Wrap the action call in `try/catch`: an offline or failed request rejects, and `error.tsx` does not catch event handlers. In the `catch`, call `unstable_rethrow(err)` first (a `redirect()` in the action also arrives there), then show an error toast.
 - If success leads to another page, navigate inside `useTransition` and keep the button pending until then.
 - An empty text field submits `""`. For an optional field the schema turns it into `null` (see `createPostSchema` in the `api-design` example), so the database keeps one form of "no value". Not `undefined`: an update would then keep the old text.
 - Do not write messages in the schemas: a schema message wins over the `errorMessage` option of `useZodForm`, so it could not be translated.
-- Give every field a default value (`""`, not `undefined`), otherwise `isDirty` is wrong. For a number input use `register("limit", { valueAsNumber: true })`. Use `Controller` only for a component without a native input.
+- Give every text field the default value `""`, not `undefined`, otherwise `isDirty` is wrong.
+- For a number input use `register("limit", { setValueAs: (v) => (v === "" ? undefined : Number(v)) })`, with `limit: undefined` as the default when it starts empty. Not `valueAsNumber`: it turns an empty input into `NaN`, which `z.number().optional()` rejects.
+- A change rechecks only the field being edited. When a rule compares two fields, recheck the other one if it was touched, or its error stays after the user fixes this one: `register("start", { onChange: () => { if (form.getFieldState("end").isTouched) void form.trigger("end"); } })`, and the same on `end` if the error can show under `start`.
+- Use `Controller` only for a component without a native input.
 - `useUnsavedChanges(isDirty)` warns on tab close/reload; call its `confirmLeave` in `onClick` of in-app Cancel/Back links (the App Router has no navigation-blocking API).
 - Every control has a `<label>` (`Field`), `aria-invalid` and `aria-describedby` pointing at its error.
 - The first field gets `autoFocus`; Enter submits (a real `<form>` with a submit button).

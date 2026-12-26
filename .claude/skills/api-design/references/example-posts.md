@@ -181,7 +181,7 @@ import type { ActionResult } from "@/shared/types/api";
 import { idSchema } from "@/shared/validators/common";
 import { createPostSchema } from "@/shared/validators/post";
 
-/** Called from the form's handleSubmit. `unknown`: anyone can POST anything here, so parse it. */
+/** Gets the form's raw values. `unknown`: anyone can POST anything here, so parse it. */
 export async function createPostAction(
   values: unknown,
 ): Promise<ActionResult<{ id: number }>> {
