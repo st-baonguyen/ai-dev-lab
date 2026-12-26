@@ -7,7 +7,7 @@ Mount `QueryProvider` and `ToastProvider` once in the root layout, `app/[locale]
 ## Contents
 
 - `shared/components/ui/Button.tsx` — `Button`, `buttonClasses`, `Spinner`
-- `shared/components/ui/SubmitButton.tsx` — pending-aware submit
+- `shared/components/ui/SubmitButton.tsx` — pending-aware submit; with `useZodForm` pass `pending={form.formState.isSubmitting}`
 - `shared/components/ui/ConfirmDialog.tsx` — destructive confirmation, typed confirmation
 - `shared/components/ui/EmptyState.tsx`
 - `shared/components/ui/Skeleton.tsx` — `Skeleton`, `TableSkeleton`
@@ -119,11 +119,7 @@ type SubmitButtonProps = Omit<ButtonProps, "type"> & {
   pendingLabel?: ReactNode;
 };
 
-/**
- * Disabled + spinner as soon as the form submits.
- * With useZodForm pass `pending={form.formState.isSubmitting}`; inside a plain
- * <form action={…}> it reads useFormStatus() by itself.
- */
+/** Disabled + spinner as soon as the form submits. */
 export function SubmitButton({
   pending,
   pendingLabel,
@@ -358,7 +354,6 @@ type FieldProps = {
   /** Must match the id of the control inside. */
   id: string;
   label: string;
-  /** `form.formState.errors.<name>?.message` */
   error?: string;
   hint?: string;
   children: ReactNode;
@@ -480,6 +475,8 @@ export function useToast(): ToastApi {
 
 ### `core/contexts/QueryProvider.tsx`
 
+The server makes a new client per request, or one user's data could reach another. With the first query, also set `retry` to skip an `ApiClientError` with status 400–499: the default repeats every error 3 times, so a 401 would show about 7 s late.
+
 ```tsx
 "use client";
 
@@ -492,23 +489,18 @@ import type { ReactNode } from "react";
 
 function makeQueryClient() {
   return new QueryClient({
-    // Above 0, so data that was just fetched is not fetched again on mount.
-    // With the first query, also set `retry` to skip an ApiClientError with status 400–499:
-    // the default repeats every error 3 times, so a 401 would show about 7 s late.
     defaultOptions: { queries: { staleTime: 60_000 } },
   });
 }
 
 let browserClient: QueryClient | undefined;
 
-/** Server: a new client per request, or one user's data could reach another. Browser: one client. */
 function getQueryClient() {
   if (environmentManager.isServer()) return makeQueryClient();
   browserClient ??= makeQueryClient();
   return browserClient;
 }
 
-/** Mount once in the root layout around {children}. */
 export function QueryProvider({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={getQueryClient()}>
@@ -567,21 +559,10 @@ import type { z } from "zod";
 import type { FieldErrors } from "@/shared/types/api";
 
 type ZodFormOptions<Input extends FieldValues> = {
-  /** Give every text field `""`, not undefined, or `isDirty` is wrong. An empty number is undefined. */
   defaultValues: DefaultValues<Input>;
-  /**
-   * Turns a Zod issue into translated text, e.g. "At most 200 characters" from `issue.maximum`.
-   * A message written in the schema wins over this one, so schemas carry none.
-   */
   errorMessage: z.core.$ZodErrorMap;
 };
 
-/**
- * React Hook Form with the Zod schema the server uses: a field is checked on blur,
- * then on every change once it has been touched. `handleSubmit` focuses the first invalid
- * field. Send the server `form.getValues()`, not the parsed values `handleSubmit` passes:
- * the server parses again, and a schema that changes a type rejects its own output.
- */
 export function useZodForm<Input extends FieldValues, Output>(
   schema: z.ZodType<Output, Input>,
   { defaultValues, errorMessage }: ZodFormOptions<Input>,
@@ -592,7 +573,6 @@ export function useZodForm<Input extends FieldValues, Output>(
     defaultValues,
   });
 
-  /** Shows `error.fieldErrors` of a failed ActionResult under the matching fields. */
   function setServerErrors(fieldErrors: FieldErrors = {}) {
     for (const [name, messages] of Object.entries(fieldErrors)) {
       if (messages?.length) {

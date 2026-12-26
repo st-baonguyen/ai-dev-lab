@@ -241,7 +241,6 @@ import { createPostAction } from "../actions";
 const inputClass =
   "h-10 rounded-md border border-black/20 bg-transparent px-3 aria-invalid:border-red-600 dark:border-white/20";
 
-// A real screen returns translated text here.
 const errorMessage: z.core.$ZodErrorMap = (issue) => {
   if (issue.code === "too_small") return "This field is required.";
   if (issue.code === "too_big") return `At most ${issue.maximum} characters.`;
@@ -260,22 +259,20 @@ export function CreatePostForm() {
   const [isNavigating, startNavigation] = useTransition();
 
   async function submit() {
-    const values = form.getValues(); // raw input: the server parses it with the same schema
+    const values = form.getValues();
     let result: Awaited<ReturnType<typeof createPostAction>>;
     try {
       result = await createPostAction(values);
     } catch (err) {
-      // The call itself failed (offline, server down). error.tsx does not catch event handlers.
-      unstable_rethrow(err); // a redirect() in the action also arrives here
+      unstable_rethrow(err);
       toast.error(
         "Could not reach the server. Check your connection and retry.",
       );
       return;
     }
     if (result.ok) {
-      form.reset(values); // no longer dirty: leaving is safe
+      form.reset(values);
       toast.success("Post created.");
-      // Keeps the button pending until the next page shows, so nobody submits twice.
       startNavigation(() => router.push("/admin/posts"));
     } else {
       form.setServerErrors(result.error.fieldErrors);
@@ -283,7 +280,6 @@ export function CreatePostForm() {
     }
   }
 
-  // Not <form action>: React would reset the inputs after a failed submit.
   return (
     <form
       onSubmit={form.handleSubmit(submit)}

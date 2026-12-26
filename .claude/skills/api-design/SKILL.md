@@ -111,7 +111,7 @@ Use a Server Action when **this app's UI** submits a form or triggers a mutation
 ```ts
 "use server";
 export async function createPostAction(
-  values: unknown, // the form's raw values; never trust them, parse them
+  values: unknown,
 ): Promise<ActionResult<{ id: number }>> {
   try {
     const actor = await getCurrentUser();
@@ -185,10 +185,9 @@ export async function getCurrentUser(): Promise<Actor | null> {
 
 Client components call REST only through `apiFetch` in `core/api-client/http.ts`, usually from a hook in `shared/hooks`. It unwraps the envelope and throws `ApiClientError` with the server's `code`, `message` and `fieldErrors`. For mutations from our own UI, prefer a Server Action.
 
-A GET that the browser repeats by itself goes through TanStack Query:
+A GET that the browser repeats by itself goes through TanStack Query, e.g. in `shared/hooks/usePostSearch.ts`:
 
 ```ts
-// shared/hooks/usePostSearch.ts
 export function usePostSearch(q: string) {
   return useQuery({
     queryKey: ["posts", "search", q],

@@ -32,14 +32,9 @@ export type Actor = { id: number; role: "USER" | "ADMIN" };
 import { z } from "zod";
 import { paginationSchema } from "./common";
 
-/**
- * One schema per input, used by the route handler, the Server Action and the form.
- * No messages here: the form translates each issue (`errorMessage` in useZodForm).
- */
+/** One schema per input, used by the route handler, the Server Action and the form. */
 export const createPostSchema = z.object({
   title: z.string().trim().min(1).max(200),
-  // An empty field arrives as "" and is stored as null; a missing one stays undefined, which
-  // an update leaves unchanged.
   content: z
     .string()
     .trim()
@@ -181,7 +176,6 @@ import type { ActionResult } from "@/shared/types/api";
 import { idSchema } from "@/shared/validators/common";
 import { createPostSchema } from "@/shared/validators/post";
 
-/** Gets the form's raw values. `unknown`: anyone can POST anything here, so parse it. */
 export async function createPostAction(
   values: unknown,
 ): Promise<ActionResult<{ id: number }>> {
