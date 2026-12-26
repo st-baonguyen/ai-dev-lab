@@ -43,4 +43,6 @@ next-env.d.ts
 /generated/prisma
 
 .claude/plans
+.claude/review
+.claude/worktrees
 .claude/settings.local.json

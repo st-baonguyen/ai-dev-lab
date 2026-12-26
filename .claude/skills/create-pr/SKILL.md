@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; labels (feature/task/bug/chore plus a base-branch label for develop/staging; none for main/master) are created with the right colors and attached. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
+description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; only a base-branch label (develop/staging) is attached here, because the pr-reviewer agent adds feature/task/bug/chore or t6-need-human-review after the PR is opened. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
 ---
 
 # create-pr
@@ -25,6 +25,7 @@ git diff <base>...HEAD --stat   # what the PR will contain
 
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
+- If you wrote or changed code in this same turn, run `.claude/hooks/review-code.sh diff`, give the path it prints to the `code-reviewer` agent, and fix its real findings before you commit. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first.
 - Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message
@@ -58,7 +59,7 @@ The PR title uses a different style from the commit message: a readable sentence
 
 Format: `[Kind] Subject`
 
-- `Kind` is one of `Feature`, `Bug`, `Task`, `Chore` — the same kind as the PR's kind label (step 5), capitalized.
+- `Kind` is one of `Feature`, `Bug`, `Task`, `Chore` — it decides the PR's kind label (step 5), so a title without it goes to a person.
 - `Subject` starts with a capital letter, uses the imperative ("Add", "Fix", "Update"), says what the PR delivers in plain words, and has no trailing period. No scope in parentheses. Keep the whole title under ~72 characters.
 
 ```
@@ -68,7 +69,7 @@ Format: `[Kind] Subject`
 [Task] Refactor checkout state handling
 ```
 
-With a single commit, derive the title from it; with several, write one title that covers the whole PR using the dominant kind. Because the kind tag and the kind label come from the same decision, decide the kind once and reuse it.
+With a single commit, derive the title from it; with several, write one title that covers the whole PR using the dominant kind. The kind label is taken from this tag later, so choose it with care.
 
 ### 4. Write the PR description from the template
 
@@ -90,9 +91,9 @@ If no template exists, say so, and use this minimal structure instead (then offe
 
 ### 5. Pick the labels
 
-Every PR gets a **kind label**, plus a **base-branch label** when it targets `develop` or `staging`. PRs into `main`/`master` get only the kind label.
+You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself: right after `gh pr create`, a hook starts the `pr-reviewer` agent, and a script adds one of them from its verdict. A PR with neither has not been reviewed yet.
 
-**Kind label** (derived from the commit type; it is also the `[Kind]` tag of the PR title):
+**Kind** (derived from the commit type; it becomes the `[Kind]` tag of the PR title, and the label if the PR is valid):
 
 | Label   | Color   | Use for types                                                                     |
 | ------- | ------- | --------------------------------------------------------------------------------- |
@@ -108,7 +109,7 @@ Every PR gets a **kind label**, plus a **base-branch label** when it targets `de
 | develop       | develop | #1d76db |
 | staging, stg  | staging | #5319e7 |
 
-`main` and `master` get no base-branch label (the kind label is enough). Any other target branch (release/*, feature branches): add only the kind label. If the type mapping is unclear (e.g. a `docs` change that the team treats as a chore), pick the closest one and mention the alternative in your suggestion.
+Any other target branch (`main`, `master`, release/*, feature branches) gets no label here. If the type mapping is unclear (e.g. a `docs` change that the team treats as a chore), pick the closest one and mention the alternative in your suggestion.
 
 ### 6. Confirm, then execute
 
@@ -118,21 +119,21 @@ Show the user one compact summary and wait for a yes (they may edit any part):
 - base ← head branches
 - PR title (`[Kind] Subject`)
 - PR description (full text)
-- labels
+- base-branch label, if any, and that the pr-reviewer agent will add the kind label or `t6-need-human-review` and post a comment
 
 After approval:
 
 1. Commit (`git commit -m ...`; use a HEREDOC for multi-line messages).
 2. Push the branch if it isn't on the remote: `git push -u origin <branch>`.
-3. Ensure labels exist with the right colors (idempotent — creates or updates):
+3. Only with a base-branch label: ensure it exists with the right color (idempotent — creates or updates):
    ```bash
-   bash <skill-dir>/scripts/ensure-labels.sh feature develop
+   bash <skill-dir>/scripts/ensure-labels.sh develop
    ```
    `<skill-dir>` is this skill's folder (`.claude/skills/create-pr`).
 4. Write the description to a temp file and create the PR:
    ```bash
-   gh pr create --base <base> --title "<title>" --body-file <file> --label <kind> --label <base-label>
+   gh pr create --base <base> --title "<title>" --body-file <file>   # plus --label <base-label> for develop/staging
    ```
-5. Report the PR URL and the labels applied. If `gh` isn't installed or authenticated, give the user the title, body and labels to paste and say what to run (`gh auth login`).
+5. Run the `pr-reviewer` agent as the hook's message says, then report the PR URL, the label it got and the reasons. If `gh` isn't installed or authenticated, give the user the title, body and labels to paste and say what to run (`gh auth login`).
 
 If the user only asked for a commit message or PR text ("gợi ý thôi"), stop after step 4 and don't touch git or GitHub.
