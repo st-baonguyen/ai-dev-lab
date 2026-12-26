@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is still the create-next-app starter plus a sample Prisma schema (`User`, `Post`); most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
+A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is so far only a home page in three languages plus a sample Prisma schema (`User`, `Post`); most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
 
 ## Commands
 
@@ -70,6 +70,7 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 - **Seed is not idempotent yet:** it `create`s users with unique emails, so a second run fails. The `prisma` rule requires `upsert`; until the seed is converted, reset the local DB before re-seeding.
 - **Check `DATABASE_URL` before destructive Prisma commands.** `.env` may point at a hosted database rather than the local compose `db` (`postgresql://postgres:postgres@localhost:5433/ailab`). Do not run `migrate dev`, `migrate reset`, `db push` or the seed against a non-local URL without asking.
 - **Next.js 16 config** (`next.config.ts`): `cacheComponents` and `partialPrefetching` are on, which change how data fetching and caching behave in Server Components; check `node_modules/next/dist/docs/` before using caching, `fetch`, or dynamic APIs. Tailwind v4 is wired through the Turbopack CSS loader (`@tailwindcss/turbopack`), not PostCSS. Route props use the generated global types (`LayoutProps<"/">`, `PageProps<...>`).
+- **Three languages (`next-intl`, `core/i18n/`):** every page lives under `app/[locale]/` (`vi`, `en`, `ko`), which also holds the root layout. No text in components: add the key to all three files in `core/i18n/messages/` (a test compares them) and read it with `useTranslations` / `getTranslations`. Import `Link`, `useRouter`, `usePathname` and `redirect` from `@/core/i18n/navigation`, not from `next/*`. `proxy.ts` sends a URL without a locale to the language in the `NEXT_LOCALE` cookie, else `vi`; the browser's language is ignored on purpose. The locale comes from `next/root-params`, which Server Actions and Route Handlers cannot read: pass it in.
 - **Docker build:** the `builder` stage runs `prisma generate` with a dummy `DATABASE_URL`, so nothing in the build may connect to the DB at build time. `.dockerignore` excludes `.env*`, `.claude` and `generated`.
 - `@/*` maps to the repo root (`tsconfig.json`).
 
