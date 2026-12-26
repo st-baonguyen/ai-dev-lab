@@ -1,12 +1,12 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt 2026-12-25. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt 2026-12-25. Cập nhật 2026-12-26: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c (3a–3c chờ duyệt cùng plan của PR 3). Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
 ## Context
 
-Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là starter: chưa có auth, i18n, `core/errors.ts`, UI primitive hay `zod`. Làm một PR thì không review nổi, nên chia thành 13 PR nhỏ, cộng một PR công cụ cho L4 (1b). Mỗi PR chạy được độc lập và merge lần lượt vào `main`. FEAT-01 cũng là bài chứng minh L3 (plan → duyệt → code → PR kèm plan), nên PR 1 dựng quy trình đó.
+Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là starter: chưa có auth, i18n, `core/errors.ts`, UI primitive hay `zod`. Làm một PR thì không review nổi, nên chia thành 16 PR nhỏ, cộng một PR công cụ cho L4 (1b). Mỗi PR chạy được độc lập và merge lần lượt vào `main`. FEAT-01 cũng là bài chứng minh L3 (plan → duyệt → code → PR kèm plan), nên PR 1 dựng quy trình đó.
 
 ## Phạm vi AI level
 
@@ -47,22 +47,25 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 
 ## Danh sách PR
 
-| PR  | Branch                      | Nội dung                                                                                                                           | Tính năng | Cần PR |
-| --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| 1   | `chore/l3-plan-first`       | Cập nhật spec, lưu roadmap này, thêm mục Plan vào PR template và rule plan-first vào `CLAUDE.md`                                   | L3        | –      |
-| 2a  | `feat/quiz-i18n`            | `next-intl`, chuỗi dịch, chuyển route vào `app/[locale]/`, `proxy.ts`                                                              | 2         | 1      |
-| 2b  | `feat/quiz-i18n-header`     | Header, nút đổi ngôn ngữ, font có chữ Hàn và Việt, dọn file starter                                                                | 2         | 2a     |
-| 3   | `feat/quiz-foundation`      | `zod`, lớp lỗi và mapping, UI primitive, toast, `error.tsx` / `not-found.tsx`                                                      | nền       | 2b     |
-| 4   | `feat/quiz-google-login`    | Better Auth + Google, bảng auth, `getCurrentUser`, quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`; bỏ bảng mẫu `Post`          | 1         | 3      |
-| 5   | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                 | 3         | 4      |
-| 6   | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                      | 4         | 5      |
-| 1b  | `chore/l4-isolation`        | `scripts/worktree-setup.sh` và `worktree-prune.sh`: worktree, branch, port, schema riêng cho mỗi task; git-ignore thư mục worktree | L4        | 6      |
-| 7   | `feat/quiz-question-import` | Nhập JSON: kiểm tra cả file, báo lỗi theo từng câu, sai một câu thì không ghi câu nào                                              | 4         | 1b     |
-| 8   | `feat/quiz-set-split`       | Xem trước và xác nhận chia set, câu bù, lưu trữ set, set random; trang chủ đề công khai hiện các set                               | 5, 6      | 1b     |
-| 9   | `feat/quiz-practice`        | Phần lõi lượt làm (bắt đầu, xáo đáp án, lưu ngay, làm tiếp, làm lại) và chế độ Practice                                            | 7, 8, 11  | 8      |
-| 10  | `feat/quiz-test-mode`       | Test: đổi đáp án, đồng hồ, tự nộp, điểm %, bảng tổng hợp, khoá Practice khi đang Test dở                                           | 9         | 9      |
-| 11  | `feat/quiz-history`         | Lịch sử của mình (lọc theo chế độ, xem lại); SUPER_ADMIN xem kết quả mọi người                                                     | 10        | 10     |
-| 12  | `feat/quiz-leaderboard`     | Bảng xếp hạng theo chủ đề và All                                                                                                   | 12        | 10     |
+| PR           | Branch                      | Nội dung                                                                                                                           | Tính năng | Cần PR       | Trạng thái                                                           |
+| ------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------ | -------------------------------------------------------------------- |
+| 1            | `chore/l3-plan-first`       | Cập nhật spec, lưu roadmap này, thêm mục Plan vào PR template và rule plan-first vào `CLAUDE.md`                                   | L3        | –            | Đã merge ([#18](https://github.com/st-baonguyen/ai-dev-lab/pull/18)) |
+| 2a           | `feat/quiz-i18n`            | `next-intl`, chuỗi dịch, chuyển route vào `app/[locale]/`, `proxy.ts`                                                              | 2         | 1            | Đã merge ([#19](https://github.com/st-baonguyen/ai-dev-lab/pull/19)) |
+| 2b           | `feat/quiz-i18n-header`     | Header, nút đổi ngôn ngữ, font có chữ Hàn và Việt, dọn file starter                                                                | 2         | 2a           | Đã merge ([#20](https://github.com/st-baonguyen/ai-dev-lab/pull/20)) |
+| 3 (chuẩn bị) | `chore/form-query-packages` | Cài `zod`, React Hook Form, TanStack Query; quy ước và code mẫu cho form                                                           | nền       | 2b           | Đã merge ([#22](https://github.com/st-baonguyen/ai-dev-lab/pull/22)) |
+| 3a           | `feat/quiz-foundation`      | Lớp lỗi, mapping, mã lỗi dịch được                                                                                                 | nền       | 3 (chuẩn bị) | Chờ duyệt [plan](feat-quiz-foundation.md)                            |
+| 3b           | `feat/quiz-ui-primitives`   | UI primitive, `error.tsx` / `not-found.tsx` / `global-error.tsx`                                                                   | nền       | 3a           | Chờ duyệt [plan](feat-quiz-foundation.md)                            |
+| 3c           | `feat/quiz-form-toast`      | Toast, `QueryProvider`, `useZodForm` và các hook cho form                                                                          | nền       | 3b           | Chờ duyệt [plan](feat-quiz-foundation.md)                            |
+| 4            | `feat/quiz-google-login`    | Better Auth + Google, bảng auth, `getCurrentUser`, quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`; bỏ bảng mẫu `Post`          | 1         | 3c           | Chưa làm                                                             |
+| 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                 | 3         | 4            | Chưa làm                                                             |
+| 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                      | 4         | 5            | Chưa làm                                                             |
+| 1b           | `chore/l4-isolation`        | `scripts/worktree-setup.sh` và `worktree-prune.sh`: worktree, branch, port, schema riêng cho mỗi task; git-ignore thư mục worktree | L4        | 6            | Chưa làm                                                             |
+| 7            | `feat/quiz-question-import` | Nhập JSON: kiểm tra cả file, báo lỗi theo từng câu, sai một câu thì không ghi câu nào                                              | 4         | 1b           | Chưa làm                                                             |
+| 8            | `feat/quiz-set-split`       | Xem trước và xác nhận chia set, câu bù, lưu trữ set, set random; trang chủ đề công khai hiện các set                               | 5, 6      | 1b           | Chưa làm                                                             |
+| 9            | `feat/quiz-practice`        | Phần lõi lượt làm (bắt đầu, xáo đáp án, lưu ngay, làm tiếp, làm lại) và chế độ Practice                                            | 7, 8, 11  | 8            | Chưa làm                                                             |
+| 10           | `feat/quiz-test-mode`       | Test: đổi đáp án, đồng hồ, tự nộp, điểm %, bảng tổng hợp, khoá Practice khi đang Test dở                                           | 9         | 9            | Chưa làm                                                             |
+| 11           | `feat/quiz-history`         | Lịch sử của mình (lọc theo chế độ, xem lại); SUPER_ADMIN xem kết quả mọi người                                                     | 10        | 10           | Chưa làm                                                             |
+| 12           | `feat/quiz-leaderboard`     | Bảng xếp hạng theo chủ đề và All                                                                                                   | 12        | 10           | Chưa làm                                                             |
 
 PR 1b làm ngay trước PR 7. Hai cặp chạy song song bằng worktree: **7 với 8**, **11 với 12**; các PR khác làm lần lượt. Đây chỉ là cách làm nhanh hơn, không phải L7. Bản dùng thử được sớm nhất là sau PR 9.
 
@@ -93,7 +96,7 @@ PR 1b làm ngay trước PR 7. Hai cặp chạy song song bằng worktree: **7 v
   - Không copy file env thật vào worktree: container chỉ che file env ở gốc repo.
   - `node_modules` của worktree là bản Linux, nên git hook chạy trên máy từ worktree có thể lỗi. Commit trong container; chạy typecheck và test trong container trước khi push.
 - **Secret của PR 4 trong container:** container che file env ở gốc repo, nên app chạy trong đó không đọc được Google client và `BETTER_AUTH_SECRET`. Plan của PR 4 phải chọn cách đưa riêng các giá trị dev này vào, không bỏ lớp che.
-- **Phiên bản (luật 7 ngày, tính đến 23/12):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7.
+- **Phiên bản (luật 7 ngày, tính đến 23/12):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7. Thêm ở PR chuẩn bị (26/12): `react-hook-form` 7.94.0, `@hookform/resolvers` 7.0.22, `@tanstack/react-query` 5.108.9.
 
 ## Cách làm mỗi PR
 

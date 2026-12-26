@@ -40,11 +40,11 @@ docker compose up --build
 | `@tanstack/react-query`                    | Reads the browser repeats by itself (search as you type, polling); pages read data on the server |
 | `vitest`, `eslint`, `prettier`, `lefthook` | Tests, linting, formatting, git hooks                                                            |
 
-`zod`, the form packages and TanStack Query are installed ahead of `FEAT-01` PR 3; no app code uses them yet.
+`zod`, the form packages and TanStack Query are installed ahead of `FEAT-01` PR 3a–3c; no app code uses them yet.
 
 ## AI-Driven Development Lab
 
-**Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, plan rule and PR template added, `FEAT-01` split into PRs and under way ([evidence](docs/ai-levels/evidence/L3.md)) · L5, 4 of 5 boxes done, the CI-findings metric is 0 on the 1 PR opened since L5 and needs more PRs ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started · L6–L8 out of scope for `FEAT-01` (decided 2026-12-24) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, 2 of 5 boxes done, `FEAT-01` has 4 of its 17 roadmap rows merged ([evidence](docs/ai-levels/evidence/L3.md)) · L5, all 5 boxes done, counts as reached once L3 and L4 are ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started · L6–L8 out of scope for `FEAT-01` (decided 2026-12-24) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -86,8 +86,8 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 ### L3 · Plan-first — think before coding
 
-- [ ] `.github/pull_request_template.md` has a **Plan** section (files to change, interfaces touched, how to verify)
-- [ ] Rule in `CLAUDE.md`: multi-file or unclear tasks start in read-only plan mode; one-sentence diffs skip it
+- [x] `.github/pull_request_template.md` has a **Plan** section (files to change, interfaces touched, how to verify)
+- [x] Rule in `CLAUDE.md`: multi-file or unclear tasks start in read-only plan mode; one-sentence diffs skip it
 - [ ] Plans fit on one screen and are saved with the PR (`docs/plans/<branch>.md`)
 - [ ] A person approves the plan before coding; a change of direction updates the plan first, then the code
 - [ ] `FEAT-01` delivered through plan → approval → code → PR with the plan attached
@@ -106,7 +106,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 - [x] Layer 2 · Git hooks (Lefthook): Prettier, ESLint, gitleaks on pre-commit (under 30 seconds); `tsc` and tests on pre-push
 - [x] Layer 3 · CI gate `.github/workflows/ci.yml`: install from lockfile, `prisma generate`, format, lint, typecheck, test, build, Gitleaks, Semgrep, OSV-Scanner
 - [x] CI fails on new `eslint-disable` / `@ts-*` comments (ESLint `noInlineConfig`, `ban-ts-comment`); `nosemgrep` and `gitleaks:allow` are ignored
-- [ ] Metric (quality): 0 lint, type or secret findings reaching CI
+- [x] Metric (quality): 0 lint, type or secret findings reaching CI
 
 ### L6 · Spec-driven + TDD — specs define done
 
