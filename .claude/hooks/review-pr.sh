@@ -5,6 +5,8 @@
 # label-pr.sh adds the label when that agent finishes.
 set -uo pipefail
 
+hooks="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 if [ "$#" -gt 0 ]; then
   pr="$1"
   cwd="$PWD"
@@ -25,16 +27,26 @@ cd "$root" || exit 0
 dir=.claude/review
 mkdir -p "$dir"
 
-fail() {
-  answer "The PR review could not start: $1. The PR has no label yet. Tell the user, and run .claude/hooks/review-pr.sh $pr once this is fixed."
+data="$(gh pr view "$pr" --json number,title,body,url,headRefName,headRefOid,baseRefName,labels 2>/dev/null)" || {
+  answer "The PR review could not start: gh could not read the PR. Its labels were not changed. Tell the user, and run .claude/hooks/review-pr.sh $pr once this is fixed."
   exit 0
 }
-data="$(gh pr view "$pr" --json number,title,body,url,headRefName,headRefOid,baseRefName,labels 2>/dev/null)" || fail "gh could not read the PR"
 number="$(jq -r .number <<<"$data")"
-gh pr diff "$pr" >"$dir/pr-$number.diff" 2>/dev/null || fail "gh could not read the PR's diff"
+gh pr diff "$pr" >"$dir/pr-$number.diff" 2>/dev/null
+diff_read=$?
 # preparedAt: label-pr.sh ignores anything the agent wrote before this.
 jq '. + {preparedAt: (now | todate)}' <<<"$data" >"$dir/pr-$number.json"
 echo "$number" >"$dir/pr-current"
+
+# GitHub gives no diff for a very large PR. Nobody can review it here, so it goes to a person now.
+if [ "$diff_read" -ne 0 ]; then
+  verdict="$(jq -c '{pr: .number, head: .headRefOid, valid: false, reasons: ["The diff could not be read from GitHub (too large, or a failed request), so no agent reviewed this PR."]}' <<<"$data")"
+  result="$(jq -n --arg cwd "$root" --arg m "VERDICT: $verdict" '{cwd: $cwd, last_assistant_message: $m}' |
+    "$hooks/label-pr.sh" | jq -r '.systemMessage // empty')"
+  rm -f "$dir/pr-$number.json" "$dir/pr-$number.diff" "$dir/pr-current"
+  answer "PR $number was not reviewed: gh could not read its diff. $result Do not run the pr-reviewer agent. Tell the user; .claude/hooks/review-pr.sh $number tries again."
+  exit 0
+fi
 
 tree="The files in the working tree are the PR's version."
 if [ "$(jq -r .headRefOid <<<"$data")" != "$(git rev-parse HEAD)" ] || [ -n "$(git status --porcelain)" ]; then

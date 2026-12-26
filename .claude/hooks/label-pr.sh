@@ -9,7 +9,9 @@ set -uo pipefail
 HUMAN=t6-need-human-review
 MAX_LINES=600
 # Data, sign-in and routing, then what the app is built from, then the repo's own guards.
-SENSITIVE='^(prisma/migrations/|\.claude/|\.github/|\.devcontainer/|(prisma/schema\.prisma|core/auth\.ts|proxy\.ts|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|Dockerfile|lefthook\.yml|eslint\.config\.[a-z]+|\.mcp\.json|CLAUDE\.md)$)'
+# AGENTS.md is loaded through CLAUDE.md; dbhub.toml and docker/postgres/init/ keep the database
+# read-only for agents.
+SENSITIVE='^(prisma/migrations/|docker/postgres/init/|\.claude/|\.github/|\.devcontainer/|(prisma/schema\.prisma|core/auth\.ts|proxy\.ts|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|Dockerfile|lefthook\.yml|eslint\.config\.[a-z]+|vitest\.config\.[a-z]+|dbhub\.toml|\.mcp\.json|CLAUDE\.md|AGENTS\.md)$)'
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat)"

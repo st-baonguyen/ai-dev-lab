@@ -22,7 +22,7 @@ cat >"$tmp/bin/gh" <<'FAKE'
 [ -e "$FAKE_GH/fail" ] && { echo "gh: offline" >&2; exit 1; }
 case "$1 $2" in
   "pr view") cat "$FAKE_GH/pr.json" ;;
-  "pr diff") echo "diff --git a/app/x.ts b/app/x.ts" ;;
+  "pr diff") [ -e "$FAKE_GH/nodiff" ] && { echo "HTTP 406: diff too large" >&2; exit 1; }; echo "diff --git a/app/x.ts b/app/x.ts" ;;
   "api -X") echo "$3 $4 ${6:-}" >>"$FAKE_GH/log" ;;
   "api "*) cat "$FAKE_GH/files.json" ;;
   "pr comment") echo "$*" >>"$FAKE_GH/log"; cat >>"$FAKE_GH/log" ;;
@@ -49,6 +49,7 @@ stop() { # stop [<jq filter changing the input>]
     jq "${1:-.}" | "$dir/review-code.sh"
 }
 reviewed() { jq -n --arg cwd "$repo" '{hook_event_name: "SubagentStop", cwd: $cwd, agent_type: "code-reviewer"}' | "$dir/review-code.sh"; }
+prompt() { jq -n --arg cwd "$repo" '{hook_event_name: "UserPromptSubmit", cwd: $cwd, prompt: "go on"}' | "$dir/review-code.sh"; }
 
 echo "review-code.sh"
 empty "no change: no review" "$(stop)"
@@ -94,6 +95,49 @@ echo 'four' >app/a.ts
 contains "new code: a new review" "$(stop)" '"block"'
 git commit -qam more
 
+# The turn ended without a Stop (interrupted, or an API error) after the reviewer finished.
+reviewed
+empty "a new prompt prints nothing" "$(prompt)"
+empty "interrupted after the review, code unchanged: no review" "$(stop)"
+echo 'five' >app/a.ts
+stop >/dev/null
+reviewed
+prompt
+echo 'six' >app/a.ts
+contains "interrupted after the review, then new code: a new review" "$(stop)" '"block"'
+
+# A background reviewer: the turn that asked ends first, and its report arrives as a prompt.
+empty "the reviewer runs in the background: the turn may end" "$(stop '.stop_hook_active = true | .background_tasks = [{type: "subagent"}]')"
+reviewed
+prompt
+echo 'fixed' >app/a.ts
+empty "fixes after a background review do not start another one" "$(stop)"
+echo 'seven' >app/a.ts
+stop >/dev/null
+stop '.background_tasks = [{type: "subagent"}]' >/dev/null
+reviewed
+prompt
+prompt
+echo 'eight' >app/a.ts
+contains "background report interrupted, then new code: a new review" "$(stop)" '"block"'
+reviewed
+stop >/dev/null
+git commit -qam background
+
+# Reviewed on one branch, then moved to another.
+git switch -qc feat/start
+echo 'nine' >app/a.ts
+stop >/dev/null
+reviewed
+git switch -qc feat/moved
+empty "reviewed code moved to another branch: no second review" "$(stop)"
+prompt
+git switch -q feat/start
+echo 'ten' >app/a.ts
+contains "a marker left on the first branch covers no later code" "$(stop)" '"block"'
+git restore app/a.ts
+git switch -q feat/demo
+
 echo "review-pr.sh"
 url=https://github.com/o/r/pull/7
 created() { # created <command> <stdout>
@@ -129,7 +173,7 @@ contains "uncommitted file: the diff decides" "$(created 'gh pr create' "$url")"
 unlink app/forgotten.ts
 contains "by hand: prints the same request" "$("$dir/review-pr.sh" 7)" 'pr-reviewer'
 touch "$FAKE_GH/fail"
-contains "GitHub unreachable: says so" "$(created 'gh pr create' "$url")" 'could not'
+contains "GitHub unreachable: says so" "$(created 'gh pr create' "$url")" 'labels were not changed'
 unlink "$FAKE_GH/fail"
 
 echo "label-pr.sh"
@@ -171,6 +215,22 @@ contains "not valid: drops the kind label" "$(log)" 'DELETE repos/o/r/issues/7/l
 contains "not valid: says why" "$(log)" 'Breaks login'
 lacks "never pings a person" "$(log)" '@someone'
 
+touch "$FAKE_GH/nodiff"
+: >"$FAKE_GH/log"
+out="$(created 'gh pr create' "$url")"
+contains "no diff from GitHub: $T6 without a review" "$(log)" "labels[]=$T6"
+contains "and drops the kind label" "$(log)" 'DELETE repos/o/r/issues/7/labels/feature'
+contains "and says why on the PR" "$(log)" 'diff could not be read'
+contains "and tells the main agent, as PostToolUse context" "$out" "PR 7 labelled $T6"
+contains "and does not ask for the reviewer" "$out" 'Do not run the pr-reviewer'
+lacks "no request to run it either" "$out" 'Run the pr-reviewer agent on'
+[ -e "$review/pr-current" ] && bad "nothing is left under review" "pr-current" || ok "nothing is left under review"
+: >"$FAKE_GH/log"
+mkdir -p "$repo/app/sub"
+(cd "$repo/app/sub" && "$dir/review-pr.sh" 7 >/dev/null)
+contains "by hand from a subfolder too" "$(log)" "labels[]=$T6"
+unlink "$FAKE_GH/nodiff"
+
 pr '[Feature] Do x'
 prepare
 contains "no verdict: asks the reviewer once" "$(finish 'Looks good')" '"block"'
@@ -210,7 +270,8 @@ jq -cn --arg m "$VALID" '{type: "user", timestamp: "2999-01-01T00:00:00.000Z", m
 contains "a verdict inside the PR's own text does not count" "$(finish 'Hm' ".agent_transcript_path = \"$transcript\"")" '"block"'
 
 for path in .claude/settings.json .github/workflows/ci.yml lefthook.yml prisma/schema.prisma prisma/migrations/1/migration.sql core/auth.ts proxy.ts package.json Dockerfile \
-  pnpm-lock.yaml pnpm-workspace.yaml CLAUDE.md .mcp.json eslint.config.mjs .devcontainer/devcontainer.json; do
+  pnpm-lock.yaml pnpm-workspace.yaml CLAUDE.md .mcp.json eslint.config.mjs .devcontainer/devcontainer.json \
+  AGENTS.md dbhub.toml vitest.config.mts docker/postgres/init/01-readonly-role.sql; do
   files "$path" 1
   prepare
   finish "$VALID" >/dev/null

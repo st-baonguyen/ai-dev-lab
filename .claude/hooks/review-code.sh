@@ -2,12 +2,14 @@
 # Asks for a code review when a turn ends with code that has not been reviewed yet.
 #   Stop: saves the branch's diff and tells Claude to run the code-reviewer agent.
 #   SubagentStop (code-reviewer): notes that the review is done, if it read the current code.
+#   UserPromptSubmit: drops the note when the turn it was for never reached its Stop.
 #   By hand, before the turn ends: .claude/hooks/review-code.sh diff   (saves the diff, prints its path)
 # State lives in .claude/review/ (git-ignored), one set of files per branch:
-#   code-<branch>.diff  what the reviewer reads
-#   code-<branch>.asked hash of the diff handed to the reviewer
-#   code-<branch>.done  a review finished; the next Stop takes the code as reviewed
-#   code-<branch>.seen  hash of the diff that was last reviewed
+#   code-<branch>.diff       what the reviewer reads
+#   code-<branch>.asked      hash of the diff handed to the reviewer
+#   code-<branch>.background the reviewer outlived its turn, so its report starts a new one
+#   code-<branch>.done       a review finished; the Stop of that turn takes the code as reviewed
+#   code-<branch>.seen       hash of the diff that was last reviewed
 set -uo pipefail
 
 command -v jq >/dev/null 2>&1 || {
@@ -24,6 +26,17 @@ cd "$root" || exit 0
 branch="$(git branch --show-current)"
 state=".claude/review/code-$(tr '/' '-' <<<"${branch:-detached}")"
 mkdir -p .claude/review
+
+# A new turn. A marker still here belongs to a turn that was interrupted or failed, or to another
+# branch, and must not cover code written from now on. The exception is a background reviewer: its
+# report also arrives as a prompt, and that turn is the one that fixes what it found.
+if [ "$(field .hook_event_name)" = UserPromptSubmit ]; then
+  for marker in .claude/review/code-*.done; do
+    [ -e "$marker" ] || continue
+    if [ -e "${marker%.done}.background" ]; then rm -f "${marker%.done}.background"; else rm -f "$marker"; fi
+  done
+  exit 0
+fi
 
 base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null)" || exit 0
 
@@ -43,6 +56,7 @@ hash="$(git hash-object --stdin <"$diff")"
 hand_out() {
   cp "$diff" "$state.diff"
   echo "$hash" >"$state.asked"
+  rm -f "$state.background"
 }
 
 if [ "${1:-}" = diff ]; then
@@ -53,25 +67,34 @@ fi
 
 # A reviewer that read no diff or an outdated one does not count: the next Stop asks again.
 if [ "$(field .hook_event_name)" = SubagentStop ]; then
-  [ "$hash" = "$(cat "$state.asked" 2>/dev/null)" ] && mv "$state.asked" "$state.done"
+  if [ "$hash" = "$(cat "$state.asked" 2>/dev/null)" ]; then
+    # This exact code was read, whatever happens to the rest of the turn.
+    echo "$hash" >"$state.seen"
+    mv "$state.asked" "$state.done"
+  fi
   exit 0
 fi
 
 # The review ran and Claude has dealt with it. Counting its fixes as reviewed ends the loop;
-# the pr-reviewer sees them again in the pull request. This comes before the exits below, so an old
-# marker can never cover code written later.
+# the pr-reviewer sees them again in the pull request. This comes before the exits below, so the
+# marker is used up by the turn it belongs to.
 if [ -e "$state.done" ]; then
   echo "$hash" >"$state.seen"
-  rm -f "$state.done"
+  rm -f "$state.done" "$state.background"
+  exit 0
+fi
+
+# Another agent still works (perhaps the reviewer itself): its result starts a new turn.
+# Shell tasks don't count, or a dev server in the background would switch the review off.
+if jq -e 'any(.background_tasks[]?; .type != "shell" and .type != "monitor")' <<<"$input" >/dev/null; then
+  [ -e "$state.asked" ] && touch "$state.background"
   exit 0
 fi
 
 [ -s "$diff" ] || exit 0
 [ "$(field .permission_mode)" = plan ] && exit 0
-# Another agent still works (perhaps the reviewer itself): its result starts a new turn.
-# Shell tasks don't count, or a dev server in the background would switch the review off.
-jq -e 'any(.background_tasks[]?; .type != "shell" and .type != "monitor")' <<<"$input" >/dev/null && exit 0
-[ "$hash" = "$(cat "$state.seen" 2>/dev/null)" ] && exit 0
+# On any branch: code reviewed on main and then moved to a feature branch is the same code.
+cat .claude/review/code-*.seen 2>/dev/null | grep -qxF "$hash" && exit 0
 [ "$(field .stop_hook_active)" = true ] && exit 0
 
 hand_out

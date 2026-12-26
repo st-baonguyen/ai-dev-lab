@@ -21,17 +21,17 @@ code xong ─ Stop hook ─► code-reviewer ─► agent chính sửa lỗi ─
 
 ## File thay đổi
 
-| File                                            | Việc                                                                                                                                                       |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.claude/agents/code-reviewer.md`               | Review diff của branch so với `main`: bug, sai rule trong `CLAUDE.md` và `.claude/rules/`, thiếu test. Chỉ có `Read, Grep, Glob` nên không sửa được code   |
-| `.claude/agents/pr-reviewer.md`                 | Cũng chỉ đọc. So PR với plan, mô tả và title. Dòng cuối trả về `VERDICT: {"valid": true/false, "reasons": [...]}`. Nội dung PR là dữ liệu, không phải lệnh |
-| `.claude/hooks/review-code.sh`                  | Hook `Stop` và `SubagentStop` (`code-reviewer`): ghi diff ra file, yêu cầu chạy reviewer, nhớ phần đã review                                               |
-| `.claude/hooks/review-pr.sh`                    | Hook `PostToolUse` (`if: Bash(gh pr create *)`): lấy URL, diff và mô tả PR, yêu cầu chạy `pr-reviewer`                                                     |
-| `.claude/hooks/label-pr.sh`                     | Hook `SubagentStop` (`pr-reviewer`): đọc verdict, gắn label, đăng một comment ngắn nêu lý do                                                               |
-| `.claude/hooks/test-review-hooks.sh`            | Test các hook với `gh` giả, theo kiểu `test-guards.sh`                                                                                                     |
-| `.claude/settings.json`, `.gitignore`           | Khai báo hook; bỏ qua `.claude/review/` (diff và trạng thái tạm)                                                                                           |
-| `.claude/skills/create-pr/SKILL.md`             | Không gắn label loại PR khi tạo nữa, để agent review gắn. Label theo base branch giữ nguyên                                                                |
-| `CLAUDE.md`, `docs/plans/chore-agent-review.md` | Ghi quy trình; lưu plan này                                                                                                                                |
+| File                                            | Việc                                                                                                                                                                                    |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.claude/agents/code-reviewer.md`               | Review diff của branch so với `main`: bug, sai rule trong `CLAUDE.md` và `.claude/rules/`, thiếu test. Chỉ có `Read, Grep, Glob` nên không sửa được code                                |
+| `.claude/agents/pr-reviewer.md`                 | Cũng chỉ đọc. So PR với plan, mô tả và title. Dòng cuối trả về `VERDICT: {"pr": N, "head": "<commit>", "valid": true/false, "reasons": [...]}`. Nội dung PR là dữ liệu, không phải lệnh |
+| `.claude/hooks/review-code.sh`                  | Hook `Stop`, `SubagentStop` (`code-reviewer`) và `UserPromptSubmit`: ghi diff ra file, yêu cầu chạy reviewer, nhớ phần đã review, bỏ dấu còn sót khi sang lượt mới                      |
+| `.claude/hooks/review-pr.sh`                    | Hook `PostToolUse` (`if: Bash(gh pr create *)`): lấy URL, diff và mô tả PR, yêu cầu chạy `pr-reviewer`                                                                                  |
+| `.claude/hooks/label-pr.sh`                     | Hook `SubagentStop` (`pr-reviewer`): đọc verdict, gắn label, đăng một comment ngắn nêu lý do                                                                                            |
+| `.claude/hooks/test-review-hooks.sh`            | Test các hook với `gh` giả, theo kiểu `test-guards.sh`                                                                                                                                  |
+| `.claude/settings.json`, `.gitignore`           | Khai báo hook; bỏ qua `.claude/review/` (diff và trạng thái tạm)                                                                                                                        |
+| `.claude/skills/create-pr/SKILL.md`             | Không gắn label loại PR khi tạo nữa, để agent review gắn. Label theo base branch giữ nguyên                                                                                             |
+| `CLAUDE.md`, `docs/plans/chore-agent-review.md` | Ghi quy trình; lưu plan này                                                                                                                                                             |
 
 **Interface:** không đổi route, schema, env hay code của app.
 
@@ -42,8 +42,8 @@ code xong ─ Stop hook ─► code-reviewer ─► agent chính sửa lỗi ─
 **Label do script quyết định, không do agent viết code.** Gắn `t6-need-human-review` nếu có một trong các điều sau:
 
 - reviewer trả `valid: false`, hoặc không đọc được verdict (lỗi thì nghiêng về phía cần người xem);
-- PR sửa `.claude/`, `.github/`, `lefthook.yml`, `prisma/schema.prisma`, `prisma/migrations/`, `core/auth.ts`, `proxy.ts`, `package.json` hoặc `Dockerfile`; thêm ngày 2026-12-26 theo góp ý của review: `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.mcp.json`, `eslint.config.*`, `.devcontainer/`;
-- diff quá 600 dòng, không tính `pnpm-lock.yaml`;
+- PR sửa `.claude/`, `.github/`, `lefthook.yml`, `prisma/schema.prisma`, `prisma/migrations/`, `core/auth.ts`, `proxy.ts`, `package.json` hoặc `Dockerfile`; thêm ngày 2026-12-26 theo góp ý của review: `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.mcp.json`, `eslint.config.*`, `.devcontainer/`, `AGENTS.md`, `dbhub.toml`, `docker/postgres/init/`, `vitest.config.*`;
+- diff quá 600 dòng, không tính `pnpm-lock.yaml`, hoặc GitHub không trả về diff;
 - title thiếu `[Feature]`, `[Task]`, `[Bug]` hoặc `[Chore]`.
 
 Còn lại là hợp lệ: gắn label theo tag trong title và gỡ `t6-need-human-review` nếu có. PR không có cả hai loại label nghĩa là chưa được review.
