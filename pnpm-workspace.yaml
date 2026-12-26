@@ -1,4 +1,7 @@
 ignoredBuiltDependencies:
+  # next-intl build-time helpers; they ship prebuilt binaries.
+  - "@parcel/watcher"
+  - "@swc/core"
   # Git hooks are installed by the "prepare" script instead.
   - lefthook
   - sharp

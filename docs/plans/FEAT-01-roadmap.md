@@ -6,7 +6,7 @@
 
 ## Context
 
-Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là starter: chưa có auth, i18n, `core/errors.ts`, UI primitive hay `zod`. Làm một PR thì không review nổi, nên chia thành 12 PR nhỏ, cộng một PR công cụ cho L4 (1b). Mỗi PR chạy được độc lập và merge lần lượt vào `main`. FEAT-01 cũng là bài chứng minh L3 (plan → duyệt → code → PR kèm plan), nên PR 1 dựng quy trình đó.
+Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là starter: chưa có auth, i18n, `core/errors.ts`, UI primitive hay `zod`. Làm một PR thì không review nổi, nên chia thành 13 PR nhỏ, cộng một PR công cụ cho L4 (1b). Mỗi PR chạy được độc lập và merge lần lượt vào `main`. FEAT-01 cũng là bài chứng minh L3 (plan → duyệt → code → PR kèm plan), nên PR 1 dựng quy trình đó.
 
 ## Phạm vi AI level
 
@@ -50,8 +50,9 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 | PR  | Branch                      | Nội dung                                                                                                                           | Tính năng | Cần PR |
 | --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
 | 1   | `chore/l3-plan-first`       | Cập nhật spec, lưu roadmap này, thêm mục Plan vào PR template và rule plan-first vào `CLAUDE.md`                                   | L3        | –      |
-| 2   | `feat/quiz-i18n`            | `next-intl`, chuyển route vào `app/[locale]/`, `proxy.ts`, nút đổi ngôn ngữ, header, font có chữ Hàn và Việt                       | 2         | 1      |
-| 3   | `feat/quiz-foundation`      | `zod`, lớp lỗi và mapping, UI primitive, toast, `error.tsx` / `not-found.tsx`                                                      | nền       | 2      |
+| 2a  | `feat/quiz-i18n`            | `next-intl`, chuỗi dịch, chuyển route vào `app/[locale]/`, `proxy.ts`                                                              | 2         | 1      |
+| 2b  | `feat/quiz-i18n-header`     | Header, nút đổi ngôn ngữ, font có chữ Hàn và Việt, dọn file starter                                                                | 2         | 2a     |
+| 3   | `feat/quiz-foundation`      | `zod`, lớp lỗi và mapping, UI primitive, toast, `error.tsx` / `not-found.tsx`                                                      | nền       | 2b     |
 | 4   | `feat/quiz-google-login`    | Better Auth + Google, bảng auth, `getCurrentUser`, quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`; bỏ bảng mẫu `Post`          | 1         | 3      |
 | 5   | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                 | 3         | 4      |
 | 6   | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                      | 4         | 5      |
