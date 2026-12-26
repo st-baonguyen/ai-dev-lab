@@ -95,6 +95,6 @@ Claude Code is the one approved coding agent for this repo (CLI, desktop app or 
 
 - Commits: Conventional Commits `type(scope): subject` (e.g. `docs(ai-levels): ...`, `chore(tooling): ...`). PR titles: `[Feature] ...` / `[Task] ...` style, description from `.github/pull_request_template.md`. The `create-pr` skill sets only the base-branch label; the kind label comes from the PR review (see "Agent reviews"). Use that skill for any commit or PR.
 - Lab work: one level = one branch `chore/lN-<name>` + one PR. Record evidence in `docs/ai-levels/evidence/LN.md` (copy `_template.md`); tick a README checklist box only once it has a link or a measured number, and update the overview table and "Current level" when a level is reached.
-- Code layout and layer rules: `.claude/rules/architecture.md` (always loaded; adapts `docs/frontend-skill/` to the App Router), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI, TypeScript and tests.
+- Code layout and layer rules: `.claude/rules/architecture.md` (always loaded), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI, TypeScript and tests.
 - Project skills in `.claude/skills/`: `api-design`, `errors`, `database`, `components`, `typescript` (house conventions with verified templates), `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`. Use the Prisma skills rather than memory for Prisma 7 APIs.
 - Docs and plans may be written in Vietnamese; code, commit messages, PR titles and the checklist stay in English.

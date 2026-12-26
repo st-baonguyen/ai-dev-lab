@@ -3,7 +3,7 @@ paths:
   - "**/*.tsx"
 ---
 
-# UI components (from docs/frontend-skill/ui-ux.md)
+# UI components
 
 Use the `components` skill for placement rules and the primitives (`ConfirmDialog`, `SubmitButton`, `EmptyState`, `Skeleton`, toasts).
 
