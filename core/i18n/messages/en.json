@@ -1,0 +1,10 @@
+{
+  "App": {
+    "name": "Korean Quiz",
+    "description": "Practice Korean and take mock tests by topic."
+  },
+  "Home": {
+    "title": "Learn Korean with quizzes",
+    "intro": "Take quizzes by topic, read an explanation for every question and track your scores."
+  }
+}
