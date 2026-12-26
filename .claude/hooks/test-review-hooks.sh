@@ -209,7 +209,8 @@ prepare
 jq -cn --arg m "$VALID" '{type: "user", timestamp: "2999-01-01T00:00:00.000Z", message: {content: [{type: "tool_result", content: $m}]}}' >"$transcript"
 contains "a verdict inside the PR's own text does not count" "$(finish 'Hm' ".agent_transcript_path = \"$transcript\"")" '"block"'
 
-for path in .claude/settings.json .github/workflows/ci.yml lefthook.yml prisma/schema.prisma prisma/migrations/1/migration.sql core/auth.ts proxy.ts package.json Dockerfile; do
+for path in .claude/settings.json .github/workflows/ci.yml lefthook.yml prisma/schema.prisma prisma/migrations/1/migration.sql core/auth.ts proxy.ts package.json Dockerfile \
+  pnpm-lock.yaml pnpm-workspace.yaml CLAUDE.md .mcp.json eslint.config.mjs .devcontainer/devcontainer.json; do
   files "$path" 1
   prepare
   finish "$VALID" >/dev/null
@@ -220,7 +221,7 @@ prepare
 finish "$VALID" >/dev/null
 contains "valid but moves a sensitive file away: $T6" "$(log)" "labels[]=$T6"
 contains "the comment names the sensitive file" "$(log)" 'must check: `core/auth.ts`.'
-files app/package.json.ts 1 docs/proxy.ts.md 1
+files app/package.json.ts 1 docs/proxy.ts.md 1 docs/CLAUDE.md 1
 prepare
 finish "$VALID" >/dev/null
 contains "similar names are not sensitive" "$(log)" 'labels[]=feature'
@@ -228,10 +229,15 @@ files app/x.ts 400 app/y.ts 201
 prepare
 finish "$VALID" >/dev/null
 contains "601 lines: $T6" "$(log)" "labels[]=$T6"
+files app/x.ts 600
+prepare
+finish "$VALID" >/dev/null
+contains "600 lines: valid" "$(log)" 'labels[]=feature'
 files app/x.ts 600 pnpm-lock.yaml 5000
 prepare
 finish "$VALID" >/dev/null
-contains "600 lines plus the lockfile: valid" "$(log)" 'labels[]=feature'
+contains "the lockfile goes to a person" "$(log)" 'must check: `pnpm-lock.yaml`.'
+lacks "but does not count as a large diff" "$(log)" 'Large diff'
 echo 'oops' >"$FAKE_GH/files.json"
 prepare
 finish "$VALID" >/dev/null

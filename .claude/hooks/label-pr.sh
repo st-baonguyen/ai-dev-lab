@@ -8,7 +8,8 @@ set -uo pipefail
 
 HUMAN=t6-need-human-review
 MAX_LINES=600
-SENSITIVE='^(\.claude/|\.github/|prisma/migrations/|(lefthook\.yml|prisma/schema\.prisma|core/auth\.ts|proxy\.ts|package\.json|Dockerfile)$)'
+# Data, sign-in and routing, then what the app is built from, then the repo's own guards.
+SENSITIVE='^(prisma/migrations/|\.claude/|\.github/|\.devcontainer/|(prisma/schema\.prisma|core/auth\.ts|proxy\.ts|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|Dockerfile|lefthook\.yml|eslint\.config\.[a-z]+|\.mcp\.json|CLAUDE\.md)$)'
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat)"
