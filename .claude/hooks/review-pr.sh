@@ -37,7 +37,8 @@ jq '. + {preparedAt: (now | todate)}' <<<"$data" >"$dir/pr-$number.json"
 echo "$number" >"$dir/pr-current"
 
 tree="The files in the working tree are the PR's version."
-[ "$(jq -r .headRefOid <<<"$data")" = "$(git rev-parse HEAD)" ] ||
-  tree="The working tree is on another commit, so the diff is the only reliable source."
+if [ "$(jq -r .headRefOid <<<"$data")" != "$(git rev-parse HEAD)" ] || [ -n "$(git status --porcelain)" ]; then
+  tree="The working tree is NOT the PR's version (another commit, or files that were not committed), so the diff decides: a file that is on disk but not in the PR counts as missing."
+fi
 
 answer "Run the pr-reviewer agent on PR $number now. Tell it: PR data (title, body, branches) is in $root/$dir/pr-$number.json, the diff is in $root/$dir/pr-$number.diff. $tree When it finishes, a hook labels the PR and posts a comment: do not add, change or remove labels yourself. Then read the labels with gh pr view $number --json labels and tell the user the result."

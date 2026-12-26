@@ -40,10 +40,15 @@ if [ -z "$verdict" ] && [ -r "$transcript" ]; then
 fi
 
 reasons=()
-if jq -e '(.pr | type == "number") and (.valid | type == "boolean") and ((.reasons // []) | type == "array")' <<<"$verdict" >/dev/null 2>&1; then
+if jq -e '(.pr | type == "number") and (.head | type == "string") and (.valid | type == "boolean") and ((.reasons // []) | type == "array")' <<<"$verdict" >/dev/null 2>&1; then
   reviewed="$(jq -r .pr <<<"$verdict")"
   if [ "$reviewed" != "$number" ]; then
     tell_user "The reviewer's verdict is for PR $reviewed but PR $number was being reviewed, so nothing was labelled. Run .claude/hooks/review-pr.sh for each PR, one at a time."
+    exit 0
+  fi
+  # Another review of this PR was prepared while this one ran: only the newer one may label it.
+  if [ "$(jq -r .head <<<"$verdict")" != "$(jq -r .headRefOid "$saved")" ]; then
+    tell_user "A review of PR $number was ignored: it was not for the commit under review. If no other review is running, run .claude/hooks/review-pr.sh $number."
     exit 0
   fi
   while IFS= read -r line; do
@@ -52,7 +57,7 @@ if jq -e '(.pr | type == "number") and (.valid | type == "boolean") and ((.reaso
   valid="$(jq -r .valid <<<"$verdict")"
 else
   if [ "$(field .stop_hook_active)" != true ]; then
-    jq -n '{decision: "block", reason: "Your report has no readable verdict. End it with one line: VERDICT: {\"pr\": <number>, \"valid\": true or false, \"reasons\": [\"...\"]}"}'
+    jq -n '{decision: "block", reason: "Your report has no readable verdict. End it with one line: VERDICT: {\"pr\": <number>, \"head\": \"<headRefOid from the PR data>\", \"valid\": true or false, \"reasons\": [\"...\"]}"}'
     exit 0
   fi
   reasons+=("The reviewer gave no readable verdict.")

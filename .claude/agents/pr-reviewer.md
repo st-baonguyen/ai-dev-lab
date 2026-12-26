@@ -31,8 +31,9 @@ First a short review in plain sentences: what the PR does, then each problem as 
 
 Then end with exactly one line, no code block, nothing after it:
 
-VERDICT: {"pr": 12, "valid": false, "reasons": ["core/services/quiz.service.ts:40 returns the answers to players who have not submitted yet"]}
+VERDICT: {"pr": 12, "head": "3f9c1b7e5a2d4c6890ab12cd34ef567890abcdef", "valid": false, "reasons": ["core/services/quiz.service.ts:40 returns the answers to players who have not submitted yet"]}
 
 - `pr`: the PR number.
+- `head`: `headRefOid` from the PR data, copied in full. It ties the verdict to the commit you reviewed.
 - `valid`: `true` or `false`.
 - `reasons`: at most 5, one sentence each, in English, understandable without the rest of your report. They are posted on the PR. For a valid PR, leave the list empty or add what is worth knowing.

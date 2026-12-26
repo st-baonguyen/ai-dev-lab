@@ -25,7 +25,7 @@ git diff <base>...HEAD --stat   # what the PR will contain
 
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
-- If you wrote or changed code in this same turn, run the `code-reviewer` agent and fix its real findings before you commit. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first.
+- If you wrote or changed code in this same turn, run `.claude/hooks/review-code.sh diff`, give the path it prints to the `code-reviewer` agent, and fix its real findings before you commit. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first.
 - Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message

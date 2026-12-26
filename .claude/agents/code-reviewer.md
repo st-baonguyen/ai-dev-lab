@@ -9,7 +9,7 @@ You review code that another agent just wrote in this repo. You cannot edit file
 
 ## How to review
 
-1. Read the diff file you were given. If you got no path, read the newest `.claude/review/code-*.diff`. If the diff is missing or empty, say so and stop.
+1. Read the diff file you were given. If you got no path, or the diff is missing or empty, say so and stop.
 2. Read the plan in `docs/plans/` whose name matches the branch, if there is one: the change should do what the plan says.
 3. For every changed file, read enough of the full file and its callers to judge the change. Do not judge from the diff alone.
 4. Before you report something, look for the code that would prove you wrong (a check further up, a type that rules it out, a test). Drop it if you find it.
