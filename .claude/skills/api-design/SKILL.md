@@ -18,7 +18,6 @@ The reason for the split: the UI form and the REST client must get the same rule
 
 - Read `.claude/rules/architecture.md` for where files go.
 - Check that the foundation files exist: `shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`, `core/http/route.ts`, `shared/validators/common.ts`, `shared/utils/pagination.ts`, `core/constants/cache-tags.ts`. Create the missing ones from [references/templates.md](references/templates.md) and the `errors` skill templates. Do not write a second, slightly different version of a helper that already exists.
-- `zod` must be in `package.json` (`pnpm add zod`, Zod 4). If pnpm rejects the newest version because of `minimumReleaseAge`, pick the previous release.
 - For a whole new resource, also follow the `database` skill (schema, migration, service) and look at the worked example in [references/example-posts.md](references/example-posts.md).
 
 ## Adding a resource, in order
@@ -112,16 +111,12 @@ Use a Server Action when **this app's UI** submits a form or triggers a mutation
 ```ts
 "use server";
 export async function createPostAction(
-  _prev: ActionResult<{ id: number }> | null,
-  formData: FormData,
+  values: unknown, // from the form's handleSubmit; never trust it, parse it
 ): Promise<ActionResult<{ id: number }>> {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
-    const input = createPostSchema.parse({
-      title: formData.get("title"),
-      content: formData.get("content") || undefined,
-    });
+    const input = createPostSchema.parse(values);
     const post = await createPost(input, actor);
     updateTag(CACHE_TAGS.posts); // public cached list (core/cache/post.ts)
     refresh(); // this admin page reads uncached data: re-render it
@@ -189,6 +184,26 @@ export async function getCurrentUser(): Promise<Actor | null> {
 ## Client calls to our API
 
 Client components call REST only through `apiFetch` in `core/api-client/http.ts`, usually from a hook in `shared/hooks`. It unwraps the envelope and throws `ApiClientError` with the server's `code`, `message` and `fieldErrors`. For mutations from our own UI, prefer a Server Action.
+
+A GET that the browser repeats by itself goes through TanStack Query:
+
+```ts
+// shared/hooks/usePostSearch.ts
+export function usePostSearch(q: string) {
+  return useQuery({
+    queryKey: ["posts", "search", q],
+    queryFn: ({ signal }) =>
+      apiFetch<ApiList<PostSummary>>(`/api/posts?q=${encodeURIComponent(q)}`, {
+        signal,
+      }),
+    enabled: q.trim() !== "",
+  });
+}
+```
+
+- Start the key with the resource name and include every value the request depends on, so a write can call `invalidateQueries({ queryKey: ["posts"] })`.
+- Pass `signal`, so an outdated search is cancelled. Debounce the text before it reaches the hook.
+- Needs `QueryProvider` in the root layout (template in the `components` skill).
 
 ## Done checklist
 

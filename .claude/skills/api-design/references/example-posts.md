@@ -32,14 +32,21 @@ export type Actor = { id: number; role: "USER" | "ADMIN" };
 import { z } from "zod";
 import { paginationSchema } from "./common";
 
-/** One schema per input, used by the route handler, the Server Action and the form. */
+/**
+ * One schema per input, used by the route handler, the Server Action and the form.
+ * No messages here: the form translates each issue (`errorMessage` in useZodForm).
+ */
 export const createPostSchema = z.object({
-  title: z
+  title: z.string().trim().min(1).max(200),
+  // An empty field arrives as "" and is stored as null; a missing one stays undefined, which
+  // an update leaves unchanged.
+  content: z
     .string()
     .trim()
-    .min(1, "Title is required.")
-    .max(200, "Title must be 200 characters or fewer."),
-  content: z.string().trim().max(20_000).optional(),
+    .max(20_000)
+    .nullable()
+    .transform((text) => text || null)
+    .optional(),
 });
 
 export const updatePostSchema = createPostSchema.partial();
@@ -174,18 +181,14 @@ import type { ActionResult } from "@/shared/types/api";
 import { idSchema } from "@/shared/validators/common";
 import { createPostSchema } from "@/shared/validators/post";
 
-/** For useActionState: (previousState, formData) → ActionResult. */
+/** Called from the form's handleSubmit. `unknown`: anyone can POST anything here, so parse it. */
 export async function createPostAction(
-  _prev: ActionResult<{ id: number }> | null,
-  formData: FormData,
+  values: unknown,
 ): Promise<ActionResult<{ id: number }>> {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
-    const input = createPostSchema.parse({
-      title: formData.get("title"),
-      content: formData.get("content") || undefined,
-    });
+    const input = createPostSchema.parse(values);
     const post = await createPost(input, actor);
     updateTag(CACHE_TAGS.posts); // public list cached in core/cache/post.ts
     refresh(); // the admin table itself is uncached

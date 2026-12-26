@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "generated/**",
+    // Other checkouts of this repo, each linted from its own root.
+    ".claude/worktrees/**",
   ]),
   // Comments in source files can't switch rules off or reconfigure them: ESLint
   // ignores them and reports each one, so `--max-warnings 0` fails.

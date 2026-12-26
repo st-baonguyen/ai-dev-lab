@@ -18,7 +18,8 @@ Top-level folders: `app/` (routes only), `core/`, `shared/`, plus tooling folder
 | Cached reader of public data (`'use cache'` + `cacheTag`)      | `core/cache/<resource>.ts`                                        |
 | Error classes, HTTP/action error mapping                       | `core/errors.ts`, `core/http/`                                    |
 | Client-side calls to our REST API                              | `core/api-client/`                                                |
-| Global client state, React contexts                            | `core/store/`, `core/contexts/`                                   |
+| TanStack Query hook (`useQuery` over `core/api-client`)        | `shared/hooks/use<Resource>….ts`                                  |
+| Global client state, React contexts, `QueryProvider`           | `core/store/`, `core/contexts/`                                   |
 | Constants, enums, cache tags                                   | `core/constants/`                                                 |
 | Languages, translated texts, locale-aware `Link`/`useRouter`   | `core/i18n/` (texts in `core/i18n/messages/<locale>.json`)        |
 | Generic UI primitive (Button, Modal, Skeleton)                 | `shared/components/ui/`                                           |
@@ -44,6 +45,7 @@ Forbidden, and the mistake each rule prevents:
 - A `'use client'` file importing `core/services`, `core/db`, `core/auth`, `core/cache` or the generated `client` → server code and secrets pulled into the browser bundle. Client code imports Prisma enums and types from `@/generated/prisma/browser`.
 - `shared/components` importing `core/services` → generic UI tied to one data source; pass data and actions in as props.
 - `shared/utils` importing anything in `core/` → circular imports; utils stay a leaf.
+- TanStack Query for data a page can read on the server, or `useMutation` for our own UI's writes → a second copy of the data that `refresh()` and `updateTag` do not update. Use it only for GETs the browser repeats by itself; writes are Server Actions.
 - Business logic or Prisma calls inside `route.ts`, `actions.ts` or `page.tsx` → the same rule written twice (REST and UI) and drifting apart.
 
 ## Where this differs from docs/frontend-skill, on purpose

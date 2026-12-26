@@ -1,6 +1,6 @@
 ---
 name: components
-description: How to build pages and UI components in this Next.js 16 App Router repo, following the team's frontend architecture (docs/frontend-skill/frontend-architecture.md) and UI/UX rules (docs/frontend-skill/ui-ux.md). Covers thin pages, Server vs Client Components, where components and hooks live, Suspense skeletons, empty and error states with Retry, confirm dialogs for destructive actions (typed confirmation for critical data), pending/disabled submit buttons, success and error toasts, inline Zod form validation, unsaved-changes guard, focus and keyboard handling, with verified primitives (ConfirmDialog, SubmitButton, EmptyState, Skeleton, Field, ToastProvider). Use this whenever you create or edit a page.tsx, layout, loading.tsx, error.tsx, a form, table, list, modal, button or any .tsx UI, even for a small UI change, and when the user says "làm màn hình", "tạo trang", "tạo form", "thêm nút xoá", "hiển thị danh sách", "UI/UX".
+description: How to build pages and UI components in this Next.js 16 App Router repo, following the team's frontend architecture (docs/frontend-skill/frontend-architecture.md) and UI/UX rules (docs/frontend-skill/ui-ux.md). Covers thin pages, Server vs Client Components, where components and hooks live, Suspense skeletons, empty and error states with Retry, confirm dialogs for destructive actions (typed confirmation for critical data), pending/disabled submit buttons, success and error toasts, forms with React Hook Form and Zod, when to use TanStack Query, unsaved-changes guard, focus and keyboard handling, with verified primitives (ConfirmDialog, SubmitButton, EmptyState, Skeleton, Field, ToastProvider, QueryProvider, useZodForm). Use this whenever you create or edit a page.tsx, layout, loading.tsx, error.tsx, a form, table, list, modal, button or any .tsx UI, even for a small UI change, and when the user says "làm màn hình", "tạo trang", "tạo form", "thêm nút xoá", "hiển thị danh sách", "UI/UX".
 ---
 
 # components
@@ -56,6 +56,14 @@ async function PostList({
 - Server Components by default. `'use client'` only on the leaf that needs state, effects, event handlers or browser APIs (the table with a delete button, the form), never on the page.
 - Props crossing into a Client Component must be serializable: plain objects, arrays, `Date`, Server Actions. No class instances, no other functions.
 
+## Client-side data (TanStack Query)
+
+Pages read on the server. Use `useQuery` only when the browser must fetch by itself after the page has loaded: search as you type, infinite scroll, polling.
+
+- The hook lives in `shared/hooks/` and calls `apiFetch` from `core/api-client/http.ts`; the `api-design` skill has the pattern.
+- Not for data the page can pass as props, and no `useEffect` + `fetch`.
+- Writes from our UI stay Server Actions, not `useMutation`. `refresh()` and `updateTag` do not touch the Query cache, so after a write call `queryClient.invalidateQueries({ queryKey })` for any query that shows the changed data.
+
 ## Primitives
 
 Before building a screen, check `shared/components/ui/`, `core/contexts/` and `shared/hooks/`. Create whatever is missing from [references/primitives.md](references/primitives.md); reuse what exists. A full worked screen (list + delete + create form) is in [references/example-admin-posts.md](references/example-admin-posts.md).
@@ -69,14 +77,15 @@ Before building a screen, check `shared/components/ui/`, `core/contexts/` and `s
 | No data                        | `EmptyState` (`title`, `description`, `action`)                                                               |
 | Label + control + inline error | `Field`                                                                                                       |
 | Success/error feedback         | `useToast()` from `core/contexts/ToastContext.tsx` (`ToastProvider` in `app/layout.tsx`)                      |
-| Inline validation              | `useZodForm(schema)`                                                                                          |
+| Form state and validation      | `useZodForm(schema, { defaultValues, errorMessage })`: React Hook Form with our defaults                      |
+| GETs the browser repeats       | `useQuery` in a `shared/hooks` hook, under `QueryProvider` (see "Client-side data")                           |
 | Leave-page warning             | `useUnsavedChanges(isDirty)`                                                                                  |
 
 ## UI/UX rules and how to meet them
 
 **Destructive actions.** Delete, purge, cancel an order, overwrite: always a `ConfirmDialog` with a red `destructive` confirm button whose label names the action ("Delete post", never "OK"). For critical data (published content, a whole project, anything with many children) pass `confirmText` so the user types the name. Button order is the same everywhere: Cancel left, primary right. Render the dialog only while it is needed (`{target && <ConfirmDialog … />}`).
 
-**No double submission.** The moment a submit or delete is pressed, the button is disabled and shows a spinner: `SubmitButton` inside a form, or `pending` from `useActionState`/`useTransition` passed to `Button`/`ConfirmDialog`.
+**No double submission.** The moment a submit or delete is pressed, the button is disabled and shows a spinner: `SubmitButton` inside a form, or `pending` from `formState.isSubmitting`/`useTransition` passed to `Button`/`ConfirmDialog`.
 
 **Loading.** Skeletons shaped like the coming content: `loading.tsx` for the route, `<Suspense fallback={<…Skeleton />}>` around each slow part. No blank areas, no centered full-page spinner. Long uploads or jobs show a % progress bar (`XMLHttpRequest.upload.onprogress`; `fetch` has no upload progress).
 
@@ -99,8 +108,14 @@ function confirmDelete(post: PostSummary) {
 
 **Forms.**
 
-- Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema)` checks a field on blur, then on every change once touched. Server `fieldErrors` from the `ActionResult` show under the same fields.
-- Dispatch the action yourself (`onSubmit` → `validateAll` → `startTransition(() => dispatch(formData))`). With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
+- Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema, { defaultValues, errorMessage })` checks a field on blur, then on every change once touched. Spread `{...form.register("title")}` on the control and read `form.formState.errors.title?.message`.
+- Submit with `onSubmit={form.handleSubmit(submit)}` and call the action with the values. With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
+- On failure pass `result.error.fieldErrors` to `form.setServerErrors`, which shows them under the same fields. The server parses again with the same schema; client validation is only for comfort.
+- Wrap the action call in `try/catch`: an offline or failed request rejects, and `error.tsx` does not catch event handlers. In the `catch`, call `unstable_rethrow(err)` first (a `redirect()` in the action also arrives there), then show an error toast.
+- If success leads to another page, navigate inside `useTransition` and keep the button pending until then.
+- An empty text field submits `""`. For an optional field the schema turns it into `null` (see `createPostSchema` in the `api-design` example), so the database keeps one form of "no value". Not `undefined`: an update would then keep the old text.
+- Do not write messages in the schemas: a schema message wins over the `errorMessage` option of `useZodForm`, so it could not be translated.
+- Give every field a default value (`""`, not `undefined`), otherwise `isDirty` is wrong. For a number input use `register("limit", { valueAsNumber: true })`. Use `Controller` only for a component without a native input.
 - `useUnsavedChanges(isDirty)` warns on tab close/reload; call its `confirmLeave` in `onClick` of in-app Cancel/Back links (the App Router has no navigation-blocking API).
 - Every control has a `<label>` (`Field`), `aria-invalid` and `aria-describedby` pointing at its error.
 - The first field gets `autoFocus`; Enter submits (a real `<form>` with a submit button).
@@ -121,6 +136,7 @@ Tailwind v4 utilities (configured through `@tailwindcss/turbopack`; tokens `bg-b
 - [ ] `'use client'` only on leaves; no `core/services` import from client or shared components
 - [ ] Destructive actions confirmed (typed confirmation for critical data), red, Cancel left / primary right
 - [ ] Buttons disabled with a spinner while pending; every mutation ends in a toast
-- [ ] Forms: inline validation with the shared schema, server field errors shown, unsaved-changes guard, first field focused
+- [ ] No `useQuery` for data the page could read on the server
+- [ ] Forms: `useZodForm`, inline validation with the shared schema, server field errors shown, unsaved-changes guard, first field focused
 - [ ] Empty lists show `EmptyState` with a next action
 - [ ] `pnpm exec tsc --noEmit` and `pnpm lint` pass

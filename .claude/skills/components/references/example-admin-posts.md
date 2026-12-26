@@ -226,89 +226,95 @@ export default function NewPostPage() {
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { startTransition, useActionState, type FormEvent } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { useTransition } from "react";
+import type { z } from "zod";
 import { useToast } from "@/core/contexts/ToastContext";
 import { buttonClasses } from "@/shared/components/ui/Button";
 import { Field } from "@/shared/components/ui/Field";
 import { SubmitButton } from "@/shared/components/ui/SubmitButton";
 import { useUnsavedChanges } from "@/shared/hooks/useUnsavedChanges";
 import { useZodForm } from "@/shared/hooks/useZodForm";
-import type { ActionResult } from "@/shared/types/api";
-import { createPostSchema } from "@/shared/validators/post";
+import {
+  createPostSchema,
+  type CreatePostInput,
+} from "@/shared/validators/post";
 import { createPostAction } from "../actions";
 
 const inputClass =
   "h-10 rounded-md border border-black/20 bg-transparent px-3 aria-invalid:border-red-600 dark:border-white/20";
 
+// A real screen returns translated text here.
+const errorMessage: z.core.$ZodErrorMap = (issue) => {
+  if (issue.code === "too_small") return "This field is required.";
+  if (issue.code === "too_big") return `At most ${issue.maximum} characters.`;
+  return "This value is not valid.";
+};
+
 export function CreatePostForm() {
   const router = useRouter();
   const toast = useToast();
-  const form = useZodForm(createPostSchema);
-  const { confirmLeave } = useUnsavedChanges(form.isDirty);
+  const form = useZodForm(createPostSchema, {
+    defaultValues: { title: "", content: "" },
+    errorMessage,
+  });
+  const { errors, isDirty, isSubmitting } = form.formState;
+  const { confirmLeave } = useUnsavedChanges(isDirty);
+  const [isNavigating, startNavigation] = useTransition();
 
-  const [state, dispatch, pending] = useActionState(
-    async (
-      previous: ActionResult<{ id: number }> | null,
-      formData: FormData,
-    ) => {
-      const result = await createPostAction(previous, formData);
-      if (result.ok) {
-        form.markClean();
-        toast.success("Post created.");
-        router.push("/admin/posts");
-      } else {
-        toast.error(result.error.message);
-      }
-      return result;
-    },
-    null,
-  );
-
-  const serverErrors = state && !state.ok ? state.error.fieldErrors : undefined;
-  const errorFor = (name: string) => form.errors[name] ?? serverErrors?.[name];
-
-  // Dispatch manually: a <form action> would reset the inputs after a failed submit.
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!form.validateAll(event.currentTarget)) return;
-    const formData = new FormData(event.currentTarget);
-    startTransition(() => dispatch(formData));
+  async function submit(input: CreatePostInput) {
+    let result: Awaited<ReturnType<typeof createPostAction>>;
+    try {
+      result = await createPostAction(input);
+    } catch (err) {
+      // The call itself failed (offline, server down). error.tsx does not catch event handlers.
+      unstable_rethrow(err); // a redirect() in the action also arrives here
+      toast.error(
+        "Could not reach the server. Check your connection and retry.",
+      );
+      return;
+    }
+    if (result.ok) {
+      form.reset(input); // no longer dirty: leaving is safe
+      toast.success("Post created.");
+      // Keeps the button pending until the next page shows, so nobody submits twice.
+      startNavigation(() => router.push("/admin/posts"));
+    } else {
+      form.setServerErrors(result.error.fieldErrors);
+      toast.error(result.error.message);
+    }
   }
 
-  const titleError = errorFor("title");
-  const contentError = errorFor("content");
-
+  // Not <form action>: React would reset the inputs after a failed submit.
   return (
     <form
-      onSubmit={handleSubmit}
-      {...form.formProps}
+      onSubmit={form.handleSubmit(submit)}
       noValidate
       className="flex flex-col gap-4"
     >
-      <Field id="title" label="Title" error={titleError}>
+      <Field id="title" label="Title" error={errors.title?.message}>
         <input
           id="title"
-          name="title"
           autoFocus
-          aria-invalid={!!titleError}
-          aria-describedby={titleError ? "title-error" : undefined}
+          aria-invalid={!!errors.title}
+          aria-describedby={errors.title ? "title-error" : undefined}
           className={inputClass}
+          {...form.register("title")}
         />
       </Field>
       <Field
         id="content"
         label="Content"
-        error={contentError}
+        error={errors.content?.message}
         hint="Markdown is supported."
       >
         <textarea
           id="content"
-          name="content"
           rows={8}
-          aria-invalid={!!contentError}
-          aria-describedby={contentError ? "content-error" : undefined}
+          aria-invalid={!!errors.content}
+          aria-describedby={errors.content ? "content-error" : undefined}
           className={`${inputClass} h-auto py-2`}
+          {...form.register("content")}
         />
       </Field>
       <div className="flex justify-end gap-3">
@@ -319,7 +325,10 @@ export function CreatePostForm() {
         >
           Cancel
         </Link>
-        <SubmitButton pending={pending} pendingLabel="Creating…">
+        <SubmitButton
+          pending={isSubmitting || isNavigating}
+          pendingLabel="Creating…"
+        >
           Create post
         </SubmitButton>
       </div>

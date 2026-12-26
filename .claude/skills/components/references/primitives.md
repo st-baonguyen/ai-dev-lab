@@ -1,8 +1,8 @@
 # UI primitives
 
-Create any of these that do not exist yet, at exactly these paths, before building a screen that needs them. They have no dependencies beyond React, Next.js and Tailwind v4 (already in the repo) and pass the repo's ESLint config. If a file already exists, use it; extend it rather than writing a second version.
+Create any of these that do not exist yet, at exactly these paths, before building a screen that needs them. They use only packages already in `package.json` (React, Next.js, Tailwind v4, Zod, React Hook Form, TanStack Query) and pass the repo's ESLint config. If a file already exists, use it; extend it rather than writing a second version.
 
-Mount `ToastProvider` once in `app/layout.tsx` around `{children}`.
+Mount `QueryProvider` and `ToastProvider` once in the root layout, `app/[locale]/layout.tsx`, around `{children}`.
 
 ## Contents
 
@@ -13,8 +13,9 @@ Mount `ToastProvider` once in `app/layout.tsx` around `{children}`.
 - `shared/components/ui/Skeleton.tsx` — `Skeleton`, `TableSkeleton`
 - `shared/components/ui/Field.tsx` — label + control + inline error
 - `core/contexts/ToastContext.tsx` — `ToastProvider`, `useToast`
+- `core/contexts/QueryProvider.tsx` — TanStack Query client
 - `shared/hooks/useUnsavedChanges.ts`
-- `shared/hooks/useZodForm.ts`
+- `shared/hooks/useZodForm.ts` — React Hook Form + Zod
 
 ### `shared/components/ui/Button.tsx`
 
@@ -120,8 +121,8 @@ type SubmitButtonProps = Omit<ButtonProps, "type"> & {
 
 /**
  * Disabled + spinner as soon as the form submits.
- * Inside <form action={…}> it reads useFormStatus(); when you dispatch the action yourself
- * (startTransition), pass `pending` from useActionState instead.
+ * With useZodForm pass `pending={form.formState.isSubmitting}`; inside a plain
+ * <form action={…}> it reads useFormStatus() by itself.
  */
 export function SubmitButton({
   pending,
@@ -357,7 +358,8 @@ type FieldProps = {
   /** Must match the id of the control inside. */
   id: string;
   label: string;
-  error?: string[];
+  /** `form.formState.errors.<name>?.message` */
+  error?: string;
   hint?: string;
   children: ReactNode;
 };
@@ -373,9 +375,9 @@ export function Field({ id, label, error, hint, children }: FieldProps) {
         {label}
       </label>
       {children}
-      {error?.length ? (
+      {error ? (
         <p id={`${id}-error`} className="text-sm text-red-600">
-          {error[0]}
+          {error}
         </p>
       ) : hint ? (
         <p className="text-sm text-black/60 dark:text-white/60">{hint}</p>
@@ -476,6 +478,46 @@ export function useToast(): ToastApi {
 }
 ```
 
+### `core/contexts/QueryProvider.tsx`
+
+```tsx
+"use client";
+
+import {
+  environmentManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import type { ReactNode } from "react";
+
+function makeQueryClient() {
+  return new QueryClient({
+    // Above 0, so data that was just fetched is not fetched again on mount.
+    // With the first query, also set `retry` to skip an ApiClientError with status 400–499:
+    // the default repeats every error 3 times, so a 401 would show about 7 s late.
+    defaultOptions: { queries: { staleTime: 60_000 } },
+  });
+}
+
+let browserClient: QueryClient | undefined;
+
+/** Server: a new client per request, or one user's data could reach another. Browser: one client. */
+function getQueryClient() {
+  if (environmentManager.isServer()) return makeQueryClient();
+  browserClient ??= makeQueryClient();
+  return browserClient;
+}
+
+/** Mount once in the root layout around {children}. */
+export function QueryProvider({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={getQueryClient()}>
+      {children}
+    </QueryClientProvider>
+  );
+}
+```
+
 ### `shared/hooks/useUnsavedChanges.ts`
 
 ```ts
@@ -514,75 +556,53 @@ export function useUnsavedChanges(isDirty: boolean) {
 ```ts
 "use client";
 
-import { useState, type FocusEvent, type FormEvent } from "react";
-import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  useForm,
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+} from "react-hook-form";
+import type { z } from "zod";
 import type { FieldErrors } from "@/shared/types/api";
 
-function errorsOf(schema: z.ZodType, form: HTMLFormElement): FieldErrors {
-  const result = schema.safeParse(Object.fromEntries(new FormData(form)));
-  return result.success
-    ? {}
-    : (z.flattenError(result.error).fieldErrors as FieldErrors);
-}
-
-function only(errors: FieldErrors, names: ReadonlySet<string>): FieldErrors {
-  return Object.fromEntries(
-    Object.entries(errors).filter(([name]) => names.has(name)),
-  );
-}
-
-function fieldName(target: EventTarget): string {
-  if (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  ) {
-    return target.name;
-  }
-  return "";
-}
+type ZodFormOptions<Input extends FieldValues> = {
+  /** Give every field a value (`""`, not undefined), or `isDirty` is wrong. */
+  defaultValues: DefaultValues<Input>;
+  /**
+   * Turns a Zod issue into translated text, e.g. "At most 200 characters" from `issue.maximum`.
+   * A message written in the schema wins over this one, so schemas carry none.
+   */
+  errorMessage: z.core.$ZodErrorMap;
+};
 
 /**
- * Inline validation with the same Zod schema the server uses:
- * a field is checked on blur, then on every change once it has been touched.
- * Spread `formProps` on the <form>; call `validateAll(form)` before dispatching.
+ * React Hook Form with the Zod schema the server uses: a field is checked on blur,
+ * then on every change once it has been touched. `handleSubmit` passes parsed values
+ * and focuses the first invalid field.
  */
-export function useZodForm(schema: z.ZodType) {
-  const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [isDirty, setIsDirty] = useState(false);
+export function useZodForm<Input extends FieldValues, Output>(
+  schema: z.ZodType<Output, Input>,
+  { defaultValues, errorMessage }: ZodFormOptions<Input>,
+) {
+  const form = useForm<Input, unknown, Output>({
+    resolver: zodResolver(schema, { error: errorMessage }),
+    mode: "onTouched",
+    defaultValues,
+  });
 
-  function onBlur(event: FocusEvent<HTMLFormElement>) {
-    const name = fieldName(event.target);
-    if (!name) return;
-    const next = new Set(touched).add(name);
-    setTouched(next);
-    setErrors(only(errorsOf(schema, event.currentTarget), next));
+  /** Shows `error.fieldErrors` of a failed ActionResult under the matching fields. */
+  function setServerErrors(fieldErrors: FieldErrors = {}) {
+    for (const [name, messages] of Object.entries(fieldErrors)) {
+      if (messages?.length) {
+        form.setError(name as Path<Input>, {
+          type: "server",
+          message: messages[0],
+        });
+      }
+    }
   }
 
-  function onChange(event: FormEvent<HTMLFormElement>) {
-    setIsDirty(true);
-    const name = fieldName(event.target);
-    if (name && touched.has(name))
-      setErrors(only(errorsOf(schema, event.currentTarget), touched));
-  }
-
-  /** Validates every field, shows all errors, focuses the first invalid control. */
-  function validateAll(form: HTMLFormElement): boolean {
-    const all = errorsOf(schema, form);
-    setTouched(new Set(Object.keys(all)));
-    setErrors(all);
-    const first = Object.keys(all)[0];
-    if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-    return first === undefined;
-  }
-
-  return {
-    errors,
-    isDirty,
-    validateAll,
-    markClean: () => setIsDirty(false),
-    formProps: { onBlur, onChange },
-  };
+  return { ...form, setServerErrors };
 }
 ```
