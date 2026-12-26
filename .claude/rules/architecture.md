@@ -20,6 +20,7 @@ Top-level folders: `app/` (routes only), `core/`, `shared/`, plus tooling folder
 | Client-side calls to our REST API                              | `core/api-client/`                                                |
 | Global client state, React contexts                            | `core/store/`, `core/contexts/`                                   |
 | Constants, enums, cache tags                                   | `core/constants/`                                                 |
+| Languages, translated texts, locale-aware `Link`/`useRouter`   | `core/i18n/` (texts in `core/i18n/messages/<locale>.json`)        |
 | Generic UI primitive (Button, Modal, Skeleton)                 | `shared/components/ui/`                                           |
 | Domain component reused by several routes                      | `shared/components/<domain>/`                                     |
 | Client hook with state or lifecycle                            | `shared/hooks/`                                                   |

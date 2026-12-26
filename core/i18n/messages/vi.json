@@ -3,6 +3,9 @@
     "name": "Quiz tiếng Hàn",
     "description": "Luyện tập và thi thử tiếng Hàn theo chủ đề."
   },
+  "Header": {
+    "language": "Ngôn ngữ"
+  },
   "Home": {
     "title": "Học tiếng Hàn qua quiz",
     "intro": "Làm quiz theo chủ đề, xem giải thích từng câu và theo dõi điểm của bạn."

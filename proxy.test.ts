@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { proxy, STATIC_FILES } from "./proxy";
@@ -27,4 +28,16 @@ describe("proxy", () => {
       );
     },
   );
+
+  it("knows every file in public/", () => {
+    const files = readdirSync("public", {
+      recursive: true,
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isFile() && entry.name !== ".gitkeep")
+      .map((entry) =>
+        `${entry.parentPath}/${entry.name}`.replace(/^public/, ""),
+      );
+    expect(STATIC_FILES).toEqual(expect.arrayContaining(files));
+  });
 });
