@@ -50,7 +50,7 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 - A task that touches more than one file, or whose approach is unclear, starts in plan mode (read-only). A change you can describe in one sentence (a typo, one renamed variable, one copy fix) skips it.
 - The plan fits on one screen: files to change, interfaces touched (routes, Server Actions, service use cases, schema, env) and how to verify. Save it as `docs/plans/<branch>.md` (`/` becomes `-`, e.g. `docs/plans/feat-quiz-i18n.md`) and commit it with the PR.
 - Write no code until the user approves the plan. If the direction changes while coding, update the plan file first, get it approved, then change the code.
-- From plan to report, follow the `driven-flow` skill: after the approval, carry out the plan without stopping unless there is a gap, then have a new Opus session review the result and report to the user.
+- From plan to PR, follow the `driven-flow` skill: after the approval, carry out the plan without stopping unless there is a gap, have a new Opus session review the result, fix what it finds and report. At most 3 review rounds for one PR; a PR that needed the third gets `t6-need-human-review`. Commit and open the PR only after the user approves that report.
 - The PR description links the plan in its **Plan** section (`.github/pull_request_template.md`).
 - FEAT-01 (quiz app) is split into PRs in `docs/plans/FEAT-01-roadmap.md`; spec in `docs/features/FEAT-01-quiz.md`. Read both before planning one of its PRs.
 
@@ -59,7 +59,7 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 Two read-only agents (`.claude/agents/`, both on Opus) review the work, started by hooks in `.claude/settings.json`. Test the hooks with `bash .claude/hooks/test-review-hooks.sh`.
 
 - **`code-reviewer`, before the commit:** when a turn ends with code that has not been reviewed (docs and `*.md` do not count), the `Stop` hook asks for it. Check each finding, fix the real ones and tell the user what is left. Work done with the `driven-flow` skill is reviewed in its own session instead: `review-code.sh handoff` tells the hook so, for exactly that code.
-- **`pr-reviewer`, after `gh pr create`:** `label-pr.sh` turns its verdict into one label and a comment. Valid: `feature`, `task`, `bug` or `chore`, from the `[Kind]` tag in the title. Otherwise `t6-need-human-review`, which also goes on every PR with a sensitive file (list in `label-pr.sh`), more than 600 changed lines or no tag, or whose diff GitHub does not return. Never set these labels yourself.
+- **`pr-reviewer`, after `gh pr create`:** `label-pr.sh` turns its verdict into one label and a comment. Valid: `feature`, `task`, `bug` or `chore`, from the `[Kind]` tag in the title. Otherwise `t6-need-human-review`, which also goes on every PR with a sensitive file (list in `label-pr.sh`), more than 600 changed lines or no tag, or whose diff GitHub does not return. Never set these labels yourself, except `t6-need-human-review` after a third review round (`driven-flow` skill).
 - **Not covered:** PRs opened outside Claude Code and commits pushed after the PR was opened. To review a PR again, run `.claude/hooks/review-pr.sh <number>` and do what it prints.
 - "Valid" is an agent's opinion: CI still has to pass, and a person merges.
 

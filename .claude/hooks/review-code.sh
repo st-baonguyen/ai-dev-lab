@@ -12,6 +12,7 @@
 #   code-<branch>.background the reviewer outlived its turn, so its report starts a new one
 #   code-<branch>.done       a review finished; the Stop of that turn takes the code as reviewed
 #   code-<branch>.seen       hash of the diff that was last reviewed
+#   code-<branch>.rounds     review rounds so far; only the driven-flow skill reads and writes it
 set -uo pipefail
 
 command -v jq >/dev/null 2>&1 || {
