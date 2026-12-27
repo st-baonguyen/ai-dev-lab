@@ -138,6 +138,20 @@ contains "a marker left on the first branch covers no later code" "$(stop)" '"bl
 git restore app/a.ts
 git switch -q feat/demo
 
+# Handed over to a review in another session.
+echo 'eleven' >app/a.ts
+contains "handoff: prints the diff's path" "$("$dir/review-code.sh" handoff)" "$review/code-feat-demo.diff"
+contains "handoff: the diff has the current code" "$(cat "$review/code-feat-demo.diff")" '+eleven'
+empty "handed over: no second review" "$(stop)"
+reviewed
+echo 'twelve' >app/a.ts
+contains "handed over, then new code: a new review" "$(stop)" '"block"'
+reviewed
+"$dir/review-code.sh" handoff >/dev/null
+echo 'thirteen' >app/a.ts
+contains "handoff leaves no marker that covers later code" "$(stop)" '"block"'
+git restore app/a.ts
+
 echo "review-pr.sh"
 url=https://github.com/o/r/pull/7
 created() { # created <command> <stdout>
