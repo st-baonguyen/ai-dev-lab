@@ -10,7 +10,7 @@ Hiện trạng repo:
 - Chưa có: `CLAUDE.md`, `.claude/rules/`, hooks, `.mcp.json`, devcontainer, test runner, CI, branch ruleset, spec.
 - Mục tiêu: L1–L8 đầy đủ. Feature demo chọn sau (plan dùng placeholder `FEAT-xx`). Checklist viết bằng English.
 
-**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong ngày 2026-12-17. L1 đạt ngày 2026-12-21. L5 đang làm (2026-12-21, làm trước L2–L4; lớp 4 tạm bỏ qua). L2 đang làm (bắt đầu 2026-12-21). Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
+**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong ngày 2026-12-17. L1 đạt ngày 2026-12-21, L2 đạt ngày 2026-12-25. L3 đang làm: 2/5 ô, phần còn lại chờ các PR của `FEAT-01`. L4 chưa làm (PR 1b của `FEAT-01`). L5 đủ 5/5 ô (làm trước L2–L4; lớp 4 tạm bỏ qua), tính là đạt khi L3 và L4 đạt. L6–L8 ngoài phạm vi `FEAT-01`. Cập nhật 2026-12-27; thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
 
 ## Quy ước chung (áp dụng mọi level)
 
@@ -33,21 +33,19 @@ Hiện trạng repo:
 - Chạy `/init`, tạo `CLAUDE.md` gồm `@AGENTS.md` + chỉ những gì code không tự nói được (lệnh pnpm, Prisma output ở `generated/prisma`, DB port 5433, quy ước commit). Cắt bỏ phần lặp README.
 - 3 scoped rules `.claude/rules/`: `app-router.md` (paths `app/**`), `prisma.md` (paths `prisma/**`, `core/db/**`), `testing.md` (paths `**/*.test.ts`). Mỗi rule ghi lỗi mà nó ngăn.
 - Skills: giữ 4 skill hiện có, rà lại description cho rõ trigger; thêm 1 skill lặp lại nhiều nhất (vd `add-prisma-model` hoặc `write-test`).
-- Bằng chứng: PR agent-assisted đầu tiên merge trong 1 ngày. (2026-12-21: bỏ metric "< 1 review comment về convention/PR" khỏi L1.)
+- Bằng chứng: PR agent-assisted đầu tiên merge trong 1 ngày.
 
 **L2 — Advanced setup**
 
 - `.devcontainer/devcontainer.json` dựa trên cùng image Node 26-alpine của `Dockerfile`, dùng service `db` trong `docker-compose.yml`; không mount `.env` production, không credential thật.
 - `.mcp.json` tối thiểu: Context7 (docs) + Postgres MCP **read-only** user riêng (tạo role `readonly` trong init SQL). Dùng DBHub (`@bytebase/dbhub`) vì server Postgres gốc của MCP đã ngừng bảo trì.
 - Ghi quy tắc session vào `CLAUDE.md`: 1 task/session, `/clear` khi đổi task, `/compact` trước khi đầy.
-- (2026-12-21: bỏ `mistakes-log.md` và hai metric "clone → build xanh < 1h", "0 lỗi lặp lại" khỏi L2.)
 
 **L3 — Plan-first**
 
 - Thêm section `#### Plan` vào `.github/pull_request_template.md` (files thay đổi, interface, cách verify).
 - Rule trong `CLAUDE.md`: task nhiều file → plan mode trước, plan ≤ 1 màn hình, lưu `docs/plans/<branch>.md`.
 - Làm feature `FEAT-01` (chọn sau) qua plan mode → duyệt → code → PR kèm plan.
-- (2026-12-21: bỏ hai metric "< 10% PR thiết kế lại", "100% PR nhiều file có plan" khỏi L3.)
 
 ### Phase 2 · Discipline
 
@@ -56,7 +54,7 @@ Hiện trạng repo:
 - Script `scripts/worktree-setup.sh <task>`: tạo `git worktree` ở `.claude/worktrees/<task>` (hoặc `claude -w`), copy `.env`, gán `PORT` riêng (3001, 3002…), tạo schema Postgres riêng (`?schema=<task>`), `pnpm install` từ store chung, chạy `prisma migrate deploy`.
 - Script `scripts/worktree-prune.sh`: xoá worktree + schema + branch đã merge.
 - Thêm `.claude/worktrees/` vào `.gitignore`.
-- Bằng chứng: 2 worktree chạy song song không đụng nhau. (2026-12-21: bỏ hai metric "setup worktree < 2 phút", "0 sự cố do state chung" khỏi L4.)
+- Bằng chứng: 2 worktree chạy song song không đụng nhau.
 
 **L5 — Enforcement (4 lớp + chống lách)**
 
@@ -67,9 +65,9 @@ Theo chuẩn Level 5 của skill `setup-level-5` (kiểm bằng `check.sh` của
 3. CI gate `.github/workflows/ci.yml`: install đúng lockfile, prisma generate, format, lint, typecheck, test, build, gitleaks, Semgrep (`p/typescript`, `p/react`, `p/owasp-top-ten`), OSV-Scanner (repo private nên không dùng được Dependency Review).
 4. Merge policy: file `.github/rulesets/main-protection.json` (CI xanh, 1 review, cấm force push, không ai bypass). **Tạm bỏ qua:** repo private gói Free không bật được ruleset; bật khi nâng GitHub Pro hoặc chuyển public.
 
-- Chống lách: ESLint `noInlineConfig` + `@typescript-eslint/ban-ts-comment`; Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`. Không dùng `CODEOWNERS` (2026-12-21: repo chỉ có một người, quyết định bỏ); thay đổi config của các lớp chỉ được giữ bởi `permissions.ask` (agent phải hỏi trước khi sửa `.claude/**`, `lefthook.yml`, `.github/**`) và review thường. Bỏ cả ý tưởng label `config-change`.
+- Chống lách: ESLint `noInlineConfig` + `@typescript-eslint/ban-ts-comment`; Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`. Không dùng `CODEOWNERS`; thay đổi config của các lớp chỉ được giữ bởi `permissions.ask` (agent phải hỏi trước khi sửa `.claude/**`, `lefthook.yml`, `.github/**`) và review thường. Bỏ cả ý tưởng label `config-change`.
 - Prettier, Vitest đã thêm vào `package.json`.
-- Bằng chứng: số lỗi lint, type, secret lọt tới CI = 0 (đo trên các PR mở sau L5). (2026-12-21: bỏ khỏi L5 lớp 4 merge policy, reviewer agent read-only, bài test thay đổi cố tình vi phạm ở cả 4 lớp, metric "0 comment máy móc"; lớp 1–3 đã merge.)
+- Bằng chứng: số lỗi lint, type, secret lọt tới CI = 0 (đo trên các PR mở sau L5).
 
 **L6 — Spec-driven + TDD**
 

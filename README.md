@@ -44,7 +44,7 @@ docker compose up --build
 
 ## AI-Driven Development Lab
 
-**Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, 2 of 5 boxes done, `FEAT-01` has 4 of its 17 roadmap rows merged ([evidence](docs/ai-levels/evidence/L3.md)) · L5, all 5 boxes done, counts as reached once L3 and L4 are ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started · L6–L8 out of scope for `FEAT-01` (decided 2026-12-24) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, 2 of 5 boxes done, the rest depend on the `FEAT-01` PRs ([evidence](docs/ai-levels/evidence/L3.md), [PR status](docs/plans/FEAT-01-roadmap.md)) · L5, all 5 boxes done, counts as reached once L3 and L4 are ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started (`FEAT-01` PR 1b) · L6–L8 out of scope for `FEAT-01` (decided 2026-12-24) · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
