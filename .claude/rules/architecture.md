@@ -1,6 +1,6 @@
 # Architecture: where code goes
 
-Adapted from `docs/frontend-skill/frontend-architecture.md` to the Next.js App Router. The doc's `pages/` layer is `app/` here. Never create a top-level `pages/` or `src/pages/` folder: Next.js would treat it as the old Pages Router.
+A layered architecture on the Next.js App Router. Never create a top-level `pages/` or `src/pages/` folder: Next.js would treat it as the old Pages Router.
 
 Top-level folders: `app/` (routes only), `core/`, `shared/`, plus tooling folders `prisma/` (schema, migrations, seed), `generated/` (Prisma output, git-ignored, never edited) and `public/`. Do not add another top-level code folder such as `lib/` or `utils/`.
 
@@ -48,12 +48,12 @@ Forbidden, and the mistake each rule prevents:
 - TanStack Query for data a page can read on the server, or `useMutation` for our own UI's writes → a second copy of the data that `refresh()` and `updateTag` do not update. Use it only for GETs the browser repeats by itself; writes are Server Actions.
 - Business logic or Prisma calls inside `route.ts`, `actions.ts` or `page.tsx` → the same rule written twice (REST and UI) and drifting apart.
 
-## Where this differs from docs/frontend-skill, on purpose
+## Deliberate choices
 
 Reviewers should not flag these as violations:
 
-- **Pages call use cases directly** (the doc says `pages → core/services` is forbidden). That rule exists so loading and error state are handled in one place by hooks. A Server Component has no hooks and does not need them: it calls the use case on the server, `<Suspense>` + `loading.tsx` handle loading and `error.tsx` handles errors. Client Components still never import `core/services`.
-- **The doc's `api.service.ts` is `core/api-client/http.ts`**, because everything in `core/services` is server-only and could not be imported by the browser.
+- **Pages call use cases directly**, without a hook in between. In a client-side app, hooks handle loading and error state in one place. A Server Component has no hooks and does not need them: it calls the use case on the server, `<Suspense>` + `loading.tsx` handle loading and `error.tsx` handles errors. Client Components still never import `core/services`.
+- **The browser's HTTP client is `core/api-client/http.ts`**, not a file in `core/services`, because everything in `core/services` is server-only and could not be imported by the browser.
 - **No `core/router/` or `core/layouts/`**: the App Router routes by folder and composes `layout.tsx` files. Route guards go in `proxy.ts` (cheap redirects) and are re-checked in each page, action and handler, which are the real security boundary.
 - **`z.infer` input types live next to their schema in `shared/validators/`**, not in `shared/types/`, so the type cannot drift from the schema that checks it. `shared/types/` holds what is not derived from a schema (domain types, envelopes).
 

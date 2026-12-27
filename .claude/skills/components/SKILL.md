@@ -1,11 +1,11 @@
 ---
 name: components
-description: How to build pages and UI components in this Next.js 16 App Router repo, following the team's frontend architecture (docs/frontend-skill/frontend-architecture.md) and UI/UX rules (docs/frontend-skill/ui-ux.md). Covers thin pages, Server vs Client Components, where components and hooks live, Suspense skeletons, empty and error states with Retry, confirm dialogs for destructive actions (typed confirmation for critical data), pending/disabled submit buttons, success and error toasts, forms with React Hook Form and Zod, when to use TanStack Query, unsaved-changes guard, focus and keyboard handling, with verified primitives (ConfirmDialog, SubmitButton, EmptyState, Skeleton, Field, ToastProvider, QueryProvider, useZodForm). Use this whenever you create or edit a page.tsx, layout, loading.tsx, error.tsx, a form, table, list, modal, button or any .tsx UI, even for a small UI change, and when the user says "làm màn hình", "tạo trang", "tạo form", "thêm nút xoá", "hiển thị danh sách", "UI/UX".
+description: How to build pages and UI components in this Next.js 16 App Router repo, following the team's layered architecture and UI/UX rules. Covers thin pages, Server vs Client Components, where components and hooks live, Suspense skeletons, empty and error states with Retry, confirm dialogs for destructive actions (typed confirmation for critical data), pending/disabled submit buttons, success and error toasts, forms with React Hook Form and Zod, when to use TanStack Query, unsaved-changes guard, focus and keyboard handling, with verified primitives (ConfirmDialog, SubmitButton, EmptyState, Skeleton, Field, ToastProvider, QueryProvider, useZodForm). Use this whenever you create or edit a page.tsx, layout, loading.tsx, error.tsx, a form, table, list, modal, button or any .tsx UI, even for a small UI change, and when the user says "làm màn hình", "tạo trang", "tạo form", "thêm nút xoá", "hiển thị danh sách", "UI/UX".
 ---
 
 # components
 
-Two documents define how UI is built here: `docs/frontend-skill/frontend-architecture.md` (layers) and `docs/frontend-skill/ui-ux.md` (behaviour). This skill maps them onto the App Router and gives you primitives that already satisfy them, so each screen does not reinvent a modal or a toast.
+This skill defines how UI is built here: where the code goes (the layers are in `.claude/rules/architecture.md`) and how it behaves. It gives you primitives that already follow these rules, so each screen does not reinvent a modal or a toast.
 
 ## Where things go
 
@@ -22,7 +22,7 @@ Components in `shared/components/` get data and callbacks through props; they ne
 
 ## Pages are thin Server Components
 
-The doc's rule "page = get data, compose components, no logic" holds; in the App Router the page gets data by awaiting a **use case** from `core/services` (it plays the role the doc gives to hooks), not through `useEffect`.
+A page gets data, composes components and holds no logic. It gets the data by awaiting a **use case** from `core/services`, not through a hook or `useEffect`.
 
 ```tsx
 export default function AdminPostsPage({

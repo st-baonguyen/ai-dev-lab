@@ -1,12 +1,12 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt 2026-12-25. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt 2026-12-25. Cập nhật 2026-12-26: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c. Cập nhật 2026-12-27: làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; plan 3a đã duyệt, 3b và 3c có plan riêng, chờ duyệt. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
 ## Context
 
-Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là starter: chưa có auth, i18n, `core/errors.ts`, UI primitive hay `zod`. Làm một PR thì không review nổi, nên chia thành 13 PR nhỏ, cộng một PR công cụ cho L4 (1b). Mỗi PR chạy được độc lập và merge lần lượt vào `main`. FEAT-01 cũng là bài chứng minh L3 (plan → duyệt → code → PR kèm plan), nên PR 1 dựng quy trình đó.
+Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là starter: chưa có auth, i18n, `core/errors.ts`, UI primitive hay `zod`. Làm một PR thì không review nổi, nên chia thành 16 PR nhỏ, cộng một PR công cụ cho L4 (1b). Mỗi PR chạy được độc lập và merge lần lượt vào `main`. FEAT-01 cũng là bài chứng minh L3 (plan → duyệt → code → PR kèm plan), nên PR 1 dựng quy trình đó.
 
 ## Phạm vi AI level
 
@@ -16,16 +16,19 @@ App này chỉ áp dụng **L2–L5**. **Bỏ L6, L7, L8** (bạn chốt 24/12).
 | ----- | -------------------------------------------------------------------------------------------------------- | ----- |
 | L2    | Mỗi PR một session; tra tài liệu qua Context7; đọc DB local qua Postgres MCP (chạy được trong container) | 1     |
 | L3    | Plan ngắn cho từng PR → bạn duyệt → code → PR kèm plan                                                   | 1     |
-| L4    | Worktree, branch, port và schema Postgres riêng cho các PR chạy song song: 7, 8, 11, 12                  | 7     |
+| L4    | Khi 1b đã merge: mỗi PR có worktree, branch, port và schema Postgres riêng, vẫn làm lần lượt             | 7     |
 | L5    | Git hook, CI và agent guard đang có sẵn                                                                  | 1     |
 
 Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình test đỏ trước, Playwright, Stryker, đo lead time, issue `agent-ready`, workflow tự động. Vẫn viết unit test Vitest. Checklist L6–L8 trong README để trống, không xoá.
 
-## Môi trường chạy: dev container, worktree khi chạy song song
+## Môi trường chạy: dev container, worktree từ PR 7
 
-- Claude Code chạy trong dev container, bật bằng `docker compose`, không cần extension của VS Code. PR 7, 8, 11, 12 mỗi PR một worktree trong `.claude/worktrees/<task>`; các PR còn lại dùng branch thường ở thư mục gốc.
+- App và các lệnh kiểm tra chạy trong dev container, bật bằng `docker compose`, không cần extension của VS Code. Claude Code chạy trong container, hoặc trên máy bằng app desktop (bước review của `driven-flow` cần app này). Từ PR 7, mỗi PR một worktree trong `.claude/worktrees/<task>`; các PR trước đó dùng branch thường ở thư mục gốc.
 - Mỗi worktree có branch, port, schema Postgres và `node_modules` riêng. Các worktree dùng chung container, pnpm store và service `db`.
-- Không đưa tài khoản git vào container. PR ở thư mục gốc: user commit, push và tạo PR từ máy. PR trong worktree: commit trong container (cần tên và email git, user tự đặt), user push và tạo PR từ máy.
+- Không đưa tài khoản git vào container. Ai commit và tạo PR tuỳ chỗ Claude Code chạy:
+  - Trên máy, PR ở thư mục gốc: Claude commit, push và tạo PR sau khi user duyệt (bước 4 của "Cách làm mỗi PR").
+  - Trên máy, PR trong worktree (từ PR 7): cũng sau khi user duyệt, nhưng commit phải chạy trong container qua `docker compose exec`, vì `node_modules` của worktree là bản Linux (user đặt sẵn tên và email git trong container). Push chạy từ máy, nơi có tài khoản git; plan của 1b phải chốt cách để hook pre-push qua được ở đó mà không tắt hook.
+  - Trong container: PR ở thư mục gốc thì user commit; PR trong worktree thì commit trong container (cần tên và email git, user tự đặt). User push và tạo PR từ máy. PR tạo tay không được `pr-reviewer` tự review, nên phải chạy `.claude/hooks/review-pr.sh <số PR>`.
 - PR 1 thêm: mở port của container ra máy (3000 cho thư mục gốc, 3001–3002 cho worktree) và ghi cách chạy không cần extension vào `CLAUDE.md`.
 
 ## Điểm đã chốt, khác hoặc bổ sung spec (PR 1 ghi vào spec)
@@ -47,24 +50,27 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 
 ## Danh sách PR
 
-| PR  | Branch                      | Nội dung                                                                                                                           | Tính năng | Cần PR |
-| --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| 1   | `chore/l3-plan-first`       | Cập nhật spec, lưu roadmap này, thêm mục Plan vào PR template và rule plan-first vào `CLAUDE.md`                                   | L3        | –      |
-| 2a  | `feat/quiz-i18n`            | `next-intl`, chuỗi dịch, chuyển route vào `app/[locale]/`, `proxy.ts`                                                              | 2         | 1      |
-| 2b  | `feat/quiz-i18n-header`     | Header, nút đổi ngôn ngữ, font có chữ Hàn và Việt, dọn file starter                                                                | 2         | 2a     |
-| 3   | `feat/quiz-foundation`      | `zod`, lớp lỗi và mapping, UI primitive, toast, `error.tsx` / `not-found.tsx`                                                      | nền       | 2b     |
-| 4   | `feat/quiz-google-login`    | Better Auth + Google, bảng auth, `getCurrentUser`, quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`; bỏ bảng mẫu `Post`          | 1         | 3      |
-| 5   | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                 | 3         | 4      |
-| 6   | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                      | 4         | 5      |
-| 1b  | `chore/l4-isolation`        | `scripts/worktree-setup.sh` và `worktree-prune.sh`: worktree, branch, port, schema riêng cho mỗi task; git-ignore thư mục worktree | L4        | 6      |
-| 7   | `feat/quiz-question-import` | Nhập JSON: kiểm tra cả file, báo lỗi theo từng câu, sai một câu thì không ghi câu nào                                              | 4         | 1b     |
-| 8   | `feat/quiz-set-split`       | Xem trước và xác nhận chia set, câu bù, lưu trữ set, set random; trang chủ đề công khai hiện các set                               | 5, 6      | 1b     |
-| 9   | `feat/quiz-practice`        | Phần lõi lượt làm (bắt đầu, xáo đáp án, lưu ngay, làm tiếp, làm lại) và chế độ Practice                                            | 7, 8, 11  | 8      |
-| 10  | `feat/quiz-test-mode`       | Test: đổi đáp án, đồng hồ, tự nộp, điểm %, bảng tổng hợp, khoá Practice khi đang Test dở                                           | 9         | 9      |
-| 11  | `feat/quiz-history`         | Lịch sử của mình (lọc theo chế độ, xem lại); SUPER_ADMIN xem kết quả mọi người                                                     | 10        | 10     |
-| 12  | `feat/quiz-leaderboard`     | Bảng xếp hạng theo chủ đề và All                                                                                                   | 12        | 10     |
+| PR           | Branch                      | Nội dung                                                                                                                                                                                  | Tính năng | Cần PR       | Trạng thái                                                           |
+| ------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------ | -------------------------------------------------------------------- |
+| 1            | `chore/l3-plan-first`       | Cập nhật spec, lưu roadmap này, thêm mục Plan vào PR template và rule plan-first vào `CLAUDE.md`                                                                                          | L3        | –            | Đã merge ([#18](https://github.com/st-baonguyen/ai-dev-lab/pull/18)) |
+| 2a           | `feat/quiz-i18n`            | `next-intl`, chuỗi dịch, chuyển route vào `app/[locale]/`, `proxy.ts`                                                                                                                     | 2         | 1            | Đã merge ([#19](https://github.com/st-baonguyen/ai-dev-lab/pull/19)) |
+| 2b           | `feat/quiz-i18n-header`     | Header, nút đổi ngôn ngữ, font có chữ Hàn và Việt, dọn file starter                                                                                                                       | 2         | 2a           | Đã merge ([#20](https://github.com/st-baonguyen/ai-dev-lab/pull/20)) |
+| 3 (chuẩn bị) | `chore/form-query-packages` | Cài `zod`, React Hook Form, TanStack Query; quy ước và code mẫu cho form                                                                                                                  | nền       | 2b           | Đã merge ([#22](https://github.com/st-baonguyen/ai-dev-lab/pull/22)) |
+| 3a           | `feat/quiz-foundation`      | Lớp lỗi, mapping, mã lỗi dịch được                                                                                                                                                        | nền       | 3 (chuẩn bị) | Đã duyệt [plan](feat-quiz-foundation.md), chưa code                  |
+| 3b           | `feat/quiz-ui-primitives`   | UI primitive, `error.tsx` / `not-found.tsx` / `global-error.tsx`                                                                                                                          | nền       | 3a           | Chờ duyệt [plan](feat-quiz-ui-primitives.md)                         |
+| 3c           | `feat/quiz-form-toast`      | Toast, `QueryProvider`, `useZodForm` và các hook cho form                                                                                                                                 | nền       | 3b           | Chờ duyệt [plan](feat-quiz-form-toast.md)                            |
+| 4            | `feat/quiz-google-login`    | Better Auth + Google, bảng auth, `getCurrentUser`, quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`; bỏ bảng mẫu `Post`, sửa `prisma/seed.ts` (đang tạo `Post`) và chuyển sang `upsert` | 1         | 3c           | Chưa làm                                                             |
+| 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                                                                        | 3         | 4            | Chưa làm                                                             |
+| 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                                                                             | 4         | 5            | Chưa làm                                                             |
+| 1b           | `chore/l4-isolation`        | `scripts/worktree-setup.sh` và `worktree-prune.sh`: worktree, branch, port, schema riêng cho mỗi task; git-ignore thư mục worktree; chạy thử hai worktree cạnh nhau làm bằng chứng L4     | L4        | 6            | Chưa làm                                                             |
+| 7            | `feat/quiz-question-import` | Nhập JSON: kiểm tra cả file, báo lỗi theo từng câu, sai một câu thì không ghi câu nào                                                                                                     | 4         | 1b           | Chưa làm                                                             |
+| 8            | `feat/quiz-set-split`       | Xem trước và xác nhận chia set, câu bù, lưu trữ set, set random; trang chủ đề công khai hiện các set                                                                                      | 5, 6      | 1b           | Chưa làm                                                             |
+| 9            | `feat/quiz-practice`        | Phần lõi lượt làm (bắt đầu, xáo đáp án, lưu ngay, làm tiếp, làm lại) và chế độ Practice                                                                                                   | 7, 8, 11  | 8            | Chưa làm                                                             |
+| 10           | `feat/quiz-test-mode`       | Test: đổi đáp án, đồng hồ, tự nộp, điểm %, bảng tổng hợp, khoá Practice khi đang Test dở                                                                                                  | 9         | 9            | Chưa làm                                                             |
+| 11           | `feat/quiz-history`         | Lịch sử của mình (lọc theo chế độ, xem lại); SUPER_ADMIN xem kết quả mọi người                                                                                                            | 10        | 10           | Chưa làm                                                             |
+| 12           | `feat/quiz-leaderboard`     | Bảng xếp hạng theo chủ đề và All                                                                                                                                                          | 12        | 10           | Chưa làm                                                             |
 
-PR 1b làm ngay trước PR 7. Hai cặp chạy song song bằng worktree: **7 với 8**, **11 với 12**; các PR khác làm lần lượt. Đây chỉ là cách làm nhanh hơn, không phải L7. Bản dùng thử được sớm nhất là sau PR 9.
+Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi PR trước đã merge, không chạy hai PR cùng lúc (chốt 2026-12-27). PR 1b làm ngay trước PR 7. Bản dùng thử được sớm nhất là sau PR 9.
 
 ## Thiết kế chung
 
@@ -93,13 +99,31 @@ PR 1b làm ngay trước PR 7. Hai cặp chạy song song bằng worktree: **7 v
   - Không copy file env thật vào worktree: container chỉ che file env ở gốc repo.
   - `node_modules` của worktree là bản Linux, nên git hook chạy trên máy từ worktree có thể lỗi. Commit trong container; chạy typecheck và test trong container trước khi push.
 - **Secret của PR 4 trong container:** container che file env ở gốc repo, nên app chạy trong đó không đọc được Google client và `BETTER_AUTH_SECRET`. Plan của PR 4 phải chọn cách đưa riêng các giá trị dev này vào, không bỏ lớp che.
-- **Phiên bản (luật 7 ngày, tính đến 23/12):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7.
+- **Phiên bản (luật 7 ngày, tính đến 23/12):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7. Thêm ở PR chuẩn bị (26/12): `react-hook-form` 7.94.0, `@hookform/resolvers` 7.0.22, `@tanstack/react-query` 5.108.9.
 
 ## Cách làm mỗi PR
 
-1. Mở session mới, tạo branch từ `main` (PR 7, 8, 11, 12 tạo worktree bằng script của PR 1b), viết plan ngắn `docs/plans/<branch>.md` (dấu `/` đổi thành `-`), chờ bạn duyệt.
-2. Code kèm unit test Vitest cho các quy tắc ở Part 2 của service. Không cài Playwright hay Stryker.
-3. Tạo PR bằng skill `create-pr`; bạn review và merge rồi mới sang PR phụ thuộc. Merge xong thì dọn worktree nếu có.
+1. **Plan (L3):** mở session mới, tạo branch từ `main` mới nhất (từ PR 7: chạy script của 1b để tạo worktree kèm branch, rồi làm mọi bước trong worktree đó), viết plan chi tiết `docs/plans/<branch>.md` (dấu `/` đổi thành `-`), mục tiêu dưới 60 dòng. Bạn duyệt rồi mới code; ghi ngày duyệt vào plan.
+2. **Môi trường (L2), mọi PR:** tra tài liệu thư viện bằng Context7; chạy app và kiểm tra trong dev container. PR có dùng DB thì đọc DB qua Postgres MCP trong container (trên máy, server này đang lỗi kết nối, xem [`L2.md`](../ai-levels/evidence/L2.md)). App desktop chạy trên máy nên hiện chưa đọc DB được bằng cách này. Trước PR 4 phải chọn: user sửa `npx` trên máy, hoặc chạy Claude Code trong container và review bằng agent `code-reviewer`.
+3. **Cô lập (L4), khi đủ điều kiện:** điều kiện là PR 1b đã merge, tức là từ PR 7. Worktree được tạo ngay ở bước 1; PR merge xong thì dọn bằng `worktree-prune.sh`.
+4. **Code, kiểm tra, review, báo cáo:** theo skill `driven-flow`. Viết unit test Vitest cho các quy tắc ở Part 2 của service. Không cài Playwright hay Stryker. Bạn duyệt báo cáo rồi mới commit và tạo PR bằng skill `create-pr`; bạn merge.
+5. **Đối chiếu checklist AI level:** đọc yêu cầu của level trong [`PLAN.md`](../ai-levels/PLAN.md), so với các ô trong `README.md`. Ô đã tick thì bỏ qua. Ô chưa tick mà đủ bằng chứng thì ghi vào `docs/ai-levels/evidence/LN.md` rồi tick.
+
+Chỉ được tick khi PR đã merge, nên bước 5 của PR vừa merge nằm trong commit đầu của PR kế tiếp, cùng với cột Trạng thái ở trên. Sau PR 12 không còn PR kế tiếp, nên bước 5 của nó là một PR docs riêng.
+
+Giới hạn 15 file mỗi PR không tính các file tiến trình: file này, plan của PR, `README.md` và `docs/ai-levels/`.
+
+**Khi nào tick các ô còn mở:**
+
+| Ô                                                               | Điều kiện                                                                                                                                                                        |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L3: plan gọn và nằm trong PR; duyệt plan trước khi code (hai ô) | 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng (ít nhất là cập nhật dòng Trạng thái), dưới 60 dòng, ghi ngày duyệt; đổi hướng nào cũng được ghi vào plan trước khi code |
+| L3: `FEAT-01` giao xong                                         | PR 12 đã merge                                                                                                                                                                   |
+| L4: cả năm ô                                                    | 1b đã merge, có kết quả đo của lần thử hai worktree cạnh nhau                                                                                                                    |
+
+Ô đầu của L4 trong `README.md` và mục L4 trong `PLAN.md` đang ghi script copy `.env`, trái với "Chỗ dễ sai" ở trên (không copy file env thật vào worktree). Plan của 1b phải đề xuất câu chữ mới cho hai chỗ đó và được duyệt, rồi mới tick.
+
+L5 đã đủ ô. L3, L4 và L5 chỉ được tính là đạt sau PR 12, vì một level cần mọi level dưới nó đạt trước.
 
 **PR 1** gồm: sửa `docs/features/FEAT-01-quiz.md`, `.github/pull_request_template.md`, `CLAUDE.md`, `.devcontainer/docker-compose.yml` (mở port), checklist L3 trong `README.md`; tạo `docs/plans/FEAT-01-roadmap.md` và `docs/ai-levels/evidence/L3.md`. Kèm theo là đóng nốt L2: tìm nguyên nhân Postgres MCP lỗi, chạy một truy vấn đọc, cập nhật `evidence/L2.md`.
 
@@ -108,7 +132,7 @@ PR 1b làm ngay trước PR 7. Hai cặp chạy song song bằng worktree: **7 v
 ## Verification
 
 - **Mọi PR:** `pnpm format:check`, `pnpm lint --max-warnings 0`, `pnpm typecheck`, `pnpm test`, `pnpm build` khi DB tắt; CI xanh. PR có UI thì chạy thử trên trình duyệt ở cả ba ngôn ngữ.
-- **PR 1b:** hai worktree chạy app cùng lúc ở hai port, ghi dữ liệu bên này không thấy ở bên kia; prune chỉ xoá worktree đã merge.
+- **PR 1b:** thử một lần với hai worktree tạm chạy app cùng lúc ở hai port, ghi dữ liệu bên này không thấy ở bên kia; prune chỉ xoá worktree đã merge.
 - **PR 4:** đăng nhập Google thật; user thường vào `/admin` bị chặn; gọi thẳng Server Action của admin cũng bị chặn.
 - **PR 8:** 45 câu, tối đa 10 → 5 set đủ 10 câu (Set 5 có 5 câu bù) và một set random. Thêm 5 câu khi Set 1 đã có người làm → Set 1 giữ nguyên, phần còn lại chia lại.
 - **PR 9–10:** tải lại trang và mở trình duyệt khác vẫn làm tiếp đúng chỗ; đóng tab quá giờ thì bài tự nộp; response của Test không có đáp án đúng.

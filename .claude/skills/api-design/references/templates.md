@@ -171,7 +171,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
 }
 
 /**
- * The only place client code calls our REST API (the doc's api.service).
+ * The only place client code calls our REST API.
  * Returns the parsed body; 204 returns undefined. Network failures become a friendly error.
  */
 export async function apiFetch<T>(
