@@ -25,7 +25,7 @@ git diff <base>...HEAD --stat   # what the PR will contain
 
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
-- If you wrote or changed code in this same turn, run `.claude/hooks/review-code.sh diff`, give the path it prints to the `code-reviewer` agent, and fix its real findings before you commit. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first.
+- If you wrote or changed code in this same turn, run `.claude/hooks/review-code.sh diff`, give the path it prints to the `code-reviewer` agent, and fix its real findings before you commit. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first. Skip this when the code has not changed since the `driven-flow` skill last ran `review-code.sh handoff`.
 - Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message
@@ -91,7 +91,7 @@ If no template exists, say so, and use this minimal structure instead (then offe
 
 ### 5. Pick the labels
 
-You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself: right after `gh pr create`, a hook starts the `pr-reviewer` agent, and a script adds one of them from its verdict. A PR with neither has not been reviewed yet.
+You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself (one exception: the `driven-flow` skill adds the latter after a third review round): right after `gh pr create`, a hook starts the `pr-reviewer` agent, and a script adds one of them from its verdict. A PR with neither has not been reviewed yet.
 
 **Kind** (derived from the commit type; it becomes the `[Kind]` tag of the PR title, and the label if the PR is valid):
 
@@ -113,7 +113,7 @@ Any other target branch (`main`, `master`, release/*, feature branches) gets no 
 
 ### 6. Confirm, then execute
 
-Show the user one compact summary and wait for a yes (they may edit any part):
+Show the user one compact summary and wait for a yes (they may edit any part). When they already approved these exact texts in the `driven-flow` report, go straight to "After approval":
 
 - commit message (and which files get staged)
 - base ← head branches

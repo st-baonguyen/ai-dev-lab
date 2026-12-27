@@ -4,12 +4,15 @@
 #   SubagentStop (code-reviewer): notes that the review is done, if it read the current code.
 #   UserPromptSubmit: drops the note when the turn it was for never reached its Stop.
 #   By hand, before the turn ends: .claude/hooks/review-code.sh diff   (saves the diff, prints its path)
+#   For a review in another session: .claude/hooks/review-code.sh handoff   (the same, and Stop no
+#   longer asks about this code; the driven-flow skill reports it if that review never finishes)
 # State lives in .claude/review/ (git-ignored), one set of files per branch:
 #   code-<branch>.diff       what the reviewer reads
 #   code-<branch>.asked      hash of the diff handed to the reviewer
 #   code-<branch>.background the reviewer outlived its turn, so its report starts a new one
 #   code-<branch>.done       a review finished; the Stop of that turn takes the code as reviewed
 #   code-<branch>.seen       hash of the diff that was last reviewed
+#   code-<branch>.rounds     review rounds so far; only the driven-flow skill reads and writes it
 set -uo pipefail
 
 command -v jq >/dev/null 2>&1 || {
@@ -17,7 +20,7 @@ command -v jq >/dev/null 2>&1 || {
   exit 0
 }
 
-if [ "${1:-}" = diff ]; then input='{}'; else input="$(cat)"; fi
+case "${1:-}" in diff | handoff) input='{}' ;; *) input="$(cat)" ;; esac
 field() { jq -r "$1 // empty" <<<"$input"; }
 
 cwd="$(field .cwd)"
@@ -65,6 +68,15 @@ if [ "${1:-}" = diff ]; then
   exit 0
 fi
 
+# Only this exact code counts as handed over: no marker may stay behind to cover later code.
+if [ "${1:-}" = handoff ]; then
+  hand_out
+  mv "$state.asked" "$state.seen"
+  rm -f "$state.done"
+  echo "$root/$state.diff"
+  exit 0
+fi
+
 # A reviewer that read no diff or an outdated one does not count: the next Stop asks again.
 if [ "$(field .hook_event_name)" = SubagentStop ]; then
   if [ "$hash" = "$(cat "$state.asked" 2>/dev/null)" ]; then
@@ -94,7 +106,8 @@ fi
 [ -s "$diff" ] || exit 0
 [ "$(field .permission_mode)" = plan ] && exit 0
 # On any branch: code reviewed on main and then moved to a feature branch is the same code.
-cat .claude/review/code-*.seen 2>/dev/null | grep -qxF "$hash" && exit 0
+# No `cat | grep -q`: grep stops at the first match, which can fail cat and, with pipefail, the test.
+grep -qxF "$hash" .claude/review/code-*.seen 2>/dev/null && exit 0
 [ "$(field .stop_hook_active)" = true ] && exit 0
 
 hand_out
