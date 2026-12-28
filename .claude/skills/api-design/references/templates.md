@@ -146,13 +146,22 @@ export async function listPublishedPostsCached(query: ListPostsQuery) {
 ### `core/api-client/http.ts`
 
 ```ts
-import type { ApiErrorBody, ErrorCode, FieldErrors } from "@/shared/types/api";
+import type {
+  ApiErrorBody,
+  ErrorCode,
+  ErrorReason,
+  FieldErrors,
+} from "@/shared/types/api";
 
-/** Thrown by apiFetch for any non-2xx response; carries the server's error envelope. */
+/**
+ * Thrown by apiFetch for any non-2xx response; carries the server's error envelope.
+ * The UI shows the translated text for `reason`, never `message`.
+ */
 export class ApiClientError extends Error {
   constructor(
     readonly status: number,
     readonly code: ErrorCode,
+    readonly reason: ErrorReason,
     message: string,
     readonly fieldErrors?: FieldErrors,
   ) {
@@ -192,6 +201,7 @@ export async function apiFetch<T>(
     throw new ApiClientError(
       0,
       "INTERNAL_ERROR",
+      "INTERNAL_ERROR",
       "Cannot reach the server. Check your connection and retry.",
     );
   }
@@ -202,12 +212,14 @@ export async function apiFetch<T>(
       throw new ApiClientError(
         res.status,
         body.error.code,
+        body.error.reason,
         body.error.message,
         body.error.fieldErrors,
       );
     }
     throw new ApiClientError(
       res.status,
+      "INTERNAL_ERROR",
       "INTERNAL_ERROR",
       "Something went wrong. Please try again.",
     );
