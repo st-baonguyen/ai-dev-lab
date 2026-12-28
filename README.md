@@ -84,7 +84,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 ### L3 · Plan-first — think before coding
 
-- [x] `.github/pull_request_template.md` has a **Plan** section (files to change, interfaces touched, how to verify)
+- [x] `.github/pull_request_template.md` has a **Plan** section (areas changed, interfaces touched, how to verify)
 - [x] Rule in `CLAUDE.md`: multi-file or unclear tasks start in read-only plan mode; one-sentence diffs skip it
 - [ ] Plans fit on one screen and are saved with the PR (`docs/plans/<branch>.md`)
 - [ ] A person approves the plan before coding; a change of direction updates the plan first, then the code

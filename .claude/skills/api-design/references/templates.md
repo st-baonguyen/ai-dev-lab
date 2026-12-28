@@ -1,6 +1,6 @@
 # REST foundation files
 
-Create any of these that do not exist yet, at exactly these paths. If a file already exists, use it as it is. The handlers below also import the error files, which exist: `shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`.
+Create any of these that do not exist yet, at exactly these paths. If a file already exists, use it as it is. The handlers below also import the error files, which exist: `shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`. So does `shared/utils/pagination.ts` (`toSkipTake`, `toPageMeta`).
 
 `core/auth.ts` is in "Authentication" in the skill.
 
@@ -70,41 +70,20 @@ export const idSchema = z.coerce
   .positive("Id must be a positive integer.")
   .max(MAX_INT4, "Id is out of range.");
 
+const MAX_PAGE_SIZE = 100;
+
 export const paginationSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  // Bounded for the same reason as the id: the page number becomes a row offset.
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(Math.floor(MAX_INT4 / MAX_PAGE_SIZE))
+    .default(1),
+  pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(20),
 });
 
 export type Pagination = z.infer<typeof paginationSchema>;
-```
-
-### `shared/utils/pagination.ts`
-
-```ts
-import type { PageMeta } from "@/shared/types/api";
-
-export function toSkipTake({
-  page,
-  pageSize,
-}: {
-  page: number;
-  pageSize: number;
-}) {
-  return { skip: (page - 1) * pageSize, take: pageSize };
-}
-
-export function toPageMeta(
-  total: number,
-  page: number,
-  pageSize: number,
-): PageMeta {
-  return {
-    page,
-    pageSize,
-    total,
-    totalPages: Math.max(1, Math.ceil(total / pageSize)),
-  };
-}
 ```
 
 ### `core/constants/cache-tags.ts`

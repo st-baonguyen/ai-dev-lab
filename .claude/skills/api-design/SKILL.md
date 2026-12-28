@@ -26,9 +26,10 @@ The reason for the split: the UI form and the REST client must get the same rule
 2. Zod schemas in `shared/validators/<resource>.ts`: `create…Schema`, `update…Schema` (usually `.partial()`), `list…QuerySchema` (extends `paginationSchema`). Export `z.infer` types next to them.
 3. Service `core/services/<resource>.service.ts` with the three parts (see `database` skill).
 4. Route Handlers `app/api/<resource>/route.ts` (collection) and `app/api/<resource>/[id]/route.ts` (item).
-5. If the app's own UI writes this resource, Server Actions in `app/<route>/actions.ts` calling the same use cases.
+5. If the app's own UI writes this resource, Server Actions in `app/[locale]/<route>/actions.ts` calling the same use cases.
 6. After each write, `refresh()` or the matching tag invalidation (see "Caching"). Add a cached reader in `core/cache/` only for public data that is read far more often than written.
-7. `pnpm exec tsc --noEmit` and `pnpm lint`. Give the user example `curl` calls for each endpoint.
+7. Unit tests for the business rules (Part 2) in `tests/core/services/<resource>.service.test.ts`.
+8. `pnpm typecheck`, `pnpm lint --max-warnings 0` and `pnpm test`. Give the user example `curl` calls for each endpoint.
 
 ## URLs
 
@@ -127,9 +128,10 @@ export async function createPostAction(
 }
 ```
 
-- Actions live in `app/<route>/actions.ts` with `"use server"` at the top of the file, one exported async function per mutation, named `<verb><Resource>Action`.
+- Actions live in `app/[locale]/<route>/actions.ts` with `"use server"` at the top of the file, one exported async function per mutation, named `<verb><Resource>Action`.
 - They are public POST endpoints: check auth inside every one, even if the button is hidden for other users.
 - They return `ActionResult<T>` (expected failures are values, so the form can show them). They return only what the UI needs (`{ id }`), never a full record.
+- An action cannot read the locale by itself. When it needs one (a translated text, a `redirect` from `@/core/i18n/navigation`), take it as a parameter, check it with `hasLocale`, and call `getTranslations({ locale, namespace })`. Error texts need none: the client translates `reason`.
 - `redirect()` after success is fine inside the `try`: `toActionFailure` re-throws it.
 
 ## Caching and invalidation after writes
@@ -211,4 +213,5 @@ export function usePostSearch(q: string) {
 - [ ] List endpoint paginated, sort/filter whitelisted
 - [ ] No request body spread into a service; server-owned fields set by the use case
 - [ ] After writes: `refresh()` for uncached screens; `updateTag`/`revalidateTag(…, "max")` only for tags a `cacheTag()` reader sets
-- [ ] `pnpm exec tsc --noEmit` and `pnpm lint` pass; example `curl` calls given to the user
+- [ ] Business rules (Part 2) have unit tests
+- [ ] `pnpm typecheck`, `pnpm lint --max-warnings 0` and `pnpm test` pass; example `curl` calls given to the user
