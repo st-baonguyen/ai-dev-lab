@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { FieldError } from "@/shared/types/api";
-import { toFieldError, toFieldErrors } from "./field-errors";
+import { toFieldError, toFieldErrors } from "@/shared/utils/field-errors";
 
 function errorsOf(schema: z.ZodType, value: unknown): FieldError[] | undefined {
   const result = z.object({ field: schema }).safeParse({ field: value });

@@ -23,7 +23,7 @@ Without a `reason`, the user reads the general text of the `code`. Add one when 
 
 1. `shared/types/api.ts`: `export type ErrorReason = ErrorCode | "TOPIC_NOT_EMPTY";`
 2. `core/i18n/messages/{vi,en,ko}.json`: `"Errors": { "TOPIC_NOT_EMPTY": "…" }`, which says what happened and what to do next.
-3. `core/http/errors.test.ts`: add it to `REASONS`. TypeScript fails until you do.
+3. `tests/core/http/errors.test.ts`: add it to `REASONS`. TypeScript fails until you do.
 4. Throw it:
 
 ```ts
@@ -38,7 +38,7 @@ For a problem with one field that Zod cannot see, such as a name that is already
 
 1. `shared/types/api.ts`: add the key to `FieldErrorKey`, e.g. `"taken"`.
 2. `core/i18n/messages/{vi,en,ko}.json`: `"Validation": { "taken": "…" }`. A limit goes in as a parameter: `{min}`.
-3. `core/http/errors.test.ts`: add it to `PARAMS`.
+3. `tests/core/http/errors.test.ts`: add it to `PARAMS`.
 4. Throw it, keyed by the name of the form field:
 
 ```ts

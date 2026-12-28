@@ -2,7 +2,7 @@
 
 A layered architecture on the Next.js App Router. Never create a top-level `pages/` or `src/pages/` folder: Next.js would treat it as the old Pages Router.
 
-Top-level folders: `app/` (routes only), `core/`, `shared/`, plus tooling folders `prisma/` (schema, migrations, seed), `generated/` (Prisma output, git-ignored, never edited) and `public/`. Do not add another top-level code folder such as `lib/` or `utils/`.
+Top-level folders: `app/` (routes only), `core/`, `shared/`, plus `tests/` (unit tests) and tooling folders `prisma/` (schema, migrations, seed), `generated/` (Prisma output, git-ignored, never edited) and `public/`. Do not add another top-level code folder such as `lib/` or `utils/`.
 
 | What the code does                                             | Where it goes                                                     |
 | -------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -28,6 +28,7 @@ Top-level folders: `app/` (routes only), `core/`, `shared/`, plus tooling folder
 | Pure helper (format, parse, calculate)                         | `shared/utils/`                                                   |
 | Domain types, DTOs, `ActionResult`, API envelopes              | `shared/types/`                                                   |
 | Zod schemas and their `z.infer` input types                    | `shared/validators/`                                              |
+| Unit test of any of the above                                  | `tests/<same path as the code>.test.ts`, never next to the code   |
 
 ## Dependency rules
 

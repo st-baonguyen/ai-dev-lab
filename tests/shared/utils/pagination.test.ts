@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toPageMeta, toSkipTake } from "./pagination";
+import { toPageMeta, toSkipTake } from "@/shared/utils/pagination";
 
 describe("toSkipTake", () => {
   it("starts the first page at offset 0", () => {
