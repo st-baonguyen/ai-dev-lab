@@ -56,12 +56,12 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 
 ## Agent reviews
 
-Two read-only agents (`.claude/agents/`, both on Opus) review the work, started by hooks in `.claude/settings.json`. Test the hooks with `bash .claude/hooks/test-review-hooks.sh`.
+The review happens before the PR exists, and the user reads its result in the chat. Nothing but one label is written on the PR. The hooks are in `.claude/settings.json`. Test the hooks with `bash .claude/hooks/test-review-hooks.sh`.
 
-- **`code-reviewer`, before the commit:** when a turn ends with code that has not been reviewed (docs and `*.md` do not count), the `Stop` hook asks for it. Check each finding, fix the real ones and tell the user what is left. Work done with the `driven-flow` skill is reviewed in its own session instead: `review-code.sh handoff` tells the hook so, for exactly that code.
-- **`pr-reviewer`, after `gh pr create`:** `label-pr.sh` turns its verdict into one label and a comment. Valid: `feature`, `task`, `bug` or `chore`, from the `[Kind]` tag in the title. Otherwise `t6-need-human-review`, which also goes on every PR with a sensitive file (list in `label-pr.sh`), more than 600 changed lines or no tag, or whose diff GitHub does not return. Never set these labels yourself, except `t6-need-human-review` after a third review round (`driven-flow` skill).
-- **Not covered:** PRs opened outside Claude Code and commits pushed after the PR was opened. To review a PR again, run `.claude/hooks/review-pr.sh <number>` and do what it prints.
-- "Valid" is an agent's opinion: CI still has to pass, and a person merges.
+- **`code-reviewer`, before the commit** (`.claude/agents/`, read-only, on Opus): when a turn ends with code that has not been reviewed (docs and `*.md` do not count), the `Stop` hook asks for it. Check each finding, fix the real ones and tell the user what is left. Work done with the `driven-flow` skill is reviewed in its own session instead: `review-code.sh handoff` tells the hook so, for exactly that code.
+- **`label-pr.sh`, after `gh pr create`:** a script, not an agent, picks one label by fixed rules. `feature`, `task`, `bug` or `chore`, from the `[Kind]` tag in the title. `t6-need-human-review` instead for a sensitive file (list in `label-pr.sh`), more than 600 changed lines, no tag, a third review round, a file list GitHub does not return, or code that was not reviewed in this checkout. `label-pr.sh preview "<PR title>"` shows the label and the reasons before the PR exists; put them in the report. Never set these labels yourself.
+- **Not covered:** PRs opened outside Claude Code and commits pushed after the PR was opened. Label such a PR with `.claude/hooks/label-pr.sh <number>`.
+- A kind label only means that no rule asks for a person: CI still has to pass, and a person merges.
 
 ## Dev container and MCP (L2)
 
@@ -94,7 +94,7 @@ Claude Code is the one approved coding agent for this repo (CLI, desktop app or 
 
 ## Conventions
 
-- Commits: Conventional Commits `type(scope): subject` (e.g. `docs(ai-levels): ...`, `chore(tooling): ...`). PR titles: `[Feature] ...` / `[Task] ...` style, description from `.github/pull_request_template.md`. The `create-pr` skill sets only the base-branch label; the kind label comes from the PR review (see "Agent reviews"). Use that skill for any commit or PR.
+- Commits: Conventional Commits `type(scope): subject` (e.g. `docs(ai-levels): ...`, `chore(tooling): ...`). PR titles: `[Feature] ...` / `[Task] ...` style, description from `.github/pull_request_template.md`. The `create-pr` skill sets only the base-branch label; the kind label comes from `label-pr.sh` (see "Agent reviews"). Use that skill for any commit or PR.
 - Lab work: one level = one branch `chore/lN-<name>` + one PR. Record evidence in `docs/ai-levels/evidence/LN.md` (copy `_template.md`); tick a README checklist box only once it has a link or a measured number, and update the overview table and "Current level" when a level is reached.
 - Code layout and layer rules: `.claude/rules/architecture.md` (always loaded), plus path-scoped rules for `app/**`, the API, `core/**`, Prisma, `.tsx` UI, TypeScript and tests.
 - Project skills in `.claude/skills/`: `api-design`, `errors`, `database`, `components`, `typescript` (house conventions with verified templates), `driven-flow`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`. Use the Prisma skills rather than memory for Prisma 7 APIs.

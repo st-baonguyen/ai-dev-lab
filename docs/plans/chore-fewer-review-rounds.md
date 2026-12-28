@@ -1,6 +1,6 @@
 # Bớt số vòng review (`chore/fewer-review-rounds`)
 
-- **Trạng thái:** đã duyệt 2026-12-27.
+- **Trạng thái:** phần 1 (số vòng review) đã duyệt 2026-12-27; phần 2 (review ở local) đã duyệt 2026-12-28, user yêu cầu làm chung trong PR này.
 
 ## Context
 
@@ -41,7 +41,6 @@ Diff hiện tại luôn so với `main` và bỏ qua docs. Giữa các vòng l�
 - Thiếu bản chụp của vòng trước (nhánh đang dở từ trước PR này) thì hook chỉ in một dòng và vòng đó review toàn bộ như cũ.
 - Merge `main` vào nhánh giữa hai vòng thì diff có cả phần của `main`.
 - Skill và agent là `*.md` nên cũng tính là docs: PR chỉ sửa chúng chỉ có một vòng.
-- `pr-reviewer` không đổi, vẫn có thể tự gắn `t6-need-human-review`.
 
 ## Verification
 
@@ -49,3 +48,25 @@ Diff hiện tại luôn so với `main` và bỏ qua docs. Giữa các vòng l�
 - `bash .claude/hooks/test-guards.sh`, `pnpm format:check`.
 - Đọc đối chiếu skill, agent và `CLAUDE.md`: cùng định nghĩa, cùng điều kiện review lại, cùng giới hạn 3 vòng.
 - Review chính thay đổi này theo quy tắc mới.
+
+## Phần 2: review ở local, PR chỉ gắn nhãn
+
+PR đang được review hai lần, và lần sau (`pr-reviewer`) đăng comment lên PR sau khi user đã duyệt. Quy trình mới:
+
+1. **Trước khi tạo PR:** báo cáo ở local có kết quả review, nhãn sẽ gắn và lý do. User duyệt báo cáo này.
+2. **Sau khi tạo PR:** script gắn một nhãn và báo trong chat. Không chạy agent, không đăng comment.
+
+Nhãn chọn theo quy tắc cố định. `t6-need-human-review` khi: sửa file nhạy cảm, quá 600 dòng, tiêu đề thiếu `[Kind]`, không đọc được danh sách file, **mới:** tới vòng review 3, **mới:** code chưa review ở local. Còn lại theo tiêu đề.
+
+| File                                                          | Việc                                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `.claude/hooks/label-pr.sh`                                   | Bỏ phần đọc kết quả agent và đăng comment; thêm `preview` để xem nhãn trước khi có PR |
+| `.claude/hooks/review-code.sh`                                | Lệnh `status`: code hiện tại, hoặc của một commit, đã review chưa                     |
+| `.claude/hooks/review-pr.sh`, `.claude/agents/pr-reviewer.md` | Xoá                                                                                   |
+| `.claude/settings.json`                                       | Sau `gh pr create` chạy thẳng `label-pr.sh`                                           |
+| `.claude/hooks/test-review-hooks.sh`                          | Test theo cách mới, có ca không đăng comment                                          |
+| Skill `create-pr`, `driven-flow`; `CLAUDE.md`; roadmap        | Mô tả quy trình; brief vòng 2 và 3 kiểm tra cả mục mới thêm vào plan                  |
+
+**Đánh đổi:** không còn agent đối chiếu tiêu đề và mô tả PR với code; user đọc hai phần này trong báo cáo. "Đã review" nghĩa là code đã được giao cho review ở máy này, kể cả phần sửa sau vòng cuối (báo cáo ghi "not reviewed again").
+
+**Kiểm tra:** `test-review-hooks.sh`, `test-guards.sh`, `pnpm format:check`; không còn chỗ nào gọi `pr-reviewer` ngoài tài liệu lịch sử; chạy `label-pr.sh` trên chính PR này: có nhãn, không thêm comment.

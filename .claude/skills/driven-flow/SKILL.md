@@ -103,6 +103,8 @@ Start with the model you run on, then one line: PASS (no must fix) or FIX (at le
   <the confirmed ones, copied word for word>
 - Follow "Round 2 and 3" in `.claude/agents/code-reviewer.md`: check that these are fixed and that
   the fixes broke nothing. Read other files only as far as that needs.
+- Plan items added or changed since the last round: <list them, or leave this item out>. Check that
+  each one is done.
 ```
 
 Copy the findings and nothing else: not how you fixed them, and not the findings you rejected. If the hook printed only one path, it has no snapshot of the last round: use the full brief instead and say so in the report.
@@ -126,13 +128,13 @@ Run the checks the fixes could have broken again.
 - **Only docs changed** (the diff from `review-code.sh` is empty: nothing outside `docs/` and `*.md`): one round, whatever it finds. Fix the findings, check the fixes yourself, and report them as "not reviewed again".
 - **You fixed at least one "must fix":** go back to step 4 with a new session and the brief for round 2 and 3.
 - **No confirmed "must fix" in this round:** the review is over.
-- **Round 3 is the last one, whatever it finds.** Fix its findings, but start no fourth round. A PR that needed round 3 gets the label `t6-need-human-review` (step 7).
+- **Round 3 is the last one, whatever it finds.** Fix its findings, but start no fourth round. A PR that needed round 3 gets the label `t6-need-human-review`: the label script reads the round number.
 
 Count every round for the same branch or PR, also those after a gap was answered or the plan changed, and say which round it is when you start one. The number is in the `.rounds` file: read it before you start a round, so that `/clear` or a new session does not restart the count. A review that failed or gave no result does not count.
 
 After the last round, if you still changed code, run `.claude/hooks/review-code.sh handoff` once more. Otherwise the `Stop` hook starts one more review. Nobody has read those last fixes, so the report names each of them as "not reviewed again".
 
-If the review session failed, was stopped or gave no review, start it again or use the fallback. If neither works, the report says "not reviewed": `handoff` has already marked the code as handed over, so no hook will remind anyone.
+If the review session failed, was stopped or gave no review, start it again or use the fallback. If neither works, the report says "not reviewed", and you delete `.claude/review/code-<branch>.seen`: `handoff` has already marked the code as handed over, and without that file the PR label says that it was not reviewed.
 
 ## 6. Report
 
@@ -145,17 +147,12 @@ Tell the user, most important first:
 
 With gaps open, stop there and wait for the answers. Then update the plan, make the change, verify it, and report again. A change to code goes through step 4 again if a round is left; if not, or if only docs changed, name it as "not reviewed again".
 
-With no gaps left, add everything that "Confirm, then execute" in the `create-pr` skill lists: the commit message and the files it covers, base and head branch, PR title, full PR description, and labels. Then ask for approval.
+With no gaps left, add everything that "Confirm, then execute" in the `create-pr` skill lists: the commit message and the files it covers, base and head branch, PR title, full PR description, and the label with its reasons from `.claude/hooks/label-pr.sh preview "<PR title>"`. The review result is only shown here, never posted on the PR. Then ask for approval.
 
 ## 7. Commit and open the PR
 
-Commit nothing, push nothing and open no PR before the user approves the report, or while a review is still running. One approval covers the commit, the push and the PR with the text they saw. If the user asks for a change instead, or you change anything after the approval, treat it like the answer to a gap (step 6): another round if code changed and one is left, else `handoff` and "not reviewed again". Then show the new result and ask again. Then follow "Confirm, then execute" in the `create-pr` skill, from "After approval" on. If the branch already has an open PR, push to it and update its description instead of opening another.
+Commit nothing, push nothing and open no PR before the user approves the report, or while a review is still running. One approval covers the commit, the push and the PR with the text they saw. If the user asks for a change instead, or you change anything after the approval, treat it like the answer to a gap (step 6): another round if code changed and one is left, else `handoff` and "not reviewed again". Then show the new result and ask again. Then follow "Confirm, then execute" in the `create-pr` skill, from "After approval" on. If the branch already has an open PR, push to it, update its description and run `.claude/hooks/label-pr.sh <number>` instead of opening another.
 
-If the review took 3 rounds, say so in the PR description ("Reviewed in 3 rounds, needs a person"). Then label the PR, after the `pr-reviewer` agent has finished, because its hook replaces the label:
+If the review took 3 rounds, say so in the PR description ("Reviewed in 3 rounds, needs a person").
 
-```bash
-gh api -X POST "repos/{owner}/{repo}/issues/<number>/labels" -f "labels[]=t6-need-human-review"
-gh api -X DELETE "repos/{owner}/{repo}/issues/<number>/labels/<kind label>"   # only if the PR has one
-```
-
-Read the labels back and tell the user the result.
+After `gh pr create`, a hook adds the label and answers with it. Tell the user the label and the reasons. Post no comment on the PR.

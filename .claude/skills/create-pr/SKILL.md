@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; only a base-branch label (develop/staging) is attached here, because the pr-reviewer agent adds feature/task/bug/chore or t6-need-human-review after the PR is opened. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
+description: Suggest the commit message, PR title, PR description and labels, then commit and open a GitHub pull request the team's way. Commits use Conventional Commits "type(scope): subject" (e.g. "feat(checkout): support Apple Pay"); the PR title uses "[Feature] Add Apple Pay support to checkout" style; the description is filled from .github/pull_request_template.md; only a base-branch label (develop/staging) is attached here, because a hook adds feature/task/bug/chore or t6-need-human-review after the PR is opened. Use this whenever the user wants to commit, write or suggest a commit message, open/create/raise a PR or pull request, write a PR title or description, label a PR, or says things like "tạo PR", "commit giúp mình", "gợi ý commit message", "viết mô tả PR", "đẩy code lên và tạo PR", even if they don't mention the format or labels.
 ---
 
 # create-pr
@@ -25,7 +25,7 @@ git diff <base>...HEAD --stat   # what the PR will contain
 
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
-- If you wrote or changed code in this same turn, run `.claude/hooks/review-code.sh diff`, give the first path it prints to the `code-reviewer` agent, and fix its real findings before you commit. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first. Skip this when the code has not changed since the `driven-flow` skill last ran `review-code.sh handoff`.
+- If you wrote or changed code in this same turn, run `pnpm format` and `pnpm lint --max-warnings 0` first (the pre-commit hook rewrites files, and code that changes after the review counts as not reviewed). Then run `.claude/hooks/review-code.sh diff`, give the first path it prints to the `code-reviewer` agent, and fix its real findings before you commit. If you fixed something, run `pnpm format` again and then `.claude/hooks/review-code.sh handoff`, or the PR label says that the code was not reviewed. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first. Skip this when the code has not changed since the `driven-flow` skill last ran `review-code.sh handoff`.
 - Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message
@@ -91,9 +91,9 @@ If no template exists, say so, and use this minimal structure instead (then offe
 
 ### 5. Pick the labels
 
-You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself (one exception: the `driven-flow` skill adds the latter after a third review round): right after `gh pr create`, a hook starts the `pr-reviewer` agent, and a script adds one of them from its verdict. A PR with neither has not been reviewed yet.
+You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself: right after `gh pr create`, a hook runs `.claude/hooks/label-pr.sh`, which adds one of them by fixed rules. A PR with neither was opened outside Claude Code: run that script with the PR number.
 
-**Kind** (derived from the commit type; it becomes the `[Kind]` tag of the PR title, and the label if the PR is valid):
+**Kind** (derived from the commit type; it becomes the `[Kind]` tag of the PR title, and the label if no rule asks for a person):
 
 | Label   | Color   | Use for types                                                                     |
 | ------- | ------- | --------------------------------------------------------------------------------- |
@@ -119,7 +119,8 @@ Show the user one compact summary and wait for a yes (they may edit any part). W
 - base ← head branches
 - PR title (`[Kind] Subject`)
 - PR description (full text)
-- base-branch label, if any, and that the pr-reviewer agent will add the kind label or `t6-need-human-review` and post a comment
+- base-branch label, if any, and the label the hook will add with its reasons, as printed by `.claude/hooks/label-pr.sh preview "<PR title>"`
+- the result of the code review, if the user has not seen it yet: nothing of it is posted on the PR
 
 After approval:
 
@@ -134,6 +135,6 @@ After approval:
    ```bash
    gh pr create --base <base> --title "<title>" --body-file <file>   # plus --label <base-label> for develop/staging
    ```
-5. Run the `pr-reviewer` agent as the hook's message says, then report the PR URL, the label it got and the reasons. If `gh` isn't installed or authenticated, give the user the title, body and labels to paste and say what to run (`gh auth login`).
+5. Report the PR URL and what the hook answered: the label and the reasons. Post no comment on the PR. If `gh` isn't installed or authenticated, give the user the title, body and labels to paste and say what to run (`gh auth login`).
 
 If the user only asked for a commit message or PR text ("gợi ý thôi"), stop after step 4 and don't touch git or GitHub.
