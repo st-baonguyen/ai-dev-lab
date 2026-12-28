@@ -1,6 +1,6 @@
 # Hai agent review tự động (`chore/agent-review`)
 
-- **Trạng thái:** đã duyệt 2026-12-26.
+- **Trạng thái:** đã duyệt.
 
 ## Context
 
@@ -42,7 +42,7 @@ code xong ─ Stop hook ─► code-reviewer ─► agent chính sửa lỗi ─
 **Label do script quyết định, không do agent viết code.** Gắn `t6-need-human-review` nếu có một trong các điều sau:
 
 - reviewer trả `valid: false`, hoặc không đọc được verdict (lỗi thì nghiêng về phía cần người xem);
-- PR sửa `.claude/`, `.github/`, `lefthook.yml`, `prisma/schema.prisma`, `prisma/migrations/`, `core/auth.ts`, `proxy.ts`, `package.json` hoặc `Dockerfile`; thêm ngày 2026-12-26 theo góp ý của review: `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.mcp.json`, `eslint.config.*`, `.devcontainer/`, `AGENTS.md`, `dbhub.toml`, `docker/postgres/init/`, `vitest.config.*`;
+- PR sửa `.claude/`, `.github/`, `lefthook.yml`, `prisma/schema.prisma`, `prisma/migrations/`, `core/auth.ts`, `proxy.ts`, `package.json` hoặc `Dockerfile`; thêm theo góp ý của review: `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.mcp.json`, `eslint.config.*`, `.devcontainer/`, `AGENTS.md`, `dbhub.toml`, `docker/postgres/init/`, `vitest.config.*`;
 - diff quá 600 dòng, không tính `pnpm-lock.yaml`, hoặc GitHub không trả về diff;
 - title thiếu `[Feature]`, `[Task]`, `[Bug]` hoặc `[Chore]`.
 

@@ -1,6 +1,6 @@
 # Bớt số vòng review (`chore/fewer-review-rounds`)
 
-- **Trạng thái:** phần 1 (số vòng review) đã duyệt 2026-12-27; phần 2 (review ở local) đã duyệt 2026-12-28, user yêu cầu làm chung trong PR này.
+- **Trạng thái:** phần 1 (số vòng review) đã duyệt; phần 2 (review ở local) đã duyệt, user yêu cầu làm chung trong PR này.
 
 ## Context
 

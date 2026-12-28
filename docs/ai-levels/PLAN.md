@@ -10,7 +10,7 @@ Hiện trạng repo:
 - Chưa có: `CLAUDE.md`, `.claude/rules/`, hooks, `.mcp.json`, devcontainer, test runner, CI, branch ruleset, spec.
 - Mục tiêu: L1–L8 đầy đủ. Feature demo chọn sau (plan dùng placeholder `FEAT-xx`). Checklist viết bằng English.
 
-**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong ngày 2026-12-17. L1 đạt ngày 2026-12-21, L2 đạt ngày 2026-12-25. L3 đang làm: 2/5 ô, phần còn lại chờ các PR của `FEAT-01`. L4 chưa làm (PR 1b của `FEAT-01`). L5 đủ 5/5 ô (làm trước L2–L4; lớp 4 tạm bỏ qua), tính là đạt khi L3 và L4 đạt. L6–L8 ngoài phạm vi `FEAT-01`. Cập nhật 2026-12-27; thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
+**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1 và L2 đã đạt. L3 đang làm: 2/5 ô, phần còn lại chờ các PR của `FEAT-01`. L4 chưa làm (PR 1b của `FEAT-01`). L5 đủ 5/5 ô (làm trước L2–L4; lớp 4 tạm bỏ qua), tính là đạt khi L3 và L4 đạt. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
 
 ## Quy ước chung (áp dụng mọi level)
 
@@ -22,7 +22,7 @@ Hiện trạng repo:
 
 ### Bước 0 — Khung lab (làm ngay sau khi duyệt)
 
-- Thêm section `## AI-Driven Development Lab` vào [README.md](../../README.md): bảng overview 8 level (Phase, Capability, Status) và checklist chi tiết L1–L8 (English) ngay bên dưới. Ngày 2026-12-21: bỏ cột Quality target (metric đã có trong checklist) và gộp `CHECKLIST.md` vào README.
+- Thêm section `## AI-Driven Development Lab` vào [README.md](../../README.md): bảng overview 8 level (Phase, Capability, Status) và checklist chi tiết L1–L8 (English) ngay bên dưới. Sau đó đã bỏ cột Quality target (metric đã có trong checklist) và gộp `CHECKLIST.md` vào README.
 - Sửa phần Getting Started của README dùng `pnpm` + `docker compose` (repo dùng pnpm).
 - Tạo `docs/ai-levels/PLAN.md` (bản plan này) và `docs/ai-levels/evidence/_template.md`.
 
@@ -57,7 +57,7 @@ Hiện trạng repo:
 
 **L5 — Enforcement (4 lớp + chống lách)**
 
-Theo chuẩn Level 5 của skill `setup-level-5` (kiểm bằng `check.sh` của skill). Trạng thái 2026-12-21: lớp 1–3 và chống lách đã xong, lớp 4 tạm bỏ qua; chi tiết trong [evidence/L5.md](evidence/L5.md).
+Theo chuẩn Level 5 của skill `setup-level-5` (kiểm bằng `check.sh` của skill). Trạng thái: lớp 1–3 và chống lách đã xong, lớp 4 tạm bỏ qua; chi tiết trong [evidence/L5.md](evidence/L5.md).
 
 1. Agent hooks `.claude/settings.json` + `.claude/hooks/`: `permissions.deny` chặn đọc file env và secret, sửa git hook/config, in biến môi trường, `gh pr merge`, `sudo`; `permissions.ask` khi sửa `.claude/**`, `lefthook.yml`, `.github/**`; PreToolUse chặn `rm -rf`, `git push --force`, `--no-verify`, lệnh nhắc file env. Không có PostToolUse lint (đã có ở lớp 2, 3) và chưa chặn `prisma migrate reset`/`db push` với DATABASE_URL không phải localhost (vẫn là quy tắc trong `CLAUDE.md`).
 2. Git hooks Lefthook (`lefthook.yml`): pre-commit prettier, eslint, gitleaks trên file staged (đo được 3,3 s); pre-push typecheck, test.
@@ -101,7 +101,7 @@ Overview và checklist đầy đủ L1–L8 nằm trong [README.md](../../README
 
 - [README.md](../../README.md) — thêm section lab (overview + checklist chi tiết L1–L8), sửa Getting Started
 - `docs/ai-levels/PLAN.md` — bản plan này
-- `docs/ai-levels/evidence/_template.md` — mẫu ghi bằng chứng (What / PR link / Metric measured / Date)
+- `docs/ai-levels/evidence/_template.md` — mẫu ghi bằng chứng (What / PR link / Metric measured)
 
 ## Verification
 

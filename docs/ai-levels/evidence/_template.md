@@ -3,7 +3,6 @@
 Copy this file to `LN.md` when you start a level. Tick the matching box in the [README checklist](../../../README.md#ai-driven-development-lab) only after the row here has a link or a measured number.
 
 - **Status:** in progress | reached
-- **Date reached:** YYYY-MM-DD
 - **Branch / PR:** `chore/lN-<name>` · <PR link>
 
 ## Checklist items

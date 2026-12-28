@@ -57,7 +57,7 @@ Set cố định và set random đều làm được ở cả hai chế độ.
 - Test lại không làm thay đổi điểm xếp hạng.
 - User được Practice trước khi Test, và lượt Test đó vẫn tính xếp hạng. Đang Test dở một set thì không mở Practice của set đó được, và cũng không xem lại đáp án của set đó trong lịch sử, để không xem đáp án giữa chừng.
 
-## Quyết định đã chốt (2026-12-24)
+## Quyết định đã chốt
 
 Các điểm trên được chốt khi lập plan cho FEAT-01; plan và cách chia PR ở [`docs/plans/FEAT-01-roadmap.md`](../plans/FEAT-01-roadmap.md). Năm điểm sau là giả định của agent, được duyệt cùng plan; đổi ý thì sửa ở đây trước khi sửa code:
 
