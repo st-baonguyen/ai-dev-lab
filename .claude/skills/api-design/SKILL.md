@@ -49,7 +49,7 @@ The reason for the split: the UI form and the REST client must get the same rule
 | `PUT /api/posts/42` (full replace, rare) | 200                                 | `{ data: T }`                                                |
 | `DELETE /api/posts/42`                   | **204**                             | none                                                         |
 
-Errors always use `{ error: { code, message, fieldErrors? } }`, produced by `errorResponse(err)`:
+Errors always use `{ error: { code, reason, message, fieldErrors? } }`, produced by `errorResponse(err)`. The UI shows the translated text for `reason`; `message` is English, for logs and REST clients:
 
 | Status | `code`             | When                                                           |
 | ------ | ------------------ | -------------------------------------------------------------- |

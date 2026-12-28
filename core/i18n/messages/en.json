@@ -9,5 +9,28 @@
   "Home": {
     "title": "Learn Korean with quizzes",
     "intro": "Take quizzes by topic, read an explanation for every question and track your scores."
+  },
+  "Errors": {
+    "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",
+    "UNAUTHENTICATED": "Please sign in to continue.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "NOT_FOUND": "We could not find this. It may have been deleted.",
+    "CONFLICT": "This already exists, was just changed or is still in use. Reload the page and try again.",
+    "BUSINESS_RULE": "This cannot be done right now. Reload the page and try again.",
+    "INTERNAL_ERROR": "Something went wrong. Please try again."
+  },
+  "Validation": {
+    "required": "This field is required.",
+    "invalid": "This value is not valid.",
+    "notANumber": "Enter a number.",
+    "notAnInteger": "Enter a whole number.",
+    "tooShort": "Enter at least {min, plural, one {# character} other {# characters}}.",
+    "tooLong": "Enter at most {max, plural, one {# character} other {# characters}}.",
+    "wrongLength": "Enter exactly {length, plural, one {# character} other {# characters}}.",
+    "numberTooSmall": "Enter {min} or more.",
+    "numberTooBig": "Enter {max} or less.",
+    "tooFewItems": "Add at least {min, plural, one {# item} other {# items}}.",
+    "tooManyItems": "Add at most {max, plural, one {# item} other {# items}}.",
+    "wrongItemCount": "Exactly {count, plural, one {# item is} other {# items are}} required."
   }
 }

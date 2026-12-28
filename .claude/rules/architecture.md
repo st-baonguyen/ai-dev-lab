@@ -40,7 +40,7 @@ Allowed:
 
 Forbidden, and the mistake each rule prevents:
 
-- Prisma (`core/db/prisma`, `@/generated/prisma/client`) outside `core/services` → queries and permission checks scattered over pages and handlers, one of them forgets the check.
+- Prisma (`core/db/prisma`, `@/generated/prisma/client`) outside `core/services` → queries and permission checks scattered over pages and handlers, one of them forgets the check. One exception: `core/http/errors.ts` imports `Prisma` to recognize error codes (`P2002`, `P2003`, `P2025`), never to query.
 - `core/services` importing React or `next/*` → business rules that cannot run in a plain Node test and break when moved between a page, an action and a route handler. Next-specific wrappers (caching) go in `core/cache`.
 - A `'use client'` file importing `core/services`, `core/db`, `core/auth`, `core/cache` or the generated `client` → server code and secrets pulled into the browser bundle. Client code imports Prisma enums and types from `@/generated/prisma/browser`.
 - `shared/components` importing `core/services` → generic UI tied to one data source; pass data and actions in as props.
