@@ -6,13 +6,16 @@
 #   By hand, before the turn ends: .claude/hooks/review-code.sh diff   (saves the diff, prints its path)
 #   For a review in another session: .claude/hooks/review-code.sh handoff   (the same, and Stop no
 #   longer asks about this code; the driven-flow skill reports it if that review never finishes)
+#   Both print a second path from review round 2 on: what changed since the last round, docs included.
 # State lives in .claude/review/ (git-ignored), one set of files per branch:
 #   code-<branch>.diff       what the reviewer reads
 #   code-<branch>.asked      hash of the diff handed to the reviewer
 #   code-<branch>.background the reviewer outlived its turn, so its report starts a new one
 #   code-<branch>.done       a review finished; the Stop of that turn takes the code as reviewed
 #   code-<branch>.seen       hash of the diff that was last reviewed
-#   code-<branch>.rounds     review rounds so far; only the driven-flow skill reads and writes it
+#   code-<branch>.rounds     review rounds so far; the driven-flow skill writes it
+#   code-<branch>.tree-<n>   git tree of all files as handed over for round n
+#   code-<branch>.since.diff what changed since the last finished round
 set -uo pipefail
 
 command -v jq >/dev/null 2>&1 || {
@@ -62,9 +65,33 @@ hand_out() {
   rm -f "$state.background"
 }
 
+# Nothing is committed between review rounds, so each hand-over keeps all files as a git tree and
+# the next round is compared with it. The round comes from .rounds, which only counts finished
+# reviews: handing over again after a failed review still compares with the last finished round.
+snapshot() {
+  local round tree last
+  round="$(cat "$state.rounds" 2>/dev/null)"
+  [[ "$round" =~ ^[0-9]$ ]] || round=0
+  rm -f "$state.tree-$((round + 1))" "$state.since.diff"
+  # On an error there is no snapshot: a wrong one would hide changes from the next review.
+  # .claude/review and .claude/worktrees are git-ignored; excluding them here makes git add fail.
+  GIT_INDEX_FILE="$index" git add -A -- . 2>/dev/null || return
+  tree="$(GIT_INDEX_FILE="$index" git write-tree 2>/dev/null)" || return
+  echo "$tree" >"$state.tree-$((round + 1))"
+  last="$(cat "$state.tree-$round" 2>/dev/null)" || return
+  git diff --no-ext-diff --no-color "$last" "$tree" >"$state.since.diff" 2>/dev/null ||
+    rm -f "$state.since.diff"
+}
+
+print_paths() {
+  echo "$root/$state.diff"
+  [ ! -e "$state.since.diff" ] || echo "$root/$state.since.diff"
+}
+
 if [ "${1:-}" = diff ]; then
   hand_out
-  echo "$root/$state.diff"
+  snapshot
+  print_paths
   exit 0
 fi
 
@@ -73,7 +100,8 @@ if [ "${1:-}" = handoff ]; then
   hand_out
   mv "$state.asked" "$state.seen"
   rm -f "$state.done"
-  echo "$root/$state.diff"
+  snapshot
+  print_paths
   exit 0
 fi
 

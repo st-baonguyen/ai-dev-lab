@@ -13,6 +13,7 @@ ok() { pass=$((pass + 1)); printf '  ok    %s\n' "$1"; }
 bad() { fail=$((fail + 1)); printf '  FAIL  %s\n        got: %s\n' "$1" "$2"; }
 contains() { case "$2" in *"$3"*) ok "$1" ;; *) bad "$1" "$2" ;; esac; }
 lacks() { case "$2" in *"$3"*) bad "$1" "$2" ;; *) ok "$1" ;; esac; }
+is() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "$2"; fi; }
 empty() { if [ -z "$2" ]; then ok "$1"; else bad "$1" "$2"; fi; }
 
 # --- Fake gh: answers from files in $tmp/gh and logs every write.
@@ -151,6 +152,38 @@ reviewed
 echo 'thirteen' >app/a.ts
 contains "handoff leaves no marker that covers later code" "$(stop)" '"block"'
 git restore app/a.ts
+
+# Review rounds: from round 2 on, a second path with what changed since the last round.
+git switch -qc feat/rounds
+since="$review/code-feat-rounds.since.diff"
+echo 'before round 1' >app/a.ts
+echo 'doc before round 1' >docs/r.md
+git add docs/r.md
+staged="$(git ls-files -s)"
+is "round 1: one path" "$("$dir/review-code.sh" handoff)" "$review/code-feat-rounds.diff"
+is "the real index stays as it is" "$(git ls-files -s)" "$staged"
+echo 1 >"$review/code-feat-rounds.rounds"
+echo 'fix' >app/fix.ts
+echo 'doc fix' >>docs/r.md
+is "round 2: two paths" "$("$dir/review-code.sh" handoff)" "$review/code-feat-rounds.diff"$'\n'"$since"
+contains "since the last round: the new file" "$(cat "$since")" '+fix'
+contains "since the last round: the docs" "$(cat "$since")" '+doc fix'
+lacks "since the last round: not the code from before it" "$(cat "$since")" 'app/a.ts'
+lacks "since the last round: not the docs from before it" "$(cat "$since")" '+doc before'
+echo 'fix again' >app/fix.ts
+contains "round 2 started again: also prints it with diff" "$("$dir/review-code.sh" diff)" "$since"
+contains "round 2 started again: still compared with round 1" "$(cat "$since")" '+fix again'
+echo 2 >"$review/code-feat-rounds.rounds"
+mv app/fix.ts app/moved.ts
+"$dir/review-code.sh" handoff >/dev/null
+lacks "round 3: compared with round 2, not round 1" "$(cat "$since")" '+doc fix'
+contains "round 3: shows a removed file" "$(cat "$since")" 'app/fix.ts'
+rm "$review/code-feat-rounds.tree-2"
+is "no snapshot of the last round: one path" "$("$dir/review-code.sh" handoff)" "$review/code-feat-rounds.diff"
+rm app/moved.ts
+git restore app/a.ts
+git rm -qf docs/r.md
+git switch -q feat/demo
 
 echo "review-pr.sh"
 url=https://github.com/o/r/pull/7
