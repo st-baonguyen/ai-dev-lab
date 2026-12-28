@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { proxy, STATIC_FILES } from "./proxy";
+import { proxy, STATIC_FILES } from "@/proxy";
 
 const run = (path: string) =>
   proxy(new NextRequest(`http://localhost:3000${path}`));

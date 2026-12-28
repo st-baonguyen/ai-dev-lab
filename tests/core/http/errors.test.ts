@@ -20,7 +20,7 @@ import type {
   FieldError,
   FieldErrorKey,
 } from "@/shared/types/api";
-import { errorResponse, toActionFailure, toAppError } from "./errors";
+import { errorResponse, toActionFailure, toAppError } from "@/core/http/errors";
 
 const consoleError = vi.spyOn(console, "error");
 beforeEach(() => {

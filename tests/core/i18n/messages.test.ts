@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import en from "./messages/en.json";
-import ko from "./messages/ko.json";
-import vi from "./messages/vi.json";
+import en from "@/core/i18n/messages/en.json";
+import ko from "@/core/i18n/messages/ko.json";
+import vi from "@/core/i18n/messages/vi.json";
 
 type Messages = { [key: string]: string | Messages };
 
