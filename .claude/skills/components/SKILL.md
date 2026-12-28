@@ -25,12 +25,14 @@ Components in `shared/components/` get data and callbacks through props; they ne
 A page gets data, composes components and holds no logic. It gets the data by awaiting a **use case** from `core/services`, not through a hook or `useEffect`.
 
 ```tsx
-export default function AdminPostsPage({
-  searchParams,
-}: PageProps<"/admin/posts">) {
+type PostsPageProps = PageProps<"/[locale]/admin/posts">;
+
+export default function AdminPostsPage({ searchParams }: PostsPageProps) {
+  const t = useTranslations("AdminPosts");
+
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Posts</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <Suspense fallback={<TableSkeleton rows={5} columns={3} />}>
         <PostList searchParams={searchParams} />
       </Suspense>
@@ -40,9 +42,7 @@ export default function AdminPostsPage({
 
 async function PostList({
   searchParams,
-}: {
-  searchParams: PageProps<"/admin/posts">["searchParams"];
-}) {
+}: Pick<PostsPageProps, "searchParams">) {
   const parsed = listPostsQuerySchema.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
   const { data: posts } = await listPublishedPosts(query);
@@ -66,7 +66,7 @@ Pages read on the server. Use `useQuery` only when the browser must fetch by its
 
 ## Primitives
 
-Before building a screen, check `shared/components/ui/`, `core/contexts/` and `shared/hooks/`. Create whatever is missing from [references/primitives.md](references/primitives.md); reuse what exists. A full worked screen (list + delete + create form) is in [references/example-admin-posts.md](references/example-admin-posts.md).
+Everything in this table exists in `shared/components/ui/`, `core/contexts/` or `shared/hooks/`: reuse it. What is not obvious from the code is in [references/primitives.md](references/primitives.md). A full worked screen (list + delete + create form) is in [references/example-admin-posts.md](references/example-admin-posts.md).
 
 | Need                           | Use                                                                                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
@@ -76,10 +76,11 @@ Before building a screen, check `shared/components/ui/`, `core/contexts/` and `s
 | Loading placeholder            | `Skeleton`, `TableSkeleton`                                                                                   |
 | No data                        | `EmptyState` (`title`, `description`, `action`)                                                               |
 | Label + control + inline error | `Field`                                                                                                       |
-| Success/error feedback         | `useToast()` from `core/contexts/ToastContext.tsx` (`ToastProvider` in `app/layout.tsx`)                      |
-| Form state and validation      | `useZodForm(schema, { defaultValues, errorMessage })`: React Hook Form with our defaults                      |
+| Success/error feedback         | `useToast()` from `core/contexts/ToastContext.tsx`                                                            |
+| Text of a server error         | `useErrorMessage()`: `ApiError` → translated text of its `reason`                                             |
+| Form state and validation      | `useZodForm(schema, { defaultValues })`: React Hook Form with our defaults and translated errors              |
 | GETs the browser repeats       | `useQuery` in a `shared/hooks` hook, under `QueryProvider` (see "Client-side data")                           |
-| Leave-page warning             | `useUnsavedChanges(isDirty)`                                                                                  |
+| Leave-page warning             | `useUnsavedChanges(isDirty, form.reset)`                                                                      |
 
 ## UI/UX rules and how to meet them
 
@@ -89,18 +90,22 @@ Before building a screen, check `shared/components/ui/`, `core/contexts/` and `s
 
 **Loading.** Skeletons shaped like the coming content: `loading.tsx` for the route, `<Suspense fallback={<…Skeleton />}>` around each slow part. No blank areas, no centered full-page spinner. Long uploads or jobs show a % progress bar (`XMLHttpRequest.upload.onprogress`; `fetch` has no upload progress).
 
-**Feedback.** Every mutation ends in a toast. Success: short, auto-dismisses (the provider uses 4 s). Error: the server's `message` (it says why and how to fix), stays until dismissed. Show the toast where the `ActionResult` arrives:
+**Feedback.** Every mutation ends in a toast. Success: short, auto-dismisses (the provider uses 4 s). Error: the translated text of the server's `reason` (it says why and how to fix), stays until dismissed. Never `error.message`, which is English. Show the toast where the `ActionResult` arrives, and close the dialog first in every case: a toast behind an open modal is dimmed and cannot be dismissed.
 
 ```tsx
+const errorMessage = useErrorMessage();
 const [pending, startTransition] = useTransition();
 function confirmDelete(post: PostSummary) {
   startTransition(async () => {
-    const result = await deletePostAction(post.id);
-    if (result.ok) {
-      toast.success(`"${post.title}" was deleted.`);
+    try {
+      const result = await deletePostAction(post.id);
       setToDelete(null);
-    } else {
-      toast.error(result.error.message);
+      if (result.ok) toast.success(t("deleted", { title: post.title }));
+      else toast.error(errorMessage(result.error));
+    } catch (err) {
+      unstable_rethrow(err);
+      setToDelete(null);
+      toast.error(tToast("connectionError"));
     }
   });
 }
@@ -108,18 +113,19 @@ function confirmDelete(post: PostSummary) {
 
 **Forms.**
 
-- Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema, { defaultValues, errorMessage })` checks a field on blur, then on every change once touched. Spread `{...form.register("title")}` on the control and read `form.formState.errors.title?.message`.
+- Validate inline with the same Zod schema as the server (`shared/validators`): `useZodForm(schema, { defaultValues })` checks a field on blur, then on every change once touched. Spread `{...form.register("title")}` on the control and read `form.formState.errors.title?.message`.
 - Submit with `onSubmit={form.handleSubmit(submit)}` and call the action with `form.getValues()`, the raw input. Not with the argument of `submit`: that is already parsed, the server parses again, and a schema that changes a type (`z.stringbool()`, text to `Date`) rejects its own output. With `<form action={…}>`, React resets the inputs after every submit, so a failed submit would wipe what the user typed.
 - On failure pass `result.error.fieldErrors` to `form.setServerErrors`, which shows them under the same fields. The server parses again with the same schema; client validation is only for comfort.
-- Wrap the action call in `try/catch`: an offline or failed request rejects, and `error.tsx` does not catch event handlers. In the `catch`, call `unstable_rethrow(err)` first (a `redirect()` in the action also arrives there), then show an error toast.
+- Wrap the action call in `try/catch`: an offline or failed request rejects, and `error.tsx` does not catch event handlers. In the `catch`, call `unstable_rethrow(err)` first (a `redirect()` in the action also arrives there), then show the `Toast.connectionError` text.
 - If success leads to another page, navigate inside `useTransition` and keep the button pending until then.
 - An empty text field submits `""`. For an optional field the schema turns it into `null` (see `createPostSchema` in the `api-design` example), so the database keeps one form of "no value". Not `undefined`: an update would then keep the old text.
-- Do not write messages in the schemas: a schema message wins over the `errorMessage` option of `useZodForm`, so it could not be translated.
+- Do not write messages in the schemas: a schema message wins over the translated text of `useZodForm`, so it would show in one language. A `.refine()` gets the general `Validation.invalid` text.
 - Give every text field the default value `""`, not `undefined`, otherwise `isDirty` is wrong.
 - For a number input use `register("limit", { setValueAs: (v) => (v === "" ? undefined : Number(v)) })`, with `limit: undefined` as the default when it starts empty. Not `valueAsNumber`: it turns an empty input into `NaN`, which `z.number().optional()` rejects.
 - A change rechecks only the field being edited. When a rule compares two fields, recheck the other one if it was touched, or its error stays after the user fixes this one: `register("start", { onChange: () => { if (form.getFieldState("end").isTouched) void form.trigger("end"); } })`, and the same on `end` if the error can show under `start`.
 - Use `Controller` only for a component without a native input.
-- `useUnsavedChanges(isDirty)` warns on tab close/reload; call its `confirmLeave` in `onClick` of in-app Cancel/Back links (the App Router has no navigation-blocking API).
+- `useUnsavedChanges(isDirty, form.reset)` warns on tab close/reload; pass its `confirmLeave` to `onNavigate` of in-app Cancel/Back links.
+- Next.js hides a page instead of unmounting it and keeps its state for a while, so reset a form that is done: `form.reset()` after a create, `form.reset(values)` after an edit, whether or not it leaves the page. Without `values`, an edit form goes back to the text from before the edit.
 - Every control has a `<label>` (`Field`), `aria-invalid` and `aria-describedby` pointing at its error.
 - The first field gets `autoFocus`; Enter submits (a real `<form>` with a submit button).
 

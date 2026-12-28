@@ -48,5 +48,12 @@
     "title": "Page not found",
     "description": "The address is wrong or the page was removed.",
     "home": "Go to the home page"
+  },
+  "Toast": {
+    "dismiss": "Dismiss notification",
+    "connectionError": "Could not reach the server. Check your connection and try again."
+  },
+  "UnsavedChanges": {
+    "confirm": "You have unsaved changes. Leave this page and discard them?"
   }
 }

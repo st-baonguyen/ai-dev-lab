@@ -1,6 +1,6 @@
 # REST foundation files
 
-Create any of these that do not exist yet, at exactly these paths. Also create the error files from `.claude/skills/errors/references/templates.md` (`shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`): the handlers below import them. If a file already exists, use it as it is.
+Create any of these that do not exist yet, at exactly these paths. If a file already exists, use it as it is. The handlers below also import the error files, which exist: `shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`.
 
 `core/auth.ts` is in "Authentication" in the skill.
 

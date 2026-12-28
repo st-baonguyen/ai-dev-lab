@@ -14,31 +14,31 @@ The point is that every layer knows its job: the user always gets a message they
 
 ## Foundation files
 
-`shared/types/api.ts` (codes, envelopes, `ActionResult`), `core/errors.ts` (classes), `core/http/errors.ts` (mapping). If any is missing, create it from [references/templates.md](references/templates.md) before writing code that needs it. Use the existing ones if present.
+`shared/types/api.ts` (codes, envelopes, `ActionResult`), `core/errors.ts` (classes), `core/http/errors.ts` (mapping). They exist: use them. [references/templates.md](references/templates.md) shows how they fit together and how to add a reason or a field error key.
 
-| Class                                     | `code`             | HTTP |
-| ----------------------------------------- | ------------------ | ---- |
-| `ValidationError(message?, fieldErrors?)` | `VALIDATION_ERROR` | 400  |
-| `UnauthenticatedError()`                  | `UNAUTHENTICATED`  | 401  |
-| `ForbiddenError(message?)`                | `FORBIDDEN`        | 403  |
-| `NotFoundError(resource, id?)`            | `NOT_FOUND`        | 404  |
-| `ConflictError(message, fieldErrors?)`    | `CONFLICT`         | 409  |
-| `BusinessRuleError(message)`              | `BUSINESS_RULE`    | 422  |
-| anything else                             | `INTERNAL_ERROR`   | 500  |
+| Class                                      | `code`             | HTTP |
+| ------------------------------------------ | ------------------ | ---- |
+| `ValidationError(message?, options?)`      | `VALIDATION_ERROR` | 400  |
+| `UnauthenticatedError(message?, options?)` | `UNAUTHENTICATED`  | 401  |
+| `ForbiddenError(message?, options?)`       | `FORBIDDEN`        | 403  |
+| `NotFoundError(resource, id?, options?)`   | `NOT_FOUND`        | 404  |
+| `ConflictError(message, options?)`         | `CONFLICT`         | 409  |
+| `BusinessRuleError(message, options?)`     | `BUSINESS_RULE`    | 422  |
+| anything else                              | `INTERNAL_ERROR`   | 500  |
 
-Add a new class only for a new `code`; otherwise reuse these with a specific message.
+`options` is `{ reason?, fieldErrors?, cause? }`. Add a new class only for a new `code`; for a more specific text add a `reason`.
 
 ## Who does what
 
-| Layer                                | Responsibility                                                                                                                                                                                                               |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/services` Part 1 (data access) | Catch Prisma errors you can explain and rethrow as `AppError` with context: `P2002` → `ConflictError("A post with this slug already exists.", { slug: [...] })`, `P2003` → `ConflictError`. Rethrow anything else untouched. |
-| Part 2 (rules)                       | Pure: return `boolean` or a value. No throwing, no messages.                                                                                                                                                                 |
-| Part 3 (use cases)                   | Decide and throw: `NotFoundError` for a missing target of a mutation, `ForbiddenError` when Part 2 says no, `BusinessRuleError` for a broken rule. Read-one use cases return `null` instead of throwing.                     |
-| Route Handler                        | `try { … } catch (err) { return errorResponse(err, "METHOD /path") }`. Turn a `null` from a read use case into `NotFoundError`.                                                                                              |
-| Server Action                        | `try { … } catch (err) { return toActionFailure(err, "nameAction") }`. Returns `{ ok: false, error }`; never throws an expected error at the client.                                                                         |
-| Server Component page                | `null` → `notFound()`. Let unexpected errors reach `error.tsx`. Do not wrap in `try/catch` to render a message.                                                                                                              |
-| Client component                     | Read `ActionResult`: `fieldErrors` under the fields, `message` in an error toast. For REST calls, catch `ApiClientError`. For render errors, rely on `error.tsx` / `catchError`.                                             |
+| Layer                                | Responsibility                                                                                                                                                                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/services` Part 1 (data access) | Catch Prisma errors you can explain and rethrow as `AppError` with context: `P2002` → `ConflictError("Slug is taken.", { fieldErrors: { slug: [{ key: "taken" }] }, cause: err })`, `P2003` → `ConflictError`. Rethrow anything else untouched. |
+| Part 2 (rules)                       | Pure: return `boolean` or a value. No throwing, no messages.                                                                                                                                                                                    |
+| Part 3 (use cases)                   | Decide and throw: `NotFoundError` for a missing target of a mutation, `ForbiddenError` when Part 2 says no, `BusinessRuleError` for a broken rule. Read-one use cases return `null` instead of throwing.                                        |
+| Route Handler                        | `try { … } catch (err) { return errorResponse(err, "METHOD /path") }`. Turn a `null` from a read use case into `NotFoundError`.                                                                                                                 |
+| Server Action                        | `try { … } catch (err) { return toActionFailure(err, "nameAction") }`. Returns `{ ok: false, error }`; never throws an expected error at the client.                                                                                            |
+| Server Component page                | `null` → `notFound()`. Let unexpected errors reach `error.tsx`. Do not wrap in `try/catch` to render a message.                                                                                                                                 |
+| Client component                     | Read `ActionResult`: `form.setServerErrors(error.fieldErrors)` under the fields, `useErrorMessage()(error)` in an error toast. For REST calls, catch `ApiClientError`. For render errors, rely on `error.tsx` / `catchError`.                   |
 
 `errorResponse` and `toActionFailure` both call `toAppError`, which also converts a stray `ZodError` (→ 400 with `fieldErrors`) and common Prisma codes. That is a safety net, not a reason to skip translating Prisma errors in Part 1 with a better message.
 
@@ -53,64 +53,26 @@ Add a new class only for a new `code`; otherwise reuse these with a specific mes
 
 ## Writing messages
 
-A message says what happened and what to do next, in the user's terms:
+There are two texts, for two readers:
+
+- **`message`** of an `AppError` is English, for logs and REST clients. The UI never shows it.
+- **What the user reads** is in `core/i18n/messages/`, in three languages: `Errors.<reason>` for the toast, `Validation.<key>` under a field.
+
+The user's text says what happened and what to do next, in their terms:
 
 - Good: "A post with this slug already exists. Choose another slug." / "Published posts can only be deleted by an admin. Unpublish it first." / "Title is required."
 - Bad: "Unique constraint failed on the fields: (`slug`)" / "Error 409" / "Something went wrong" (for an expected case) / "Invalid input" with no field.
 
-Field-level problems go in `fieldErrors` keyed by the form field name, so the form can show them inline.
+Field-level problems go in `fieldErrors` as `{ key, params? }`, keyed by the form field name, so the form can show them inline.
 
 ## Error UI (Next.js 16.4)
 
-Every route segment that loads data gets an `error.tsx`. Its props changed in Next 16: `error` is `unknown` (narrow before reading `.message` or `.digest`), and recovery is `retry()` (re-fetches and re-renders). `reset()` still exists but does not re-fetch, so prefer `retry`.
+Every route segment that loads data gets an `error.tsx`. Its props changed in Next 16: `error` is `unknown` (narrow before reading `.message` or `.digest`), and recovery is `retry()` (re-fetches and re-renders). `reset()` still exists but does not re-fetch, so prefer `retry`. Copy `app/[locale]/error.tsx` and give it a title that names what failed to load.
 
-```tsx
-"use client"; // error boundaries must be Client Components
-
-import { useEffect } from "react";
-import { Button } from "@/shared/components/ui/Button";
-
-export default function PostsError({
-  error,
-  retry,
-}: {
-  error: unknown;
-  retry: () => void;
-}) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-  const digest =
-    error instanceof Error && "digest" in error
-      ? String(error.digest)
-      : undefined;
-  return (
-    <div
-      role="alert"
-      className="mx-auto flex max-w-md flex-col items-center gap-3 p-12 text-center"
-    >
-      <h2 className="text-lg font-semibold">
-        We couldn&apos;t load the posts.
-      </h2>
-      <p className="text-sm text-black/60 dark:text-white/60">
-        Check your connection and try again.
-        {digest && (
-          <>
-            {" "}
-            If it keeps failing, report code <code>{digest}</code>.
-          </>
-        )}
-      </p>
-      <Button onClick={() => retry()}>Try again</Button>
-    </div>
-  );
-}
-```
-
-- `app/global-error.tsx` replaces the root layout when it fails, so it renders its own `<html>` and `<body>`. Add one if the app has none.
-- `not-found.tsx` next to pages that call `notFound()`, with a link back to the list.
+- `app/global-error.tsx` replaces the root layout when it fails, so it renders its own `<html>` and `<body>`. It is outside the providers: no `useTranslations`, no toast.
+- `not-found.tsx` next to pages that call `notFound()`, with a link back to the list. `app/[locale]/not-found.tsx` covers every other URL.
 - Around a widget that may fail without taking the page down (a sidebar chart), use `catchError` from `next/error` to build a component-level boundary instead of a whole-segment `error.tsx`. Read `node_modules/next/dist/docs/01-app/03-api-reference/04-functions/catchError.md` first.
-- Error boundaries do not catch errors in event handlers or after `await` in a transition callback. There, read the `ActionResult` (or catch `ApiClientError`) and show a toast.
+- Error boundaries do not catch errors in event handlers. They do catch what is thrown inside `startTransition` from `useTransition`, and then replace the whole page. In both places catch it yourself: read the `ActionResult` (or catch `ApiClientError`) and show a toast.
 - Toast rules (from the UI/UX doc): errors stay until dismissed and say why plus how to fix; success auto-dismisses after 3–5 s. See the `components` skill.
 
 ## Done checklist

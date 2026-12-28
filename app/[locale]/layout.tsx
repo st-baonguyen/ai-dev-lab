@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Noto_Sans_KR } from "next/font/google";
+import { QueryProvider } from "@/core/contexts/QueryProvider";
+import { ToastProvider } from "@/core/contexts/ToastContext";
 import { routing } from "@/core/i18n/routing";
 import { AppHeader } from "./_components/AppHeader";
 import "../globals.css";
@@ -37,8 +39,12 @@ export default async function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <AppHeader />
-          {children}
+          <QueryProvider>
+            <ToastProvider>
+              <AppHeader />
+              {children}
+            </ToastProvider>
+          </QueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

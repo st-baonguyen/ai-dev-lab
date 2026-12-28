@@ -40,8 +40,6 @@ docker compose up --build
 | `@tanstack/react-query`                    | Reads the browser repeats by itself (search as you type, polling); pages read data on the server |
 | `vitest`, `eslint`, `prettier`, `lefthook` | Tests, linting, formatting, git hooks                                                            |
 
-`zod`, the form packages and TanStack Query are installed ahead of `FEAT-01` PR 3a–3c; no app code uses them yet.
-
 ## AI-Driven Development Lab
 
 **Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, 2 of 5 boxes done, the rest depend on the `FEAT-01` PRs ([evidence](docs/ai-levels/evidence/L3.md), [PR status](docs/plans/FEAT-01-roadmap.md)) · L5, all 5 boxes done, counts as reached once L3 and L4 are ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started (`FEAT-01` PR 1b) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
