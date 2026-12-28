@@ -1,6 +1,6 @@
 # PR 2b: header, nút đổi ngôn ngữ và font (`feat/quiz-i18n-header`)
 
-- **Trạng thái:** đã duyệt 2026-12-26. Tách từ [`feat-quiz-i18n.md`](feat-quiz-i18n.md) (PR 2a), nơi ghi bối cảnh và các quyết định chung. Xếp chồng lên PR 2a, merge sau PR 2a.
+- **Trạng thái:** đã duyệt. Tách từ [`feat-quiz-i18n.md`](feat-quiz-i18n.md) (PR 2a), nơi ghi bối cảnh và các quyết định chung. Xếp chồng lên PR 2a, merge sau PR 2a.
 
 ## File thay đổi
 

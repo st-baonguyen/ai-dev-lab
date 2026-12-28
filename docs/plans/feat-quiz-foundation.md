@@ -1,6 +1,6 @@
 # PR 3a: lớp lỗi dùng chung (`feat/quiz-foundation`)
 
-- **Trạng thái:** đã duyệt 2026-12-27, đã code trong PR này. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md). File này từng là plan chung của PR 3. Phần chuẩn bị đã merge ([#22](https://github.com/st-baonguyen/ai-dev-lab/pull/22)); [3b](feat-quiz-ui-primitives.md) và [3c](feat-quiz-form-toast.md) nay có plan riêng.
+- **Trạng thái:** đã duyệt, đã code trong PR này. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md). File này từng là plan chung của PR 3. Phần chuẩn bị đã merge ([#22](https://github.com/st-baonguyen/ai-dev-lab/pull/22)); [3b](feat-quiz-ui-primitives.md) và [3c](feat-quiz-form-toast.md) nay có plan riêng.
 
 ## Context
 

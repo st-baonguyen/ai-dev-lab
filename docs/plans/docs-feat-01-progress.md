@@ -1,6 +1,6 @@
 # Cập nhật tiến trình và quy trình FEAT-01 (`docs/feat-01-progress`)
 
-- **Trạng thái:** phần quy trình đã duyệt 2026-12-27. Phần ghi tiến trình và xoá tài liệu frontend gốc làm trước đó, không có plan riêng.
+- **Trạng thái:** phần quy trình đã duyệt. Phần ghi tiến trình và xoá tài liệu frontend gốc làm trước đó, không có plan riêng.
 
 ## Context
 

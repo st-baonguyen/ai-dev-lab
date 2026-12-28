@@ -75,6 +75,8 @@ With a single commit, derive the title from it; with several, write one title th
 
 Read `.github/pull_request_template.md` (also try `.github/PULL_REQUEST_TEMPLATE.md`, `docs/pull_request_template.md` and the repo root). Keep every heading and checkbox from the template in its original order, and fill each section from the real diff and commits — don't invent test results or tick checklist boxes you haven't verified (leave unverified boxes unchecked and tell the user). Link issues the work closes (`Closes #123`) when a number appears in the branch name or commits. Templates often put guidance under a heading as HTML comments or `>` quote lines ("Describe what it implement"): replace that guidance with your content, but keep notes that apply to the whole section (like a "Note: developer is responsible for…" line under Checklist). Where the template has link placeholders such as `[Task/Bug URL]()`, fill in a real URL if the branch, commits or the user gave one, otherwise leave the placeholder for the author. Write "N/A" for sections that don't apply (e.g. Screenshots for a backend-only change).
 
+Write no dates or times in the description, also when the plan or a commit has one: "approved", not "approved on <date>".
+
 Long checklists (performance, security, UI/UX…) are the author's attestation, not yours. Tick only what you actually observed in this session (for example tests you ran, or a diff that plainly contains no secrets); leave everything else unchecked and mention to the user that they still need to go through it.
 
 If no template exists, say so, and use this minimal structure instead (then offer to save it as `.github/pull_request_template.md`):

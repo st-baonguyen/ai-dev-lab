@@ -1,6 +1,6 @@
 # PR 3b: UI primitive và trang lỗi (`feat/quiz-ui-primitives`)
 
-- **Trạng thái:** đã duyệt 2026-12-28. Tách ngày 2026-12-27 từ plan chung của PR 3, nội dung giữ nguyên. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md). PR 3a ([plan](feat-quiz-foundation.md)) đã merge ([#25](https://github.com/st-baonguyen/ai-dev-lab/pull/25)). Bổ sung trước khi duyệt: URL có dấu chấm dưới mã ngôn ngữ, kiểu `error: unknown`.
+- **Trạng thái:** đã duyệt. Tách từ plan chung của PR 3, nội dung giữ nguyên. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md). PR 3a ([plan](feat-quiz-foundation.md)) đã merge ([#25](https://github.com/st-baonguyen/ai-dev-lab/pull/25)). Bổ sung trước khi duyệt: URL có dấu chấm dưới mã ngôn ngữ, kiểu `error: unknown`.
 
 ## Context
 
@@ -22,7 +22,7 @@ Từ PR 4, màn hình nào cũng cần nút, hộp xác nhận, trạng thái r�
 
 ## Chỗ dễ sai
 
-- **Trang 404 làm đầy đĩa:** PR 2a từng gặp lỗi Next lưu 404 của từng URL lạ. Route catch-all có thể làm lỗi này quay lại với `/vi/<bất kỳ>`. **Đã thử 2026-12-28, không bị:** Next chỉ lưu một mẫu `[...rest]` cho mỗi ngôn ngữ; gọi thêm 300 URL lạ thì không có file mới. Giữ catch-all.
+- **Trang 404 làm đầy đĩa:** PR 2a từng gặp lỗi Next lưu 404 của từng URL lạ. Route catch-all có thể làm lỗi này quay lại với `/vi/<bất kỳ>`. **Đã thử, không bị:** Next chỉ lưu một mẫu `[...rest]` cho mỗi ngôn ngữ; gọi thêm 300 URL lạ thì không có file mới. Giữ catch-all.
 - **URL có dấu chấm:** `proxy.ts` cho `/vi/abc.php` đi qua, nên nó cũng vào catch-all và phải được kiểm tra như URL lạ khác.
 - **Mã 404 thật:** gọi `notFound()` sau khi đã stream thì status thành 200. Catch-all không được nằm dưới `loading.tsx` hay `<Suspense>`.
 - **Chữ cứng trong template:** "Cancel", "Loading…", "Type … to confirm" đều phải chuyển sang file dịch.

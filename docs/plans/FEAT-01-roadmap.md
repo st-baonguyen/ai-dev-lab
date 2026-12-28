@@ -1,6 +1,6 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt 2026-12-25. Cập nhật 2026-12-26: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c. Cập nhật 2026-12-27: làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; plan 3a đã duyệt, 3b và 3c có plan riêng, chờ duyệt. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; plan 3a đã duyệt, 3b và 3c có plan riêng, chờ duyệt. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
@@ -10,7 +10,7 @@ Spec `docs/features/FEAT-01-quiz.md` có 12 tính năng, còn repo mới là sta
 
 ## Phạm vi AI level
 
-App này chỉ áp dụng **L2–L5**. **Bỏ L6, L7, L8** (bạn chốt 24/12).
+App này chỉ áp dụng **L2–L5**. **Bỏ L6, L7, L8** (bạn đã chốt).
 
 | Level | Áp dụng thế nào                                                                                          | Từ PR |
 | ----- | -------------------------------------------------------------------------------------------------------- | ----- |
@@ -70,7 +70,7 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 | 11           | `feat/quiz-history`         | Lịch sử của mình (lọc theo chế độ, xem lại); SUPER_ADMIN xem kết quả mọi người                                                                                                            | 10        | 10           | Chưa làm                                                             |
 | 12           | `feat/quiz-leaderboard`     | Bảng xếp hạng theo chủ đề và All                                                                                                                                                          | 12        | 10           | Chưa làm                                                             |
 
-Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi PR trước đã merge, không chạy hai PR cùng lúc (chốt 2026-12-27). PR 1b làm ngay trước PR 7. Bản dùng thử được sớm nhất là sau PR 9.
+Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi PR trước đã merge, không chạy hai PR cùng lúc. PR 1b làm ngay trước PR 7. Bản dùng thử được sớm nhất là sau PR 9.
 
 ## Thiết kế chung
 
@@ -99,11 +99,11 @@ Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi P
   - Không copy file env thật vào worktree: container chỉ che file env ở gốc repo.
   - `node_modules` của worktree là bản Linux, nên git hook chạy trên máy từ worktree có thể lỗi. Commit trong container; chạy typecheck và test trong container trước khi push.
 - **Secret của PR 4 trong container:** container che file env ở gốc repo, nên app chạy trong đó không đọc được Google client và `BETTER_AUTH_SECRET`. Plan của PR 4 phải chọn cách đưa riêng các giá trị dev này vào, không bỏ lớp che.
-- **Phiên bản (luật 7 ngày, tính đến 23/12):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7. Thêm ở PR chuẩn bị (26/12): `react-hook-form` 7.94.0, `@hookform/resolvers` 7.0.22, `@tanstack/react-query` 5.108.9.
+- **Phiên bản (theo luật 7 ngày):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7. Thêm ở PR chuẩn bị: `react-hook-form` 7.94.0, `@hookform/resolvers` 7.0.22, `@tanstack/react-query` 5.108.9.
 
 ## Cách làm mỗi PR
 
-1. **Plan (L3):** mở session mới, tạo branch từ `main` mới nhất (từ PR 7: chạy script của 1b để tạo worktree kèm branch, rồi làm mọi bước trong worktree đó), viết plan chi tiết `docs/plans/<branch>.md` (dấu `/` đổi thành `-`), mục tiêu dưới 60 dòng. Bạn duyệt rồi mới code; ghi ngày duyệt vào plan.
+1. **Plan (L3):** mở session mới, tạo branch từ `main` mới nhất (từ PR 7: chạy script của 1b để tạo worktree kèm branch, rồi làm mọi bước trong worktree đó), viết plan chi tiết `docs/plans/<branch>.md` (dấu `/` đổi thành `-`), mục tiêu dưới 60 dòng. Bạn duyệt rồi mới code; ghi "đã duyệt" vào dòng Trạng thái của plan.
 2. **Môi trường (L2), mọi PR:** tra tài liệu thư viện bằng Context7; chạy app và kiểm tra trong dev container. PR có dùng DB thì đọc DB qua Postgres MCP trong container (trên máy, server này đang lỗi kết nối, xem [`L2.md`](../ai-levels/evidence/L2.md)). App desktop chạy trên máy nên hiện chưa đọc DB được bằng cách này. Trước PR 4 phải chọn: user sửa `npx` trên máy, hoặc chạy Claude Code trong container và review bằng agent `code-reviewer`.
 3. **Cô lập (L4), khi đủ điều kiện:** điều kiện là PR 1b đã merge, tức là từ PR 7. Worktree được tạo ngay ở bước 1; PR merge xong thì dọn bằng `worktree-prune.sh`.
 4. **Code, kiểm tra, review, báo cáo:** theo skill `driven-flow`. Viết unit test Vitest cho các quy tắc ở Part 2 của service. Không cài Playwright hay Stryker. Bạn duyệt báo cáo rồi mới commit và tạo PR bằng skill `create-pr`; bạn merge.
@@ -117,7 +117,7 @@ Giới hạn 15 file mỗi PR không tính các file tiến trình: file này, p
 
 | Ô                                                               | Điều kiện                                                                                                                                                                        |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L3: plan gọn và nằm trong PR; duyệt plan trước khi code (hai ô) | 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng (ít nhất là cập nhật dòng Trạng thái), dưới 60 dòng, ghi ngày duyệt; đổi hướng nào cũng được ghi vào plan trước khi code |
+| L3: plan gọn và nằm trong PR; duyệt plan trước khi code (hai ô) | 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng (ít nhất là cập nhật dòng Trạng thái), dưới 60 dòng, ghi "đã duyệt"; đổi hướng nào cũng được ghi vào plan trước khi code |
 | L3: `FEAT-01` giao xong                                         | PR 12 đã merge                                                                                                                                                                   |
 | L4: cả năm ô                                                    | 1b đã merge, có kết quả đo của lần thử hai worktree cạnh nhau                                                                                                                    |
 

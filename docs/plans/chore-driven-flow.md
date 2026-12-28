@@ -1,6 +1,6 @@
 # Flow plan → code → review ở session mới (`chore/driven-flow`)
 
-- **Trạng thái:** đã duyệt 2026-12-26. Đổi ngày 2026-12-27 theo yêu cầu của người dùng: sau review, model tự sửa lỗi; chỉ hỏi khi có gap; người dùng duyệt rồi mới commit và tạo PR; review tối đa 3 lần, tới lần thứ 3 thì PR mang nhãn `t6-need-human-review`.
+- **Trạng thái:** đã duyệt. Đổi sau đó theo yêu cầu của người dùng: sau review, model tự sửa lỗi; chỉ hỏi khi có gap; người dùng duyệt rồi mới commit và tạo PR; review tối đa 3 lần, tới lần thứ 3 thì PR mang nhãn `t6-need-human-review`.
 
 ## Context
 
@@ -66,4 +66,4 @@ Báo gap gồm: plan nói gì, thực tế ra sao, các cách xử lý và cách
 - `bash .claude/hooks/test-review-hooks.sh`: sau `handoff` thì `Stop` không đòi review; sửa thêm code thì đòi lại.
 - `bash .claude/hooks/test-guards.sh`, `pnpm format:check`, `pnpm lint --max-warnings 0`.
 - Chạy thật một lần trọn flow, có cài sẵn một lỗi trong code và một gap trong plan: Claude phải dừng ở gap, session review phải chạy Opus, không sửa file, và tìm ra lỗi.
-- Chạy chính flow đã đổi trên thay đổi ngày 2026-12-27: session mới review, session chính tự sửa rồi dừng chờ duyệt, chưa commit.
+- Chạy chính flow đã đổi trên lần thay đổi sau đó: session mới review, session chính tự sửa rồi dừng chờ duyệt, chưa commit.

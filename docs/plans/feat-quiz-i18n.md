@@ -1,6 +1,6 @@
 # PR 2: ba ngôn ngữ giao diện (`feat/quiz-i18n`)
 
-- **Trạng thái:** đã duyệt 2026-12-25. Roadmap: `docs/plans/FEAT-01-roadmap.md` (PR 2). Spec: `docs/features/FEAT-01-quiz.md`, tính năng 2.
+- **Trạng thái:** đã duyệt. Roadmap: `docs/plans/FEAT-01-roadmap.md` (PR 2). Spec: `docs/features/FEAT-01-quiz.md`, tính năng 2.
 
 ## Context
 
@@ -50,7 +50,7 @@ App vẫn là trang starter tiếng Anh. Mọi màn hình từ PR 3 trở đi c�
 
 `docs/ai-levels/PLAN.md` đang có sửa đổi chưa commit của bạn. Tôi không đụng tới; file này sẽ đi theo sang branch mới, nên đừng gộp vào PR này.
 
-## Bổ sung sau code review (đã duyệt 2026-12-25)
+## Bổ sung sau code review (đã duyệt)
 
 **Vấn đề:** URL lạ không qua proxy sẽ vào `app/[locale]` như một mã ngôn ngữ. Next lưu trang 404 của từng URL xuống đĩa, hạn cache 1 năm, nên bot có thể làm đầy đĩa. Đã thử trên bản build: `/zz1.php`, `/apizz2` và `/_nextzz3` đều bị lưu (matcher hiện bỏ qua cả đường dẫn chỉ _bắt đầu_ bằng `api` hoặc `_next`).
 
@@ -63,7 +63,7 @@ App vẫn là trang starter tiếng Anh. Mọi màn hình từ PR 3 trở đi c�
 
 **Kiểm tra:** build lại, gọi mỗi URL lạ hai lần: không có file mới trong `.next/server/route-cache`, `/favicon.ico` và ba trang ngôn ngữ vẫn trả 200.
 
-## Tách thành 2 PR (đã duyệt 2026-12-26)
+## Tách thành 2 PR (đã duyệt)
 
 Một PR gồm khoảng 30 file là quá nhiều để review. Nội dung giữ nguyên, chỉ chia lại; PR 2b xếp chồng lên PR 2a.
 

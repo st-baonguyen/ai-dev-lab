@@ -1,6 +1,6 @@
 # PR 3c: toast và hook cho form (`feat/quiz-form-toast`)
 
-- **Trạng thái:** chờ duyệt. Tách ngày 2026-12-27 từ plan chung của PR 3, nội dung giữ nguyên. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md). Cần PR 3b ([plan](feat-quiz-ui-primitives.md)) merge trước.
+- **Trạng thái:** chờ duyệt. Tách từ plan chung của PR 3, nội dung giữ nguyên. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md). Cần PR 3b ([plan](feat-quiz-ui-primitives.md)) merge trước.
 
 ## Context
 
