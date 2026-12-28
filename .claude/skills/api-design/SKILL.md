@@ -17,7 +17,7 @@ The reason for the split: the UI form and the REST client must get the same rule
 ## Before you write code
 
 - Read `.claude/rules/architecture.md` for where files go.
-- Check that the foundation files exist: `shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`, `core/http/route.ts`, `shared/validators/common.ts`, `shared/utils/pagination.ts`, `core/constants/cache-tags.ts`. Create the missing ones from [references/templates.md](references/templates.md) and the `errors` skill templates. Do not write a second, slightly different version of a helper that already exists.
+- Check that the foundation files exist: `shared/types/api.ts`, `core/errors.ts`, `core/http/errors.ts`, `core/http/route.ts`, `shared/validators/common.ts`, `shared/utils/pagination.ts`, `core/constants/cache-tags.ts`. Create the missing ones from [references/templates.md](references/templates.md); the error files exist, and the `errors` skill explains them. Do not write a second, slightly different version of a helper that already exists.
 - For a whole new resource, also follow the `database` skill (schema, migration, service) and look at the worked example in [references/example-posts.md](references/example-posts.md).
 
 ## Adding a resource, in order
@@ -202,7 +202,7 @@ export function usePostSearch(q: string) {
 
 - Start the key with the resource name and include every value the request depends on, so a write can call `invalidateQueries({ queryKey: ["posts"] })`.
 - Pass `signal`, so an outdated search is cancelled. Debounce the text before it reaches the hook.
-- Needs `QueryProvider` in the root layout (template in the `components` skill).
+- It runs under `QueryProvider` (`core/contexts/QueryProvider.tsx`), which the root layout already mounts.
 
 ## Done checklist
 

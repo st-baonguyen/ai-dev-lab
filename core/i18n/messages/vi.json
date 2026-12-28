@@ -48,5 +48,12 @@
     "title": "Không tìm thấy trang",
     "description": "Đường dẫn này sai hoặc trang đã bị xoá.",
     "home": "Về trang chủ"
+  },
+  "Toast": {
+    "dismiss": "Đóng thông báo",
+    "connectionError": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."
+  },
+  "UnsavedChanges": {
+    "confirm": "Bạn có thay đổi chưa lưu. Rời trang này và bỏ các thay đổi?"
   }
 }
