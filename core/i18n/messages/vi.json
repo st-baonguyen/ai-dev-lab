@@ -32,5 +32,21 @@
     "tooFewItems": "Cần ít nhất {min} mục.",
     "tooManyItems": "Tối đa {max} mục.",
     "wrongItemCount": "Cần đúng {count} mục."
+  },
+  "Common": {
+    "cancel": "Huỷ",
+    "loading": "Đang tải…",
+    "typeToConfirm": "Gõ <strong>{text}</strong> để xác nhận."
+  },
+  "ErrorPage": {
+    "title": "Không tải được trang này",
+    "description": "Kiểm tra kết nối mạng rồi thử lại.",
+    "code": "Nếu vẫn lỗi, hãy báo mã <code>{digest}</code>.",
+    "retry": "Thử lại"
+  },
+  "NotFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Đường dẫn này sai hoặc trang đã bị xoá.",
+    "home": "Về trang chủ"
   }
 }

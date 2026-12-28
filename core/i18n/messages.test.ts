@@ -20,10 +20,11 @@ function flatten(messages: Messages, prefix = ""): Map<string, string> {
   return flat;
 }
 
-// "{count, plural, …}" and "{name}" → ["count", "name"]
+// "{count, plural, …}" and "<strong>{name}</strong>" → ["<strong>", "count", "name"]
 function argumentNames(text: string): string[] {
   const names = [...text.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]);
-  return [...new Set(names)].sort();
+  const tags = [...text.matchAll(/<(\w+)>/g)].map((m) => m[0]);
+  return [...new Set([...names, ...tags])].sort();
 }
 
 const reference = flatten(vi);
@@ -42,7 +43,7 @@ describe.each([
     expect(empty).toEqual([]);
   });
 
-  it("uses the same arguments as vi", () => {
+  it("uses the same arguments and tags as vi", () => {
     for (const [key, text] of messages) {
       expect(argumentNames(text), key).toEqual(
         argumentNames(reference.get(key) ?? ""),
