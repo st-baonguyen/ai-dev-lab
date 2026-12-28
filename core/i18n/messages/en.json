@@ -32,5 +32,21 @@
     "tooFewItems": "Add at least {min, plural, one {# item} other {# items}}.",
     "tooManyItems": "Add at most {max, plural, one {# item} other {# items}}.",
     "wrongItemCount": "Exactly {count, plural, one {# item is} other {# items are}} required."
+  },
+  "Common": {
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "typeToConfirm": "Type <strong>{text}</strong> to confirm."
+  },
+  "ErrorPage": {
+    "title": "This page could not be loaded",
+    "description": "Check your connection and try again.",
+    "code": "If it keeps failing, report code <code>{digest}</code>.",
+    "retry": "Try again"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The address is wrong or the page was removed.",
+    "home": "Go to the home page"
   }
 }
