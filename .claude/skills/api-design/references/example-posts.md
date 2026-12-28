@@ -161,7 +161,7 @@ export async function DELETE(
 }
 ```
 
-### `app/admin/posts/actions.ts`
+### `app/[locale]/admin/posts/actions.ts`
 
 ```ts
 "use server";

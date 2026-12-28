@@ -5,17 +5,17 @@ description: TypeScript conventions for this Next.js 16 + React 19 + Prisma 7 re
 
 # typescript
 
-`tsconfig.json` is `strict`, so the compiler already catches a lot. These conventions cover what strict mode does not: where types come from, how they cross layers, and the escape hatches to avoid. Check your work with `pnpm exec tsc --noEmit` (needs `pnpm prisma generate` first) and `pnpm lint`.
+`tsconfig.json` is `strict`, so the compiler already catches a lot. These conventions cover what strict mode does not: where types come from, how they cross layers, and the escape hatches to avoid. Check your work with `pnpm typecheck` (generates the route types, then runs `tsc`; needs `pnpm prisma generate` first) and `pnpm lint --max-warnings 0`.
 
 ## Where each type comes from
 
-| Kind                                                         | Source of truth                                                                                | Location                                          |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Input (body, form, query, params)                            | Zod schema → `z.infer<typeof schema>`                                                          | `shared/validators/<resource>.ts`                 |
-| Domain type the app passes around                            | hand-written `type`                                                                            | `shared/types/<resource>.ts`                      |
-| DB row shape                                                 | `Prisma.<Model>GetPayload<{ select: typeof select }>`                                          | inside `core/services/<resource>.service.ts` only |
-| Wire contracts (`ApiError`, `ApiList<T>`, `ActionResult<T>`) |                                                                                                | `shared/types/api.ts`                             |
-| Route props                                                  | generated globals `PageProps<'/route'>`, `LayoutProps<'/route'>`, `RouteContext<'/api/route'>` | none to write                                     |
+| Kind                                                         | Source of truth                                                                                            | Location                                          |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Input (body, form, query, params)                            | Zod schema → `z.infer<typeof schema>`                                                                      | `shared/validators/<resource>.ts`                 |
+| Domain type the app passes around                            | hand-written `type`                                                                                        | `shared/types/<resource>.ts`                      |
+| DB row shape                                                 | `Prisma.<Model>GetPayload<{ select: typeof select }>`                                                      | inside `core/services/<resource>.service.ts` only |
+| Wire contracts (`ApiError`, `ApiList<T>`, `ActionResult<T>`) |                                                                                                            | `shared/types/api.ts`                             |
+| Route props                                                  | generated globals `PageProps<'/[locale]/route'>`, `LayoutProps<'/[locale]'>`, `RouteContext<'/api/route'>` | none to write                                     |
 
 Why the separation: Prisma types change when the schema changes and may contain columns that must not leave the server. Domain types are the stable contract between layers; the service's mapper is the one place that converts.
 
@@ -36,7 +36,7 @@ const STATUS_BY_CODE = { VALIDATION_ERROR: 400 /* … */ } satisfies Record<
 ```
 
 - **Non-null `!`**: handle the `null` (early return, `notFound()`, throw `NotFoundError`).
-- **`@ts-ignore` / `@ts-expect-error` / `eslint-disable`**: fix the type. If truly unavoidable, explain why on the same line and tell the user.
+- **`@ts-ignore` / `@ts-expect-error` / `eslint-disable`**: fix the type or the code. A reason in the comment does not help: ESLint reports the TypeScript directives and ignores its own disable comments, so CI fails either way. If a rule is really wrong for a case, tell the user and let them decide about the config.
 
 ## Next.js 16 types
 
@@ -45,7 +45,7 @@ const STATUS_BY_CODE = { VALIDATION_ERROR: 400 /* … */ } satisfies Record<
 export default async function Page({
   params,
   searchParams,
-}: PageProps<"/posts/[id]">) {
+}: PageProps<"/[locale]/posts/[id]">) {
   const { id } = await params;
 }
 
@@ -58,7 +58,7 @@ export async function GET(
 }
 ```
 
-- These globals are generated by `next dev`, `next build` or `next typegen`. If `tsc` says a route literal is unknown, run `pnpm exec next typegen` rather than typing props by hand.
+- These globals are generated by `next dev`, `next build` or `next typegen`. If `tsc` says a route literal is unknown, check that a page route starts with `/[locale]`, then run `pnpm typecheck`, which generates them, rather than typing props by hand.
 - `searchParams` values are `string | string[] | undefined`. Parse them with a Zod schema; never cast.
 - `error.tsx` props: `{ error: unknown; retry: () => void }`. Narrow `error` before reading `.message` or `.digest`.
 
@@ -109,9 +109,9 @@ Prefer this to optional flags (`{ isLoading?: boolean; error?: string; data?: T 
 
 ## Done checklist
 
-- [ ] No `any`, unchecked `as`, `!`, `@ts-ignore`
+- [ ] No `any`, unchecked `as`, `!`, or comment that switches a check off
 - [ ] Input types from Zod, domain types in `shared/types`, Prisma types only inside services
 - [ ] Route props use `PageProps`/`LayoutProps`/`RouteContext`; params awaited and parsed
 - [ ] Outcomes as discriminated unions; switches exhaustive
 - [ ] Props to client components serializable and minimal; REST date fields typed as `string`
-- [ ] `pnpm exec tsc --noEmit` and `pnpm lint` pass
+- [ ] `pnpm typecheck`, `pnpm lint --max-warnings 0` and `pnpm test` pass

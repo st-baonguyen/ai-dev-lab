@@ -6,9 +6,9 @@ Top-level folders: `app/` (routes only), `core/`, `shared/`, plus `tests/` (unit
 
 | What the code does                                             | Where it goes                                                     |
 | -------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Route entry: `page`, `layout`, `loading`, `error`, `not-found` | `app/<route>/` (thin)                                             |
-| Component used by one route only                               | `app/<route>/_components/`                                        |
-| Server Actions of a route                                      | `app/<route>/actions.ts` (`'use server'`, thin)                   |
+| Route entry: `page`, `layout`, `loading`, `error`, `not-found` | `app/[locale]/<route>/` (thin)                                    |
+| Component used by one route only                               | `app/[locale]/<route>/_components/`                               |
+| Server Actions of a route                                      | `app/[locale]/<route>/actions.ts` (`'use server'`, thin)          |
 | REST endpoint                                                  | `app/api/<resource>/route.ts`, `app/api/<resource>/[id]/route.ts` |
 | Prisma query + mapping row → domain type                       | `core/services/<resource>.service.ts`, Part 1 (not exported)      |
 | Business rule, permission check (pure)                         | same file, Part 2                                                 |
@@ -29,6 +29,8 @@ Top-level folders: `app/` (routes only), `core/`, `shared/`, plus `tests/` (unit
 | Domain types, DTOs, `ActionResult`, API envelopes              | `shared/types/`                                                   |
 | Zod schemas and their `z.infer` input types                    | `shared/validators/`                                              |
 | Unit test of any of the above                                  | `tests/<same path as the code>.test.ts`, never next to the code   |
+
+Pages and their actions live under `app/[locale]/`. Only `app/api/`, `global-error.tsx` and shared files such as `globals.css` sit directly in `app/`.
 
 ## Dependency rules
 

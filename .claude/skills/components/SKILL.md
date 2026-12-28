@@ -9,14 +9,14 @@ This skill defines how UI is built here: where the code goes (the layers are in 
 
 ## Where things go
 
-| What                                                                                | Where                                    |
-| ----------------------------------------------------------------------------------- | ---------------------------------------- |
-| Route entry (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) | `app/<route>/`                           |
-| Component used by one route                                                         | `app/<route>/_components/PascalCase.tsx` |
-| Domain component reused across routes (`PostCard`)                                  | `shared/components/<domain>/`            |
-| Generic primitive (`Button`, `ConfirmDialog`, `Skeleton`)                           | `shared/components/ui/`                  |
-| Client hook (`useZodForm`, `usePostSearch`)                                         | `shared/hooks/useX.ts`                   |
-| Cross-cutting context (toasts, theme)                                               | `core/contexts/`                         |
+| What                                                                                | Where                                             |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Route entry (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) | `app/[locale]/<route>/`                           |
+| Component used by one route                                                         | `app/[locale]/<route>/_components/PascalCase.tsx` |
+| Domain component reused across routes (`PostCard`)                                  | `shared/components/<domain>/`                     |
+| Generic primitive (`Button`, `ConfirmDialog`, `Skeleton`)                           | `shared/components/ui/`                           |
+| Client hook (`useZodForm`, `usePostSearch`)                                         | `shared/hooks/useX.ts`                            |
+| Cross-cutting context (toasts, theme)                                               | `core/contexts/`                                  |
 
 Components in `shared/components/` get data and callbacks through props; they never import `core/services` or a route's actions. Route-private components in `_components/` may import their route's `actions.ts`.
 
@@ -45,16 +45,28 @@ async function PostList({
 }: Pick<PostsPageProps, "searchParams">) {
   const parsed = listPostsQuerySchema.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
-  const { data: posts } = await listPublishedPosts(query);
+  const actor = await getCurrentUser();
+  if (actor?.role !== "ADMIN") notFound();
+  const { data: posts } = await listAllPosts(query, actor);
   return <PostTable posts={posts} />;
 }
 ```
 
 - `cacheComponents` is on: the DB read and `await searchParams` sit inside `<Suspense>`, so the static shell (heading, layout) renders at once and the build never touches the DB.
 - No Prisma, no `fetch('/api/…')` to our own API, no business rules in a page.
+- A page only some users may see checks the user itself, next to the read, and the use case checks again: a hidden link is not protection, and the use case is also called from elsewhere.
 - A missing record → `notFound()`; bad search params → defaults, not a crash.
 - Server Components by default. `'use client'` only on the leaf that needs state, effects, event handlers or browser APIs (the table with a delete button, the form), never on the page.
 - Props crossing into a Client Component must be serializable: plain objects, arrays, `Date`, Server Actions. No class instances, no other functions.
+
+## Texts and languages
+
+The app runs in Vietnamese, English and Korean, so a string written in a component shows in one language only.
+
+- Every text is a key, `aria-label`, placeholder and page title included. Add it to `vi.json`, `en.json` and `ko.json` in `core/i18n/messages/`, under a namespace named after the screen (`AdminPosts`). `tests/core/i18n/messages.test.ts` fails when a file lacks a key; `tsc` rejects a key that does not exist.
+- Read it with `useTranslations("AdminPosts")`, in Server and Client Components alike. In an `async` component or `generateMetadata`, use `await getTranslations("AdminPosts")` from `next-intl/server`.
+- Variables and plurals go in the message (`"{title} was deleted."`), never glued together in code: word order differs per language. Dates and numbers go through `useFormatter` / `getFormatter`.
+- `Link`, `useRouter`, `usePathname` and `redirect` come from `@/core/i18n/navigation`, with paths that leave out the locale (`/admin/posts`). `notFound` and `unstable_rethrow` still come from `next/navigation`.
 
 ## Client-side data (TanStack Query)
 
@@ -147,5 +159,7 @@ Tailwind v4 utilities (configured through `@tailwindcss/turbopack`; tokens `bg-b
 - [ ] Buttons disabled with a spinner while pending; every mutation ends in a toast
 - [ ] No `useQuery` for data the page could read on the server
 - [ ] Forms: `useZodForm`, inline validation with the shared schema, server field errors shown, unsaved-changes guard, first field focused
+- [ ] No text in the code: every string is a key in all three message files; `Link`/`useRouter` from `@/core/i18n/navigation`
+- [ ] A restricted page checks the user, and so does its use case
 - [ ] Empty lists show `EmptyState` with a next action
-- [ ] `pnpm exec tsc --noEmit` and `pnpm lint` pass
+- [ ] `pnpm typecheck`, `pnpm lint --max-warnings 0` and `pnpm test` pass

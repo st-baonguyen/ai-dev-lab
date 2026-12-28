@@ -1,6 +1,8 @@
 # Service template: core/services/post.service.ts
 
-The three-part service for the `Post` model. Types and validators it imports are in `.claude/skills/api-design/references/example-posts.md`; `Page`, `toPageMeta`, `toSkipTake` in the api-design templates; error classes in the errors templates.
+The three-part service for the `Post` model. Types and validators it imports are in `.claude/skills/api-design/references/example-posts.md`; `Page`, `toPageMeta`, `toSkipTake` in the api-design templates; error classes in `core/errors.ts`.
+
+`POST_PUBLISHED` is an error reason: without it the user would only read the general text of `BUSINESS_RULE`. Adding one takes a type, three messages and a test entry; see "Add a reason" in `.claude/skills/errors/references/templates.md`.
 
 ### `core/services/post.service.ts`
 
@@ -63,11 +65,12 @@ async function findPostById(id: number): Promise<Post | null> {
   return row ? toPost(row) : null;
 }
 
-async function findPublishedPosts(
+async function findPosts(
   query: ListPostsQuery,
+  filter: Prisma.PostWhereInput = {},
 ): Promise<Page<PostSummary>> {
   const where: Prisma.PostWhereInput = {
-    published: true,
+    ...filter,
     ...(query.q && { title: { contains: query.q, mode: "insensitive" } }),
   };
   const [rows, total] = await prisma.$transaction([
@@ -93,7 +96,9 @@ async function insertPost(
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2003"
     ) {
-      throw new ConflictError("The author of this post no longer exists.");
+      throw new ConflictError("The author of this post no longer exists.", {
+        cause: err,
+      });
     }
     throw err;
   }
@@ -118,6 +123,11 @@ async function deletePostRow(id: number): Promise<void> {
 // - Exported so they can be unit-tested
 // ─────────────────────────────────────────────────────────────────────
 
+export function canListAllPosts(actor: Actor): boolean {
+  // Rule: only admins see other people's drafts.
+  return actor.role === "ADMIN";
+}
+
 export function canEditPost(post: Post, actor: Actor): boolean {
   // Rule: authors edit their own posts; admins edit any post.
   return actor.role === "ADMIN" || post.authorId === actor.id;
@@ -133,7 +143,8 @@ export function canDeletePost(post: Post, actor: Actor): boolean {
 // PART 3 - USE CASES
 // - One exported function per user task; entry points (pages, route handlers,
 //   Server Actions) call only these
-// - Throw AppErrors with messages the user can act on
+// - Throw AppErrors: an English message for logs, plus a `reason` when the user
+//   needs a more specific text than the one of the code
 // ─────────────────────────────────────────────────────────────────────
 
 /** Read-one returns null when missing: the caller decides (notFound() or 404). */
@@ -144,7 +155,16 @@ export async function getPost(id: number): Promise<Post | null> {
 export async function listPublishedPosts(
   query: ListPostsQuery,
 ): Promise<Page<PostSummary>> {
-  return findPublishedPosts(query);
+  return findPosts(query, { published: true });
+}
+
+/** For the admin table: drafts included. */
+export async function listAllPosts(
+  query: ListPostsQuery,
+  actor: Actor,
+): Promise<Page<PostSummary>> {
+  if (!canListAllPosts(actor)) throw new ForbiddenError();
+  return findPosts(query);
 }
 
 export async function createPost(
@@ -172,7 +192,8 @@ export async function deletePost(id: number, actor: Actor): Promise<void> {
   if (!canDeletePost(post, actor)) {
     throw post.published
       ? new BusinessRuleError(
-          "Published posts can only be deleted by an admin. Unpublish it first.",
+          `Post ${id} is published; only an admin can delete it.`,
+          { reason: "POST_PUBLISHED" },
         )
       : new ForbiddenError("You can only delete your own posts.");
   }

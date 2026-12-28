@@ -39,9 +39,11 @@ The same keys go into `vi.json` and `ko.json`.
 
 ```tsx
 import { useTranslations } from "next-intl";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getCurrentUser } from "@/core/auth";
 import { Link } from "@/core/i18n/navigation";
-import { listPublishedPosts } from "@/core/services/post.service";
+import { listAllPosts } from "@/core/services/post.service";
 import { buttonClasses } from "@/shared/components/ui/Button";
 import { TableSkeleton } from "@/shared/components/ui/Skeleton";
 import { listPostsQuerySchema } from "@/shared/validators/post";
@@ -72,10 +74,14 @@ async function PostList({
 }: Pick<PostsPageProps, "searchParams">) {
   const parsed = listPostsQuerySchema.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
-  const { data: posts } = await listPublishedPosts(query);
+  const actor = await getCurrentUser();
+  if (actor?.role !== "ADMIN") notFound();
+  const { data: posts } = await listAllPosts(query, actor);
   return <PostTable posts={posts} />;
 }
 ```
+
+`listAllPosts` includes drafts, which the public `listPublishedPosts` leaves out: with that one, a post would not show up here after it is created. `notFound()` shows everyone else the not-found screen, and `listAllPosts` checks the role again. The check runs inside `<Suspense>`, so the heading and the link outside it are sent first, to anyone: keep private data inside the checked component.
 
 ### `app/[locale]/admin/posts/loading.tsx`
 
@@ -206,6 +212,8 @@ export function PostTable({ posts }: { posts: PostSummary[] }) {
 `confirmText` is set for published posts only: they are the critical data here.
 
 ### `app/[locale]/admin/posts/new/page.tsx`
+
+This page shows no data and has no check of its own: any signed-in user may create a post, and `createPostAction` checks that. If only admins may do a write, add a Part 2 rule and check it in the use case, as `listAllPosts` does; a check in the page does not stop a direct call to the action.
 
 ```tsx
 import { useTranslations } from "next-intl";

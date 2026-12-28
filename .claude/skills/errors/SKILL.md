@@ -77,9 +77,12 @@ Every route segment that loads data gets an `error.tsx`. Its props changed in Ne
 
 ## Done checklist
 
-- [ ] Expected failures are `AppError` subclasses with actionable messages; no string throws
+- [ ] Expected failures are `AppError` subclasses with an English `message`; no string throws
+- [ ] A `reason` with a text in all three languages wherever the general text of the `code` does not say what to do
+- [ ] New rules that refuse something have a unit test in `tests/core/services/`
 - [ ] Prisma errors translated in Part 1 where a better message exists
 - [ ] Route handlers end in `errorResponse`, actions in `toActionFailure`; no empty catch
 - [ ] `redirect()`/`notFound()` not swallowed by a `catch`
 - [ ] No internal message, stack or Prisma text reaches the client
 - [ ] Data-loading segments have `error.tsx` with `retry`; missing records use `notFound()`
+- [ ] `pnpm typecheck`, `pnpm lint --max-warnings 0` and `pnpm test` pass

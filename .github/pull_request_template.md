@@ -2,8 +2,7 @@
 
 <!-- Leave out only for a one-sentence change. -->
 
-- Plan: `docs/plans/<branch>.md`
-- Files to change:
+- Areas changed:
 - Interfaces touched (routes, actions, use cases, schema, env):
 - How to verify:
 

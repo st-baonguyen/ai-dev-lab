@@ -75,6 +75,8 @@ With a single commit, derive the title from it; with several, write one title th
 
 Read `.github/pull_request_template.md` (also try `.github/PULL_REQUEST_TEMPLATE.md`, `docs/pull_request_template.md` and the repo root). Keep every heading and checkbox from the template in its original order, and fill each section from the real diff and commits — don't invent test results or tick checklist boxes you haven't verified (leave unverified boxes unchecked and tell the user). Link issues the work closes (`Closes #123`) when a number appears in the branch name or commits. Templates often put guidance under a heading as HTML comments or `>` quote lines ("Describe what it implement"): replace that guidance with your content, but keep notes that apply to the whole section (like a "Note: developer is responsible for…" line under Checklist). Where the template has link placeholders such as `[Task/Bug URL]()`, fill in a real URL if the branch, commits or the user gave one, otherwise leave the placeholder for the author. Write "N/A" for sections that don't apply (e.g. Screenshots for a backend-only change).
 
+Keep the description short: a few plain sentences a reviewer can read in a minute. Put no file links or file paths in it, the plan file included; the reviewer has the diff. Name areas in words instead ("the error skill and the service template"). In the Plan section, say how to verify. The plan file itself is still committed with the PR.
+
 Write no dates or times in the description, also when the plan or a commit has one: "approved", not "approved on <date>".
 
 Long checklists (performance, security, UI/UX…) are the author's attestation, not yours. Tick only what you actually observed in this session (for example tests you ran, or a diff that plainly contains no secrets); leave everything else unchecked and mention to the user that they still need to go through it.
@@ -126,7 +128,7 @@ Show the user one compact summary and wait for a yes (they may edit any part). W
 
 After approval:
 
-1. Commit (`git commit -m ...`; use a HEREDOC for multi-line messages).
+1. Write the message to a temp file and commit with `git commit -F <file>`. Not `-m`: the agent guard reads the whole command, so a message that mentions an env file would be blocked.
 2. Push the branch if it isn't on the remote: `git push -u origin <branch>`.
 3. Only with a base-branch label: ensure it exists with the right color (idempotent — creates or updates):
    ```bash
