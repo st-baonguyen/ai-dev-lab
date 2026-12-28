@@ -28,7 +28,7 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 - Không đưa tài khoản git vào container. Ai commit và tạo PR tuỳ chỗ Claude Code chạy:
   - Trên máy, PR ở thư mục gốc: Claude commit, push và tạo PR sau khi user duyệt (bước 4 của "Cách làm mỗi PR").
   - Trên máy, PR trong worktree (từ PR 7): cũng sau khi user duyệt, nhưng commit phải chạy trong container qua `docker compose exec`, vì `node_modules` của worktree là bản Linux (user đặt sẵn tên và email git trong container). Push chạy từ máy, nơi có tài khoản git; plan của 1b phải chốt cách để hook pre-push qua được ở đó mà không tắt hook.
-  - Trong container: PR ở thư mục gốc thì user commit; PR trong worktree thì commit trong container (cần tên và email git, user tự đặt). User push và tạo PR từ máy. PR tạo tay không được `pr-reviewer` tự review, nên phải chạy `.claude/hooks/review-pr.sh <số PR>`.
+  - Trong container: PR ở thư mục gốc thì user commit; PR trong worktree thì commit trong container (cần tên và email git, user tự đặt). User push và tạo PR từ máy. PR tạo tay không được tự gắn nhãn, nên phải chạy `.claude/hooks/label-pr.sh <số PR>`.
 - PR 1 thêm: mở port của container ra máy (3000 cho thư mục gốc, 3001–3002 cho worktree) và ghi cách chạy không cần extension vào `CLAUDE.md`.
 
 ## Điểm đã chốt, khác hoặc bổ sung spec (PR 1 ghi vào spec)
