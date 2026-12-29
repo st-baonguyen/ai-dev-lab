@@ -54,6 +54,7 @@ Docker compose passes these five values to the `app` service and to the dev cont
 | `zod` 4                                    | One schema per input, shared by forms, Server Actions and the API                                |
 | `react-hook-form`, `@hookform/resolvers`   | Form state and inline validation with the Zod schema                                             |
 | `@tanstack/react-query`                    | Reads the browser repeats by itself (search as you type, polling); pages read data on the server |
+| `@testing-library/*`, `jsdom`              | Component and hook tests, in a simulated browser                                                 |
 | `vitest`, `eslint`, `prettier`, `lefthook` | Tests, linting, formatting, git hooks                                                            |
 
 ## AI-Driven Development Lab

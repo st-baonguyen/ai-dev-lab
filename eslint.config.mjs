@@ -29,7 +29,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // Unit tests are tests/**/*.test.ts, end-to-end tests live in e2e/, never next to the
+  // Unit tests are tests/**/*.test.{ts,tsx}, end-to-end tests live in e2e/, never next to the
   // code. A .spec file in tests/ is reported too: Vitest does not run it.
   {
     files: ["**/*.{test,spec}.{ts,tsx}"],
@@ -40,7 +40,7 @@ const eslintConfig = defineConfig([
         {
           selector: "Program",
           message:
-            "Move this test to tests/, under the same path as the code it tests, and name it *.test.ts (e.g. tests/shared/utils/pagination.test.ts).",
+            "Move this test to tests/, under the same path as the code it tests, and name it *.test.ts, or *.test.tsx when it renders a component or hook (e.g. tests/shared/utils/pagination.test.ts).",
         },
       ],
     },

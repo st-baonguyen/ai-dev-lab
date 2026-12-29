@@ -28,7 +28,7 @@ Top-level folders: `app/` (routes only), `core/`, `shared/`, plus `tests/` (unit
 | Pure helper (format, parse, calculate)                         | `shared/utils/`                                                   |
 | Domain types, DTOs, `ActionResult`, API envelopes              | `shared/types/`                                                   |
 | Zod schemas and their `z.infer` input types                    | `shared/validators/`                                              |
-| Unit test of any of the above                                  | `tests/<same path as the code>.test.ts`, never next to the code   |
+| Unit test of any of the above                                  | `tests/<same path>.test.ts(x)`, never next to the code            |
 
 Pages and their actions live under `app/[locale]/`. Only `app/api/`, `global-error.tsx` and shared files such as `globals.css` sit directly in `app/`.
 
