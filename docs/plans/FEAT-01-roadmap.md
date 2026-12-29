@@ -1,6 +1,6 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; PR 4 tách thành 4a, 4b, rồi 4a tách tiếp thành 4a-1, 4a-2; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; 3a, 3b và 3c đã merge. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; PR 4 tách thành 4a, 4b, rồi 4a tách tiếp thành 4a-1, 4a-2 và 4b thành 4b-1, 4b-2; quyền lưu ở cột `role` trong DB, bỏ `SUPER_ADMIN_EMAILS`; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; các PR đến 4a-2 đã merge. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
@@ -59,10 +59,11 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 | 3a           | `feat/quiz-foundation`      | Lớp lỗi, mapping, mã lỗi dịch được                                                                                                                                                                                  | nền       | 3 (chuẩn bị) | Đã merge ([#25](https://github.com/st-baonguyen/ai-dev-lab/pull/25)) |
 | 3b           | `feat/quiz-ui-primitives`   | UI primitive, `error.tsx` / `not-found.tsx` / `global-error.tsx`                                                                                                                                                    | nền       | 3a           | Đã merge ([#27](https://github.com/st-baonguyen/ai-dev-lab/pull/27)) |
 | 3c           | `feat/quiz-form-toast`      | Toast, `QueryProvider`, `useZodForm` và các hook cho form                                                                                                                                                           | nền       | 3b           | Đã merge ([#29](https://github.com/st-baonguyen/ai-dev-lab/pull/29)) |
-| 4a-1         | `feat/quiz-auth-core`       | Bảng auth, id của user sang UUID, bỏ bảng mẫu `Post`, seed chuyển sang `upsert`, chặn role `readonly` đọc bảng auth; Better Auth + Google, route callback, `getCurrentUser`, `DEV_ACTOR_ID`, biến env trong compose | 1         | 3c           | Đang làm                                                             |
-| 4a-2         | `feat/quiz-google-login`    | Trang đăng nhập, tên và nút đăng xuất ở header                                                                                                                                                                      | 1         | 4a-1         | Đang làm                                                             |
-| 4b           | `feat/quiz-admin-access`    | Quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`, cập nhật code mẫu về auth trong các skill                                                                                                                       | 1         | 4a-2         | Chưa làm                                                             |
-| 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                                                                                                  | 3         | 4b           | Chưa làm                                                             |
+| 4a-1         | `feat/quiz-auth-core`       | Bảng auth, id của user sang UUID, bỏ bảng mẫu `Post`, seed chuyển sang `upsert`, chặn role `readonly` đọc bảng auth; Better Auth + Google, route callback, `getCurrentUser`, `DEV_ACTOR_ID`, biến env trong compose | 1         | 3c           | Đã merge ([#33](https://github.com/st-baonguyen/ai-dev-lab/pull/33)) |
+| 4a-2         | `feat/quiz-google-login`    | Trang đăng nhập, tên và nút đăng xuất ở header                                                                                                                                                                      | 1         | 4a-1         | Đã merge ([#34](https://github.com/st-baonguyen/ai-dev-lab/pull/34)) |
+| 4b-1         | `feat/quiz-admin-access`    | Cột `User.role`, `getCurrentUser()` trả `role`, `requireSuperAdmin()`; bỏ `SUPER_ADMIN_EMAILS`, admin được đặt trong DB                                                                                             | 1         | 4a-2         | Đang làm                                                             |
+| 4b-2         | `feat/quiz-admin-page`      | Trang `/admin` có chặn, link trên header, cập nhật code mẫu về auth trong các skill                                                                                                                                 | 1         | 4b-1         | Chưa làm                                                             |
+| 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                                                                                                  | 3         | 4b-2         | Chưa làm                                                             |
 | 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                                                                                                       | 4         | 5            | Chưa làm                                                             |
 | 1b           | `chore/l4-isolation`        | `scripts/worktree-setup.sh` và `worktree-prune.sh`: worktree, branch, port, schema riêng cho mỗi task; git-ignore thư mục worktree; chạy thử hai worktree cạnh nhau làm bằng chứng L4                               | L4        | 6            | Chưa làm                                                             |
 | 7            | `feat/quiz-question-import` | Nhập JSON: kiểm tra cả file, báo lỗi theo từng câu, sai một câu thì không ghi câu nào; phải tự phân biệt thiếu giá trị với sai kiểu, vì `toFieldErrors` báo cả hai là `required`                                    | 4         | 1b           | Chưa làm                                                             |
@@ -100,7 +101,7 @@ Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi P
   - Container đặt sẵn `DATABASE_URL`, giá trị này thắng file env của worktree, nên script phải đặt biến riêng cho từng worktree.
   - Không copy file env thật vào worktree: container chỉ che file env ở gốc repo.
   - `node_modules` của worktree là bản Linux, nên git hook chạy trên máy từ worktree có thể lỗi. Commit trong container; chạy typecheck và test trong container trước khi push.
-- **Secret của PR 4a trong container:** container vẫn che file env ở gốc repo; compose truyền vào đúng 5 biến theo tên, không có giá trị mặc định cho secret.
+- **Secret của PR 4a trong container:** container vẫn che file env ở gốc repo; compose truyền vào đúng 4 biến theo tên, không có giá trị mặc định cho secret.
 - **Phiên bản (theo luật 7 ngày):** `better-auth` 1.7.30, `next-intl` 4.17.3, `zod` 4.6.7. Thêm ở PR chuẩn bị: `react-hook-form` 7.94.0, `@hookform/resolvers` 7.0.22, `@tanstack/react-query` 5.108.9.
 
 ## Cách làm mỗi PR
@@ -131,7 +132,7 @@ L5 đã đủ ô, kể cả Layer 4 (ruleset trên `main`). L3, L4 và L5 chỉ 
 
 **PR 1** gồm: sửa `docs/features/FEAT-01-quiz.md`, `.github/pull_request_template.md`, `CLAUDE.md`, `.devcontainer/docker-compose.yml` (mở port), checklist L3 trong `README.md`; tạo `docs/plans/FEAT-01-roadmap.md` và `docs/ai-levels/evidence/L3.md`. Kèm theo là đóng nốt L2: tìm nguyên nhân Postgres MCP lỗi, chạy một truy vấn đọc, cập nhật `evidence/L2.md`.
 
-**Cần bạn chuẩn bị để thử PR 4a:** tạo Google OAuth client với redirect `http://localhost:3000/api/auth/callback/google` (thêm cả port 3001 và 3002 cho worktree), rồi tự điền `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SUPER_ADMIN_EMAILS` vào `.env`.
+**Cần bạn chuẩn bị để thử PR 4a:** tạo Google OAuth client với redirect `http://localhost:3000/api/auth/callback/google` (thêm cả port 3001 và 3002 cho worktree), rồi tự điền `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` vào `.env`.
 
 ## Cần sửa sau
 
@@ -142,7 +143,8 @@ L5 đã đủ ô, kể cả Layer 4 (ruleset trên `main`). L3, L4 và L5 chỉ 
 - **Mọi PR:** `pnpm format:check`, `pnpm lint --max-warnings 0`, `pnpm typecheck`, `pnpm test`, `pnpm build` khi DB tắt; CI xanh. PR có UI thì chạy thử trên trình duyệt ở cả ba ngôn ngữ.
 - **PR 1b:** thử một lần với hai worktree tạm chạy app cùng lúc ở hai port, ghi dữ liệu bên này không thấy ở bên kia; prune chỉ xoá worktree đã merge.
 - **PR 4a:** đăng nhập và đăng xuất bằng Google thật; lỗi ở phần đăng nhập không làm hỏng trang chủ.
-- **PR 4b:** user thường vào `/admin` bị chặn.
+- **PR 4b-1:** user mới là User; đặt SUPER_ADMIN trong DB rồi đăng nhập lại, quyền vẫn giữ nguyên.
+- **PR 4b-2:** user thường vào `/admin` bị chặn.
 - **PR 5:** user thường gọi thẳng Server Action của admin cũng bị chặn (PR 5 mới có action admin đầu tiên).
 - **PR 8:** 45 câu, tối đa 10 → 5 set đủ 10 câu (Set 5 có 5 câu bù) và một set random. Thêm 5 câu khi Set 1 đã có người làm → Set 1 giữ nguyên, phần còn lại chia lại.
 - **PR 9–10:** tải lại trang và mở trình duyệt khác vẫn làm tiếp đúng chỗ; đóng tab quá giờ thì bài tự nộp; response của Test không có đáp án đúng.

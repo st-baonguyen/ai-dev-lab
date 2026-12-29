@@ -3,11 +3,15 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { getSessionCookie } from "better-auth/cookies";
 import { nextCookies } from "better-auth/next-js";
+import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import prisma from "@/core/db/prisma";
+import { redirect } from "@/core/i18n/navigation";
 import { getUser, resolveDevActorId } from "@/core/services/user.service";
+import { UserRole } from "@/generated/prisma/browser";
 import type { CurrentUser } from "@/shared/types/user";
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
@@ -38,6 +42,15 @@ function createAuth() {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
         clientSecret: env.GOOGLE_CLIENT_SECRET,
+      },
+    },
+    user: {
+      additionalFields: {
+        role: {
+          type: Object.values(UserRole),
+          defaultValue: UserRole.USER,
+          input: false,
+        },
       },
     },
     session: { expiresIn: SESSION_SECONDS, disableSessionRefresh: true },
@@ -80,5 +93,14 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   if (!getSessionCookie(requestHeaders)) return null;
   const session = await getAuth().api.getSession({ headers: requestHeaders });
-  return session ? { id: session.user.id, name: session.user.name } : null;
+  if (!session) return null;
+  const { id, name, role } = session.user;
+  return { id, name, role };
 });
+
+export async function requireSuperAdmin(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) return redirect({ href: "/login", locale: await getLocale() });
+  if (user.role !== UserRole.SUPER_ADMIN) notFound();
+  return user;
+}

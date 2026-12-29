@@ -34,14 +34,23 @@ docker compose up --build
 
 The app starts without these values; only signing in fails until they are set. Create an OAuth client of type "Web application" in the Google Cloud console with the redirect URI `http://localhost:3000/api/auth/callback/google` (add ports 3001 and 3002 for worktrees), then add to `.env`:
 
-| Variable                                   | Value                                                                 |
-| ------------------------------------------ | --------------------------------------------------------------------- |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the OAuth client                                                 |
-| `BETTER_AUTH_SECRET`                       | At least 32 random characters, e.g. from `openssl rand -base64 32`    |
-| `BETTER_AUTH_URL`                          | The address in the browser, `http://localhost:3000`                   |
-| `SUPER_ADMIN_EMAILS`                       | Not used yet; admin emails separated by commas, `admin@example.com,…` |
+| Variable                                   | Value                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the OAuth client                                              |
+| `BETTER_AUTH_SECRET`                       | At least 32 random characters, e.g. from `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`                          | The address in the browser, `http://localhost:3000`                |
 
-Docker compose passes these five values to the `app` service and to the dev container. After changing one, recreate the container: `docker compose up -d` with the same files as before. Never commit real values: this repository is public.
+Docker compose passes these four values to the `app` service and to the dev container. After changing one, recreate the container: `docker compose up -d` with the same files as before. Never commit real values: this repository is public.
+
+### Super admin
+
+Every new user is a `USER`. To make someone a super admin, let them sign in once, then change their role in the database. It works from their next page load, and signing in again does not change it. For the local database, with the email in lower case (the command must answer `UPDATE 1`):
+
+```bash
+docker compose exec db psql -U postgres -d ailab -c "UPDATE \"User\" SET role = 'SUPER_ADMIN' WHERE email = 'you@example.com'"
+```
+
+Use `'USER'` to take the role away again.
 
 ### Main packages
 

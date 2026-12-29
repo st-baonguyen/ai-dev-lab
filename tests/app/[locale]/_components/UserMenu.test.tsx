@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { UserMenu } from "@/app/[locale]/_components/UserMenu";
 import { getCurrentUser } from "@/core/auth";
 import messages from "@/core/i18n/messages/vi.json";
+import { UserRole } from "@/generated/prisma/browser";
 import { renderUi } from "@/tests/support/render";
 
 vi.mock("@/core/auth", () => ({ getCurrentUser: vi.fn() }));
@@ -25,7 +26,11 @@ describe("UserMenu", () => {
   });
 
   it("shows a signed-in user their name and a way out", async () => {
-    currentUser.mockResolvedValue({ id: "1", name: "Alice" });
+    currentUser.mockResolvedValue({
+      id: "1",
+      name: "Alice",
+      role: UserRole.USER,
+    });
     renderUi(await UserMenu());
 
     expect(screen.getByText("Alice")).toBeTruthy();

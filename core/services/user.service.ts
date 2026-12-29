@@ -7,6 +7,7 @@ import type { CurrentUser } from "@/shared/types/user";
 const currentUserSelect = {
   id: true,
   name: true,
+  role: true,
 } satisfies Prisma.UserSelect;
 
 async function findUserById(id: string): Promise<CurrentUser | null> {
