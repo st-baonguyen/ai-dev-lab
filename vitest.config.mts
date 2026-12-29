@@ -48,5 +48,17 @@ export default defineConfig({
         },
       },
     ],
+    // Only `pnpm test:coverage` measures this. Files no test imports count as 0%.
+    coverage: {
+      provider: "v8",
+      include: [
+        "app/**/*.{ts,tsx}",
+        "core/**/*.{ts,tsx}",
+        "shared/**/*.{ts,tsx}",
+        "proxy.ts",
+      ],
+      reporter: ["text"],
+      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+    },
   },
 });
