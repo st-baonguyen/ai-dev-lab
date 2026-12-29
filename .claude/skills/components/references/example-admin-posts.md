@@ -39,9 +39,8 @@ The same keys go into `vi.json` and `ko.json`.
 
 ```tsx
 import { useTranslations } from "next-intl";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentUser } from "@/core/auth";
+import { requireSuperAdmin } from "@/core/auth";
 import { Link } from "@/core/i18n/navigation";
 import { listAllPosts } from "@/core/services/post.service";
 import { buttonClasses } from "@/shared/components/ui/Button";
@@ -72,16 +71,15 @@ export default function AdminPostsPage({ searchParams }: PostsPageProps) {
 async function PostList({
   searchParams,
 }: Pick<PostsPageProps, "searchParams">) {
+  const actor = await requireSuperAdmin();
   const parsed = listPostsQuerySchema.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
-  const actor = await getCurrentUser();
-  if (actor?.role !== "ADMIN") notFound();
   const { data: posts } = await listAllPosts(query, actor);
   return <PostTable posts={posts} />;
 }
 ```
 
-`listAllPosts` includes drafts, which the public `listPublishedPosts` leaves out: with that one, a post would not show up here after it is created. `notFound()` shows everyone else the not-found screen, and `listAllPosts` checks the role again. The check runs inside `<Suspense>`, so the heading and the link outside it are sent first, to anyone: keep private data inside the checked component.
+`listAllPosts` includes drafts, which the public `listPublishedPosts` leaves out: with that one, a post would not show up here after it is created. `requireSuperAdmin()` sends a guest to the sign-in page and shows any other user the not-found screen, and `listAllPosts` checks the role again. The check runs inside `<Suspense>`, so the heading and the link outside it are sent first, to anyone: keep private data inside the checked component.
 
 ### `app/[locale]/admin/posts/loading.tsx`
 

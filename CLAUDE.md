@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is so far only a home page and Google sign-in, in three languages; most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
+A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is so far only a home page, Google sign-in and an almost empty admin page, in three languages; most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
 
 ## Commands
 
@@ -53,7 +53,7 @@ Fix what a check reports; never switch it off. Details and evidence: `docs/ai-le
 - Write no code until the user approves the plan. If the direction changes while coding, update the plan file first, get it approved, then change the code.
 - From plan to PR, follow the `driven-flow` skill: after the approval, carry out the plan without stopping unless there is a gap, have a new Opus session review the result, fix what it finds and report. Only a real "must fix" (defined in `.claude/agents/code-reviewer.md`) leads to another round, and that round checks only the fixes; a change to docs only gets one round. At most 3 review rounds for one PR. Commit and open the PR only after the user approves that report.
 - The PR description has a short **Plan** section (`.github/pull_request_template.md`) that says how to verify. It does not link the plan file or any other file.
-- FEAT-01 (quiz app) is split into PRs in `docs/plans/FEAT-01-roadmap.md`; spec in `docs/features/FEAT-01-quiz.md`. Read both before planning one of its PRs.
+- FEAT-01 (quiz app) is split into PRs in `docs/plans/FEAT-01-roadmap.md`; spec in `docs/features/FEAT-01-quiz.md`. Read both before planning one of its PRs. There is no limit on the number of files in a PR.
 
 ## Agent reviews
 

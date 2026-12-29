@@ -40,6 +40,21 @@ describe("UserMenu", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("gives a super admin a link to the admin area", async () => {
+    currentUser.mockResolvedValue({
+      id: "1",
+      name: "Alice",
+      role: UserRole.SUPER_ADMIN,
+    });
+    renderUi(await UserMenu());
+
+    const link = screen.getByRole("link", { name: messages.UserMenu.admin });
+    expect(link.getAttribute("href")).toBe("/vi/admin");
+    expect(
+      screen.getByRole("button", { name: messages.UserMenu.signOut }),
+    ).toBeTruthy();
+  });
+
   it("disappears instead of breaking the page when the lookup fails", async () => {
     const consoleError = vi
       .spyOn(console, "error")

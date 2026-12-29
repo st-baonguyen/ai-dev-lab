@@ -155,33 +155,12 @@ With `cacheComponents` on, a read is **uncached by default**: it runs per reques
 
 ## Authentication
 
-The repo has no auth yet. Resolve the user through `getCurrentUser()` from `core/auth.ts`. If that file does not exist, create it like this:
+`getCurrentUser()` from `core/auth.ts` returns the signed-in user as `CurrentUser` (`shared/types/user.ts`: `id` as a UUID string, `name`, `role`), or `null` for a guest. Pass it to the use case as `actor`.
 
-```ts
-// core/auth.ts
-import "server-only";
-import type { Actor } from "@/shared/types/user";
-
-/**
- * TODO(auth): replace with the real session lookup.
- * Until then production always answers 401. In development you act as a user
- * only by setting DEV_ACTOR_ID (an existing User id) and optionally
- * DEV_ACTOR_ROLE=ADMIN in .env.local.
- */
-export async function getCurrentUser(): Promise<Actor | null> {
-  if (process.env.NODE_ENV === "production") return null;
-  const id = Number(process.env.DEV_ACTOR_ID);
-  if (!Number.isInteger(id) || id <= 0) return null;
-  return {
-    id,
-    role: process.env.DEV_ACTOR_ROLE === "ADMIN" ? "ADMIN" : "USER",
-  };
-}
-```
-
-- Fail-closed: with no `DEV_ACTOR_ID`, or in a production build (`next start`, the Docker image), every protected endpoint answers 401.
-- Tell the user to add `DEV_ACTOR_ID=<id of a seeded user>` to `.env.local` to try the endpoints, and list it in `.env.example` if that file exists.
-- Never hard-code a user (`return { id: 1 }`) or branch on anything the request controls (a header, a query param). Those end up in production.
+- Compare roles with the Prisma enum, `UserRole.SUPER_ADMIN` or `UserRole.USER`, never with a string. The rule that uses the role is a Part 2 function of the service, not a check in the adapter.
+- `requireSuperAdmin()` is for pages: it redirects a guest and shows the not-found page to any other user. In a handler or an action use `getCurrentUser()`, throw `UnauthenticatedError` for `null`, and let the use case throw `ForbiddenError`.
+- To try an endpoint without signing in, run `DEV_ACTOR_ID=<id of a seeded user> pnpm dev`. The role comes from the database, and the seeded users are `USER`s: to act as a super admin, use the id of your own account. It does nothing in a production build (`next start`, the Docker image).
+- Never hard-code a user or branch on anything the request controls (a header, a query param). Those end up in production.
 
 ## Client calls to our API
 
