@@ -57,7 +57,7 @@ const SORT: Record<
   "-title": { title: "desc" },
 };
 
-async function findPostById(id: number): Promise<Post | null> {
+async function findPostById(id: string): Promise<Post | null> {
   const row = await prisma.post.findUnique({
     where: { id },
     select: postSelect,
@@ -104,7 +104,7 @@ async function insertPost(
   }
 }
 
-async function updatePostRow(id: number, data: UpdatePostInput): Promise<Post> {
+async function updatePostRow(id: string, data: UpdatePostInput): Promise<Post> {
   const row = await prisma.post.update({
     where: { id },
     data,
@@ -113,7 +113,7 @@ async function updatePostRow(id: number, data: UpdatePostInput): Promise<Post> {
   return toPost(row);
 }
 
-async function deletePostRow(id: number): Promise<void> {
+async function deletePostRow(id: string): Promise<void> {
   await prisma.post.delete({ where: { id } });
 }
 
@@ -148,7 +148,7 @@ export function canDeletePost(post: Post, actor: CurrentUser): boolean {
 // ─────────────────────────────────────────────────────────────────────
 
 /** Read-one returns null when missing: the caller decides (notFound() or 404). */
-export async function getPost(id: number): Promise<Post | null> {
+export async function getPost(id: string): Promise<Post | null> {
   return findPostById(id);
 }
 
@@ -175,7 +175,7 @@ export async function createPost(
 }
 
 export async function updatePost(
-  id: number,
+  id: string,
   input: UpdatePostInput,
   actor: CurrentUser,
 ): Promise<Post> {
@@ -187,7 +187,7 @@ export async function updatePost(
 }
 
 export async function deletePost(
-  id: number,
+  id: string,
   actor: CurrentUser,
 ): Promise<void> {
   const post = await findPostById(id);

@@ -36,8 +36,8 @@ Set cố định và set random đều làm được ở cả hai chế độ.
 ## Tính năng
 
 1. **Đăng nhập Google.** Quyền lưu trong DB: user mới là User, SUPER_ADMIN được đặt trực tiếp trong DB.
-2. **Ba ngôn ngữ giao diện:** Việt, Anh, Hàn. URL có mã ngôn ngữ (`/vi`, `/en`, `/ko`), mặc định `vi`. Tên chủ đề có đủ 3 ngôn ngữ; nội dung quiz chỉ có tiếng Hàn.
-3. **Chủ đề:** xem danh sách, thêm mới, đổi tên, đặt số câu tối đa mỗi set. Ban đầu có All và Học đường. Không xoá được chủ đề đang có câu hỏi. SUPER_ADMIN đặt một giới hạn thời gian Test chung cho mọi set (số phút); để trống là không giới hạn.
+2. **Ba ngôn ngữ giao diện:** Việt, Anh, Hàn. URL có mã ngôn ngữ (`/vi`, `/en`, `/ko`), mặc định `vi`. Tên chủ đề có đủ 3 ngôn ngữ, không trùng trong từng ngôn ngữ; nội dung quiz chỉ có tiếng Hàn.
+3. **Chủ đề:** xem danh sách, thêm mới, đổi tên, đặt số câu tối đa mỗi set. Ban đầu có All và Học đường. Mỗi set tối đa 1–100 câu; với All, đó là số câu rút cho set random. Không xoá được All và chủ đề đang có câu hỏi, kể cả câu đã ngừng dùng. SUPER_ADMIN đặt một giới hạn thời gian Test chung cho mọi set (1–300 phút); để trống là không giới hạn. Đổi giới hạn chỉ áp dụng cho lượt bắt đầu sau đó.
 4. **Kho câu hỏi:** thêm, sửa, ngừng dùng câu hỏi. Mỗi câu bắt buộc có đúng 4 đáp án, trong đó một đáp án đúng, và một đoạn giải thích vì sao đáp án đó đúng, các đáp án kia sai. Nhập nhiều câu cùng lúc từ file JSON. Form thêm/sửa và file JSON đều kiểm tra theo cùng quy tắc.
 5. **Chia set:** SUPER_ADMIN bấm "Chia set", xem trước rồi xác nhận. Hệ thống chia câu hỏi của chủ đề thành các set cố định theo số câu tối đa; set cuối thiếu câu thì lấy bù ngẫu nhiên từ set khác cùng chủ đề cho đủ. Câu bù được chọn một lần lúc chia set, nên ai làm cũng gặp cùng đề. Câu mới thêm chỉ hiện với user sau khi được chia set.
 6. **Set random:** mỗi chủ đề có một set, rút từ các câu đã chia set của chủ đề đó. All có một set random rút từ mọi chủ đề, không có set cố định riêng.

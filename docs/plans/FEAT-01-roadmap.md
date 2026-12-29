@@ -1,6 +1,6 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; PR 4 tách thành 4a, 4b, rồi 4a tách tiếp thành 4a-1, 4a-2 và 4b thành 4b-1, 4b-2; quyền lưu ở cột `role` trong DB, bỏ `SUPER_ADMIN_EMAILS`; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; các PR đến 4b-1 đã merge; bỏ ô "`FEAT-01` giao xong" khỏi checklist L3. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; PR 4 tách thành 4a, 4b, rồi 4a tách tiếp thành 4a-1, 4a-2 và 4b thành 4b-1, 4b-2; PR 5 tách thành 5a, 5b, 5c, 5d; quyền lưu ở cột `role` trong DB, bỏ `SUPER_ADMIN_EMAILS`; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; các PR đến 4b-2 đã merge; bỏ ô "`FEAT-01` giao xong" khỏi checklist L3. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
@@ -62,9 +62,12 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 | 4a-1         | `feat/quiz-auth-core`       | Bảng auth, id của user sang UUID, bỏ bảng mẫu `Post`, seed chuyển sang `upsert`, chặn role `readonly` đọc bảng auth; Better Auth + Google, route callback, `getCurrentUser`, `DEV_ACTOR_ID`, biến env trong compose | 1         | 3c           | Đã merge ([#33](https://github.com/st-baonguyen/ai-dev-lab/pull/33)) |
 | 4a-2         | `feat/quiz-google-login`    | Trang đăng nhập, tên và nút đăng xuất ở header                                                                                                                                                                      | 1         | 4a-1         | Đã merge ([#34](https://github.com/st-baonguyen/ai-dev-lab/pull/34)) |
 | 4b-1         | `feat/quiz-admin-access`    | Cột `User.role`, `getCurrentUser()` trả `role`, `requireSuperAdmin()`; bỏ `SUPER_ADMIN_EMAILS`, admin được đặt trong DB                                                                                             | 1         | 4a-2         | Đã merge ([#37](https://github.com/st-baonguyen/ai-dev-lab/pull/37)) |
-| 4b-2         | `feat/quiz-admin-page`      | Trang `/admin` có chặn, link trên header, cập nhật code mẫu về auth trong các skill                                                                                                                                 | 1         | 4b-1         | Chưa làm                                                             |
-| 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                                                                                                  | 3         | 4b-2         | Chưa làm                                                             |
-| 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                                                                                                       | 4         | 5            | Chưa làm                                                             |
+| 4b-2         | `feat/quiz-admin-page`      | Trang `/admin` có chặn, link trên header, cập nhật code mẫu về auth trong các skill                                                                                                                                 | 1         | 4b-1         | Đã merge ([#40](https://github.com/st-baonguyen/ai-dev-lab/pull/40)) |
+| 5a           | `feat/quiz-tables`          | Migration cho toàn bộ bảng quiz, hai chủ đề ban đầu, quy ước id và partial index trong skill `database`                                                                                                             | 3         | 4b-2         | Chưa làm                                                             |
+| 5b           | `feat/quiz-test-time-limit` | Ô thời gian Test chung trên `/admin`, `Input`, `useZodForm` nhận dữ liệu server qua `values`                                                                                                                        | 3         | 5a           | Chưa làm                                                             |
+| 5c           | `feat/quiz-topic-service`   | Service chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), kiểu, validator, mã lỗi; chưa có giao diện                                                                                                       | 3         | 5b           | Chưa làm                                                             |
+| 5d           | `feat/quiz-topics`          | Trang quản lý chủ đề và các Server Action của nó                                                                                                                                                                    | 3         | 5c           | Chưa làm                                                             |
+| 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                                                                                                       | 4         | 5d           | Chưa làm                                                             |
 | 1b           | `chore/l4-isolation`        | `scripts/worktree-setup.sh` và `worktree-prune.sh`: worktree, branch, port, schema riêng cho mỗi task; git-ignore thư mục worktree; chạy thử hai worktree cạnh nhau làm bằng chứng L4                               | L4        | 6            | Chưa làm                                                             |
 | 7            | `feat/quiz-question-import` | Nhập JSON: kiểm tra cả file, báo lỗi theo từng câu, sai một câu thì không ghi câu nào; phải tự phân biệt thiếu giá trị với sai kiểu, vì `toFieldErrors` báo cả hai là `required`                                    | 4         | 1b           | Chưa làm                                                             |
 | 8            | `feat/quiz-set-split`       | Xem trước và xác nhận chia set, câu bù, lưu trữ set, set random; trang chủ đề công khai hiện các set                                                                                                                | 5, 6      | 1b           | Chưa làm                                                             |
@@ -77,13 +80,14 @@ Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi P
 
 ## Thiết kế chung
 
-**Bảng (PR 5 tạo hết, để các PR sau không đụng migration):**
+**Bảng (PR 5a tạo hết, để các PR sau không đụng migration):**
 
 - `Topic` (tên vi/en/ko, `maxPerSet`, `isAll`), `AppSetting` (một dòng, giới hạn phút)
 - `Question` (`retiredAt`) → `QuestionOption` (`isCorrect`)
 - `QuizSet` (`FIXED`/`RANDOM`, `number`, `archivedAt`) → `QuizSetQuestion` (`isFiller`)
 - `Attempt` (`mode`, `status`, `deadlineAt`, `correctCount`, `totalCount`, `scorePercent`, `durationMs`, `isRanked`) → `AttemptQuestion` (vị trí, thứ tự đáp án, đáp án đã chọn)
-- Ràng buộc ở DB bằng partial unique index: một lượt dở mỗi user + set + chế độ, một lượt `isRanked` mỗi user + set, một set random mỗi chủ đề. Prisma 7 cần bật preview `partialIndexes`.
+- Ràng buộc ở DB bằng partial unique index: một lượt dở mỗi user + set + chế độ, một lượt `isRanked` mỗi user + set, một set random mỗi chủ đề, một chủ đề All, số set không trùng giữa các set chưa lưu trữ, tối đa một đáp án đúng mỗi câu. Prisma 7 cần bật preview `partialIndexes`.
+- DB không chặn được "mỗi câu thuộc chính một set", vì set đã lưu trữ vẫn giữ câu của nó: PR 8 phải kiểm tra trong code. Câu hỏi không được gắn vào chủ đề All: PR 6 kiểm tra.
 - Hai chủ đề ban đầu và set random của chúng được chèn trong migration, vì Docker chỉ chạy migration, không chạy seed.
 
 **Code:** theo `.claude/rules/architecture.md` và template trong các skill `errors`, `components`, `database`, `api-design`. Service ở `core/services/{topic,question,quiz-set,attempt,leaderboard,settings}.service.ts`; UI ghi dữ liệu qua Server Action. Dùng lại `shared/types/api.ts`, `shared/utils/pagination.ts`, `core/db/prisma.ts`.
@@ -94,7 +98,7 @@ Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi P
 - **Hết giờ khi đóng tab:** không cần cron. Server chốt lượt quá hạn khi đọc lượt làm, lịch sử hoặc xếp hạng, với thời điểm nộp là `deadlineAt`. Đáp án gửi sau hạn bị từ chối.
 - **Xem trước khác kết quả thật:** bước xác nhận gửi lại seed ngẫu nhiên và dấu vân tay dữ liệu; dữ liệu đã đổi thì báo xem trước lại.
 - **Thông báo lỗi ba thứ tiếng:** `AppError` mang thêm mã `reason`, client dịch theo mã. Server Action không đọc được `next/root-params`.
-- **Auth:** `User`, `Session`, `Account`, `Verification` dùng UUID v7 do Prisma Client sinh (`generateId: false` ở Better Auth); kiểu id của bảng quiz chốt ở PR 5. `core/auth.ts` được import Prisma, ngoại lệ này ghi trong `architecture.md`. Build không có DB và secret vẫn phải qua.
+- **Auth:** `User`, `Session`, `Account`, `Verification` dùng UUID v7 do Prisma Client sinh (`generateId: false` ở Better Auth); bảng quiz cũng dùng UUID v7, trừ `AppSetting` chỉ có một dòng (chốt ở PR 5a). `core/auth.ts` được import Prisma, ngoại lệ này ghi trong `architecture.md`. Build không có DB và secret vẫn phải qua.
 - **Schema riêng cho mỗi worktree (PR 1b):** app nối DB qua `@prisma/adapter-pg`, nên phải kiểm tra `?schema=` trong URL có tác dụng ở runtime hay phải truyền schema cho adapter. SQL viết tay trong migration không ghi cứng `public`. Script phải dừng nếu DB không phải local, và không xoá worktree còn thay đổi chưa commit.
 - **Worktree trong container (PR 1b):**
   - Tạo bằng `git worktree add --relative-paths` (git 2.48 trở lên, kiểm tra bản trong container), để git trên máy cũng đọc được.
@@ -144,7 +148,7 @@ L3 và L5 đã đạt; L5 đủ ô, kể cả Layer 4 (ruleset trên `main`), v�
 - **PR 4a:** đăng nhập và đăng xuất bằng Google thật; lỗi ở phần đăng nhập không làm hỏng trang chủ.
 - **PR 4b-1:** user mới là User; đặt SUPER_ADMIN trong DB rồi đăng nhập lại, quyền vẫn giữ nguyên.
 - **PR 4b-2:** user thường vào `/admin` bị chặn.
-- **PR 5:** user thường gọi thẳng Server Action của admin cũng bị chặn (PR 5 mới có action admin đầu tiên).
+- **PR 5b, 5d:** user thường gọi thẳng Server Action của admin cũng bị chặn (PR 5b mới có action admin đầu tiên).
 - **PR 8:** 45 câu, tối đa 10 → 5 set đủ 10 câu (Set 5 có 5 câu bù) và một set random. Thêm 5 câu khi Set 1 đã có người làm → Set 1 giữ nguyên, phần còn lại chia lại.
 - **PR 9–10:** tải lại trang và mở trình duyệt khác vẫn làm tiếp đúng chỗ; đóng tab quá giờ thì bài tự nộp; response của Test không có đáp án đúng.
 - **PR 12:** Test lại, Practice, set random, set lưu trữ và SUPER_ADMIN đều không làm đổi bảng; không có email trong response.
