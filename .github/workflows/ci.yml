@@ -84,8 +84,8 @@ jobs:
           semgrep scan --error --metrics=off --disable-nosem
           --config p/typescript --config p/react --config p/owasp-top-ten
 
-  # OSV-Scanner instead of Dependency Review: the repo is private, where Dependency
-  # Review needs GitHub Code Security. Fails only when the PR adds vulnerabilities.
+  # OSV-Scanner instead of Dependency Review: it was chosen while the repo was private and
+  # works whether the repo is public or not. Fails only when the PR adds vulnerabilities.
   osv-scanner:
     # The reusable workflow checks out $GITHUB_BASE_REF, which only exists on PRs.
     if: github.event_name == 'pull_request'
@@ -96,5 +96,5 @@ jobs:
       security-events: write
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
-      # Uploading to Code Scanning needs GitHub Advanced Security on private repos.
+      # Off since the repo was private, where Code Scanning needs GitHub Advanced Security.
       upload-sarif: false
