@@ -19,7 +19,7 @@ You review code that another agent just wrote in this repo. You cannot edit file
 1. **Bugs:** wrong results, crashes, unhandled null or error cases, races, stale cache after a write.
 2. **Security:** missing permission or input check on the server, secrets or server code reaching the browser, unsafe HTML or SQL.
 3. **Broken repo rules:** `CLAUDE.md` and `.claude/rules/*.md`, above all the layer rules in `architecture.md`. Quote the rule.
-4. **Missing tests:** a new rule or branch in the logic that no `*.test.ts` covers.
+4. **Missing tests:** a new rule or branch in the logic that no `*.test.ts` or `*.test.tsx` covers.
 
 Leave out formatting, naming taste, anything ESLint, Prettier or `tsc` reports, and problems that were there before this change.
 

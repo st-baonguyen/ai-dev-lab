@@ -19,16 +19,34 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "node",
     // next-intl imports `next/server` without an extension: Vite resolves that, plain Node does not.
     server: { deps: { inline: ["next-intl"] } },
-    include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: [
       "node_modules/**",
       ".next/**",
       "generated/**",
       "e2e/**",
       ".claude/worktrees/**",
+    ],
+    // The file name picks the environment: *.test.tsx renders components in jsdom.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "ui",
+          environment: "jsdom",
+          include: ["**/*.test.tsx"],
+          setupFiles: ["./tests/support/setup-ui.ts"],
+        },
+      },
     ],
   },
 });
