@@ -247,13 +247,13 @@ lacks "but not on the PR" "$(log)" 'COMMENT'
 
 pr '[Feature] Do x'
 for path in .env.example app/.env.test prisma/schema.prisma prisma/migrations/1/migration.sql docker/postgres/init/01-readonly-role.sql \
-  proxy.ts package.json pnpm-workspace.yaml lefthook.yml Dockerfile .github/workflows/ci.yml .devcontainer/devcontainer.json \
+  core/auth.ts proxy.ts package.json pnpm-workspace.yaml lefthook.yml Dockerfile .github/workflows/ci.yml .devcontainer/devcontainer.json \
   .mcp.json dbhub.toml; do
   files "$path" 1
   open_pr >/dev/null
   contains "touches $path: $T6" "$(log)" "labels[]=$T6"
 done
-for path in .claude/settings.json CLAUDE.md AGENTS.md core/auth.ts pnpm-lock.yaml eslint.config.mjs vitest.config.mts \
+for path in .claude/settings.json CLAUDE.md AGENTS.md tests/core/auth.test.ts pnpm-lock.yaml eslint.config.mjs vitest.config.mts \
   prisma/seed.ts app/package.json.ts docs/proxy.ts.md app/x.env.ts app/environment.ts; do
   files "$path" 1
   open_pr >/dev/null

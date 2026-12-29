@@ -10,9 +10,10 @@
 set -uo pipefail
 
 HUMAN=t6-need-human-review
-# Env files in any folder, data (migrations, schema, database roles), routing, what the app is built
-# from, CI and the dev container, MCP servers. dbhub.toml keeps the database read-only for agents.
-SENSITIVE='^((.*/)?\.env[^/]*$|prisma/migrations/|docker/postgres/init/|\.github/|\.devcontainer/|(prisma/schema\.prisma|proxy\.ts|package\.json|pnpm-workspace\.yaml|lefthook\.yml|Dockerfile|\.mcp\.json|dbhub\.toml)$)'
+# Env files in any folder, data (migrations, schema, database roles), sign-in, routing, what the app
+# is built from, CI and the dev container, MCP servers. dbhub.toml keeps the database read-only for
+# agents.
+SENSITIVE='^((.*/)?\.env[^/]*$|prisma/migrations/|docker/postgres/init/|\.github/|\.devcontainer/|(prisma/schema\.prisma|core/auth\.ts|proxy\.ts|package\.json|pnpm-workspace\.yaml|lefthook\.yml|Dockerfile|\.mcp\.json|dbhub\.toml)$)'
 
 command -v jq >/dev/null 2>&1 || { [ "$#" -eq 0 ] || echo "No label: jq is not installed (brew install jq)."; exit 0; }
 
