@@ -6,9 +6,20 @@
   "Header": {
     "language": "Ngôn ngữ"
   },
+  "UserMenu": {
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất"
+  },
   "Home": {
     "title": "Học tiếng Hàn qua quiz",
     "intro": "Làm quiz theo chủ đề, xem giải thích từng câu và theo dõi điểm của bạn."
+  },
+  "Login": {
+    "title": "Đăng nhập",
+    "description": "Đăng nhập để làm quiz và lưu lại điểm của bạn.",
+    "google": "Đăng nhập bằng Google",
+    "cancelled": "Bạn đã huỷ đăng nhập. Bấm nút bên dưới để thử lại.",
+    "failed": "Không đăng nhập được. Vui lòng thử lại."
   },
   "Errors": {
     "VALIDATION_ERROR": "Một số ô chưa hợp lệ. Kiểm tra lại rồi gửi lại.",

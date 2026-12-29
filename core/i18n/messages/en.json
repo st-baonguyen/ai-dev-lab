@@ -6,9 +6,20 @@
   "Header": {
     "language": "Language"
   },
+  "UserMenu": {
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
   "Home": {
     "title": "Learn Korean with quizzes",
     "intro": "Take quizzes by topic, read an explanation for every question and track your scores."
+  },
+  "Login": {
+    "title": "Sign in",
+    "description": "Sign in to take quizzes and keep your scores.",
+    "google": "Sign in with Google",
+    "cancelled": "You cancelled the sign-in. Use the button below to try again.",
+    "failed": "We could not sign you in. Please try again."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",
