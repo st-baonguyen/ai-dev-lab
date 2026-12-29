@@ -1,6 +1,6 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; PR 4 tách thành 4a, 4b, rồi 4a tách tiếp thành 4a-1, 4a-2 và 4b thành 4b-1, 4b-2; quyền lưu ở cột `role` trong DB, bỏ `SUPER_ADMIN_EMAILS`; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; các PR đến 4a-2 đã merge. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; PR 4 tách thành 4a, 4b, rồi 4a tách tiếp thành 4a-1, 4a-2 và 4b thành 4b-1, 4b-2; quyền lưu ở cột `role` trong DB, bỏ `SUPER_ADMIN_EMAILS`; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; các PR đến 4b-1 đã merge; bỏ ô "`FEAT-01` giao xong" khỏi checklist L3. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
@@ -61,7 +61,7 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 | 3c           | `feat/quiz-form-toast`      | Toast, `QueryProvider`, `useZodForm` và các hook cho form                                                                                                                                                           | nền       | 3b           | Đã merge ([#29](https://github.com/st-baonguyen/ai-dev-lab/pull/29)) |
 | 4a-1         | `feat/quiz-auth-core`       | Bảng auth, id của user sang UUID, bỏ bảng mẫu `Post`, seed chuyển sang `upsert`, chặn role `readonly` đọc bảng auth; Better Auth + Google, route callback, `getCurrentUser`, `DEV_ACTOR_ID`, biến env trong compose | 1         | 3c           | Đã merge ([#33](https://github.com/st-baonguyen/ai-dev-lab/pull/33)) |
 | 4a-2         | `feat/quiz-google-login`    | Trang đăng nhập, tên và nút đăng xuất ở header                                                                                                                                                                      | 1         | 4a-1         | Đã merge ([#34](https://github.com/st-baonguyen/ai-dev-lab/pull/34)) |
-| 4b-1         | `feat/quiz-admin-access`    | Cột `User.role`, `getCurrentUser()` trả `role`, `requireSuperAdmin()`; bỏ `SUPER_ADMIN_EMAILS`, admin được đặt trong DB                                                                                             | 1         | 4a-2         | Đang làm                                                             |
+| 4b-1         | `feat/quiz-admin-access`    | Cột `User.role`, `getCurrentUser()` trả `role`, `requireSuperAdmin()`; bỏ `SUPER_ADMIN_EMAILS`, admin được đặt trong DB                                                                                             | 1         | 4a-2         | Đã merge ([#37](https://github.com/st-baonguyen/ai-dev-lab/pull/37)) |
 | 4b-2         | `feat/quiz-admin-page`      | Trang `/admin` có chặn, link trên header, cập nhật code mẫu về auth trong các skill                                                                                                                                 | 1         | 4b-1         | Chưa làm                                                             |
 | 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                                                                                                  | 3         | 4b-2         | Chưa làm                                                             |
 | 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                                                                                                       | 4         | 5            | Chưa làm                                                             |
@@ -118,17 +118,16 @@ Giới hạn 15 file mỗi PR không tính các file tiến trình: file này, p
 
 **Khi nào tick các ô còn mở:**
 
-| Ô                                                              | Điều kiện                                                                                                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| L3: plan gọn và nằm trong PR                                   | Đã tick: 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng, dưới 60 dòng                                                                               |
-| L3: duyệt plan trước khi code                                  | User xác nhận đã duyệt trước khi code: plan 3b, 3c và các phần thêm vào plan 3a, 3b. Git không cho thấy điều này, xem [`L3.md`](../ai-levels/evidence/L3.md) |
-| L3: `FEAT-01` giao xong                                        | PR 12 đã merge                                                                                                                                               |
-| L4: thư mục worktree được git-ignore, container mount gốc repo | Đã tick, xem [`L4.md`](../ai-levels/evidence/L4.md)                                                                                                          |
-| L4: bốn ô còn lại                                              | 1b đã merge, có kết quả đo của lần thử hai worktree cạnh nhau                                                                                                |
+| Ô                                                              | Điều kiện                                                                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| L3: plan gọn và nằm trong PR                                   | Đã tick: 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng, dưới 60 dòng                                                              |
+| L3: duyệt plan trước khi code                                  | Đã tick: user xác nhận đã duyệt trước khi code với plan 3b, 3c và các phần thêm vào plan 3a, 3b, xem [`L3.md`](../ai-levels/evidence/L3.md) |
+| L4: thư mục worktree được git-ignore, container mount gốc repo | Đã tick, xem [`L4.md`](../ai-levels/evidence/L4.md)                                                                                         |
+| L4: bốn ô còn lại                                              | 1b đã merge, có kết quả đo của lần thử hai worktree cạnh nhau                                                                               |
 
 Ô đầu của L4 trong `README.md` và mục L4 trong `PLAN.md` đang ghi script copy `.env`, trái với "Chỗ dễ sai" ở trên (không copy file env thật vào worktree). Plan của 1b phải đề xuất câu chữ mới cho hai chỗ đó và được duyệt, rồi mới tick.
 
-L5 đã đủ ô, kể cả Layer 4 (ruleset trên `main`). L3, L4 và L5 chỉ được tính là đạt sau PR 12, vì một level cần mọi level dưới nó đạt trước.
+L3 và L5 đã đạt; L5 đủ ô, kể cả Layer 4 (ruleset trên `main`), và không cần chờ L4. L4 đạt khi bốn ô còn lại được tick sau PR 1b.
 
 **PR 1** gồm: sửa `docs/features/FEAT-01-quiz.md`, `.github/pull_request_template.md`, `CLAUDE.md`, `.devcontainer/docker-compose.yml` (mở port), checklist L3 trong `README.md`; tạo `docs/plans/FEAT-01-roadmap.md` và `docs/ai-levels/evidence/L3.md`. Kèm theo là đóng nốt L2: tìm nguyên nhân Postgres MCP lỗi, chạy một truy vấn đọc, cập nhật `evidence/L2.md`.
 

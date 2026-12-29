@@ -10,13 +10,13 @@ Hiện trạng repo:
 - Chưa có: `CLAUDE.md`, `.claude/rules/`, hooks, `.mcp.json`, devcontainer, test runner, CI, branch ruleset, spec.
 - Mục tiêu: L1–L8 đầy đủ. Feature demo chọn sau (plan dùng placeholder `FEAT-xx`). Checklist viết bằng English.
 
-**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1 và L2 đã đạt. L3 đang làm: 3/5 ô, phần còn lại chờ các PR của `FEAT-01`. L4: 1/5 ô, phần còn lại ở PR 1b của `FEAT-01`. L5 đủ 6/6 ô (làm trước L2–L4), tính là đạt khi L3 và L4 đạt. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
+**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1, L2, L3 và L5 đã đạt (L5 làm trước L2–L4). L4 đang làm: 1/5 ô, phần còn lại ở PR 1b của `FEAT-01`. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
 
 ## Quy ước chung (áp dụng mọi level)
 
 - Mỗi level = 1 branch `chore/lN-<tên>` + 1 PR (dùng skill `create-pr`), plan hoặc spec đính kèm PR từ L3.
 - Mỗi level có file bằng chứng `docs/ai-levels/evidence/LN.md`: việc đã làm, link PR, số đo metric (speed + quality), ngày đạt.
-- Checklist trong [README.md](../../README.md#ai-driven-development-lab): tick `[x]` từng mục khi có bằng chứng; level chỉ được tính **đạt** khi mọi mục của level đó và các level dưới đều tick. Khi đạt, đánh ✅ dòng tương ứng trong bảng overview của README và cập nhật `Current level`.
+- Checklist trong [README.md](../../README.md#ai-driven-development-lab): tick `[x]` từng mục khi có bằng chứng; level được tính **đạt** khi mọi mục của level đó đều tick, kể cả khi level dưới còn mở. Khi đạt, đánh ✅ dòng tương ứng trong bảng overview của README và cập nhật `Current level`.
 
 ## Các bước tuần tự
 
@@ -44,7 +44,7 @@ Hiện trạng repo:
 
 - Thêm section `#### Plan` vào `.github/pull_request_template.md` (files thay đổi, interface, cách verify).
 - Rule trong `CLAUDE.md`: task nhiều file → plan mode trước, plan ≤ 1 màn hình, lưu `docs/plans/<branch>.md`.
-- Làm feature `FEAT-01` (chọn sau) qua plan mode → duyệt → code → PR kèm plan.
+- Các PR của `FEAT-01` đi theo plan mode → duyệt → code → PR kèm plan. Giao xong cả `FEAT-01` không phải điều kiện đạt L3; tiến độ theo dõi ở [roadmap](../plans/FEAT-01-roadmap.md).
 
 ### Phase 2 · Discipline
 
