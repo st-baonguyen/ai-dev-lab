@@ -42,7 +42,7 @@ docker compose up --build
 
 ## AI-Driven Development Lab
 
-**Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, 2 of 5 boxes done, the rest depend on the `FEAT-01` PRs ([evidence](docs/ai-levels/evidence/L3.md), [PR status](docs/plans/FEAT-01-roadmap.md)) · L5, all 5 boxes done, counts as reached once L3 and L4 are ([evidence](docs/ai-levels/evidence/L5.md)) · L4 not started (`FEAT-01` PR 1b) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L2** ([evidence](docs/ai-levels/evidence/L2.md)) · In progress: L3, 3 of 5 boxes done, the rest depend on the `FEAT-01` PRs ([evidence](docs/ai-levels/evidence/L3.md), [PR status](docs/plans/FEAT-01-roadmap.md)) · L5, all 6 boxes done, counts as reached once L3 and L4 are ([evidence](docs/ai-levels/evidence/L5.md)) · L4, 1 of 5 boxes done, the rest come with `FEAT-01` PR 1b ([evidence](docs/ai-levels/evidence/L4.md)) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -53,7 +53,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 | L1    | Foundation | Basic setup    | ✅     |
 | L2    | Foundation | Advanced setup | ✅     |
 | L3    | Foundation | Plan-first     | 🟡     |
-| L4    | Discipline | Isolation      | ⬜     |
+| L4    | Discipline | Isolation      | 🟡     |
 | L5    | Discipline | Enforcement    | 🟡     |
 | L6    | Discipline | Spec + TDD     | ⬜     |
 | L7    | Scale      | Parallel       | ⬜     |
@@ -70,7 +70,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 - [x] `CLAUDE.md` created with `/init`, imports `@AGENTS.md`, trimmed by hand to what the code cannot tell the agent (no README duplication)
 - [x] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `core/db/**`, tests), each stating the mistake it prevents
-- [x] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (now: `api-design`, `errors`, `database`, `components`, `typescript`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
+- [x] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (now: `api-design`, `errors`, `database`, `components`, `typescript`, `driven-flow`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
 - [x] One approved agent for this repo, documented in `CLAUDE.md`
 - [x] No rule contradicts `CLAUDE.md`; each rule stays inside its scope
 - [x] Metric (speed): first agent-assisted PR merged within 1 day — PR link in `L1.md`
@@ -86,7 +86,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 - [x] `.github/pull_request_template.md` has a **Plan** section (areas changed, interfaces touched, how to verify)
 - [x] Rule in `CLAUDE.md`: multi-file or unclear tasks start in read-only plan mode; one-sentence diffs skip it
-- [ ] Plans fit on one screen and are saved with the PR (`docs/plans/<branch>.md`)
+- [x] Plans fit on one screen and are saved with the PR (`docs/plans/<branch>.md`)
 - [ ] A person approves the plan before coding; a change of direction updates the plan first, then the code
 - [ ] `FEAT-01` delivered through plan → approval → code → PR with the plan attached
 
@@ -95,14 +95,15 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 - [ ] `scripts/worktree-setup.sh <task>` creates one worktree + one branch per task, copies `.env`, installs from the shared pnpm store
 - [ ] Each worktree gets its own port (3001, 3002, …) and its own Postgres schema
 - [ ] `scripts/worktree-prune.sh` removes merged worktrees, branches and schemas
-- [ ] Worktree folder is git-ignored; the sandbox mounts the repo root (not just the worktree)
+- [x] Worktree folder is git-ignored; the sandbox mounts the repo root (not just the worktree)
 - [ ] Two tasks run side by side without touching each other's state
 
 ### L5 · Enforcement — checks that never forget
 
-- [x] Layer 1 · Agent hooks in `.claude/settings.json`: block destructive commands, hook bypass (`--no-verify`), env and secret reads, env dumps and merges; ask before editing check config
+- [x] Layer 1 · Agent hooks in `.claude/settings.json`: block destructive commands, hook bypass (`--no-verify`), env and secret reads, env dumps and merges; ask before editing the agent hooks and settings, `.mcp.json`, `lefthook.yml` and `.github/**`
 - [x] Layer 2 · Git hooks (Lefthook): Prettier, ESLint, gitleaks on pre-commit (under 30 seconds); `tsc` and tests on pre-push
 - [x] Layer 3 · CI gate `.github/workflows/ci.yml`: install from lockfile, `prisma generate`, format, lint, typecheck, test, build, Gitleaks, Semgrep, OSV-Scanner
+- [x] Layer 4 · Merge policy: ruleset on `main` (pull request required, all 7 CI checks green, no force push or deletion, nobody bypasses it; no approval required while the repo has one person)
 - [x] CI fails on new `eslint-disable` / `@ts-*` comments (ESLint `noInlineConfig`, `ban-ts-comment`); `nosemgrep` and `gitleaks:allow` are ignored
 - [x] Metric (quality): 0 lint, type or secret findings reaching CI
 

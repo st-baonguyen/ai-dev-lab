@@ -1,6 +1,6 @@
 # FEAT-01 Webapp quiz: chia tính năng và PR
 
-- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; 3a và 3b đã merge, plan 3c đã duyệt. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
+- **Trạng thái:** đã duyệt. Cập nhật sau đó: PR 3 tách thành phần chuẩn bị, 3a, 3b, 3c; làm tuần tự hoàn toàn, L4 dùng từ PR 7, thêm bước đối chiếu checklist AI level; 3a, 3b và 3c đã merge. Spec: [`docs/features/FEAT-01-quiz.md`](../features/FEAT-01-quiz.md).
 - **Plan của PR 1** (`chore/l3-plan-first`) là chính file này. Từ PR 2, mỗi PR có plan riêng ở `docs/plans/<branch>.md` (dấu `/` đổi thành `-`).
 - Đổi hướng thì sửa file này (và spec) trước, rồi mới sửa code.
 
@@ -58,7 +58,7 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 | 3 (chuẩn bị) | `chore/form-query-packages` | Cài `zod`, React Hook Form, TanStack Query; quy ước và code mẫu cho form                                                                                                                  | nền       | 2b           | Đã merge ([#22](https://github.com/st-baonguyen/ai-dev-lab/pull/22)) |
 | 3a           | `feat/quiz-foundation`      | Lớp lỗi, mapping, mã lỗi dịch được                                                                                                                                                        | nền       | 3 (chuẩn bị) | Đã merge ([#25](https://github.com/st-baonguyen/ai-dev-lab/pull/25)) |
 | 3b           | `feat/quiz-ui-primitives`   | UI primitive, `error.tsx` / `not-found.tsx` / `global-error.tsx`                                                                                                                          | nền       | 3a           | Đã merge ([#27](https://github.com/st-baonguyen/ai-dev-lab/pull/27)) |
-| 3c           | `feat/quiz-form-toast`      | Toast, `QueryProvider`, `useZodForm` và các hook cho form                                                                                                                                 | nền       | 3b           | Đang làm, [plan](feat-quiz-form-toast.md) đã duyệt                   |
+| 3c           | `feat/quiz-form-toast`      | Toast, `QueryProvider`, `useZodForm` và các hook cho form                                                                                                                                 | nền       | 3b           | Đã merge ([#29](https://github.com/st-baonguyen/ai-dev-lab/pull/29)) |
 | 4            | `feat/quiz-google-login`    | Better Auth + Google, bảng auth, `getCurrentUser`, quyền theo `SUPER_ADMIN_EMAILS`, chặn khu `/admin`; bỏ bảng mẫu `Post`, sửa `prisma/seed.ts` (đang tạo `Post`) và chuyển sang `upsert` | 1         | 3c           | Chưa làm                                                             |
 | 5            | `feat/quiz-topics`          | Migration cho toàn bộ bảng quiz, chủ đề (xem, thêm, đổi tên, số câu tối đa, xoá khi trống), ô thời gian Test chung                                                                        | 3         | 4            | Chưa làm                                                             |
 | 6            | `feat/quiz-question-bank`   | Danh sách, thêm, sửa, ngừng dùng câu hỏi; khoá đáp án khi câu đã có người làm                                                                                                             | 4         | 5            | Chưa làm                                                             |
@@ -115,15 +115,17 @@ Giới hạn 15 file mỗi PR không tính các file tiến trình: file này, p
 
 **Khi nào tick các ô còn mở:**
 
-| Ô                                                               | Điều kiện                                                                                                                                                                        |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L3: plan gọn và nằm trong PR; duyệt plan trước khi code (hai ô) | 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng (ít nhất là cập nhật dòng Trạng thái), dưới 60 dòng, ghi "đã duyệt"; đổi hướng nào cũng được ghi vào plan trước khi code |
-| L3: `FEAT-01` giao xong                                         | PR 12 đã merge                                                                                                                                                                   |
-| L4: cả năm ô                                                    | 1b đã merge, có kết quả đo của lần thử hai worktree cạnh nhau                                                                                                                    |
+| Ô                                                              | Điều kiện                                                                                                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| L3: plan gọn và nằm trong PR                                   | Đã tick: 3a, 3b, 3c đã merge, diff của mỗi PR có file plan riêng, dưới 60 dòng                                                                               |
+| L3: duyệt plan trước khi code                                  | User xác nhận đã duyệt trước khi code: plan 3b, 3c và các phần thêm vào plan 3a, 3b. Git không cho thấy điều này, xem [`L3.md`](../ai-levels/evidence/L3.md) |
+| L3: `FEAT-01` giao xong                                        | PR 12 đã merge                                                                                                                                               |
+| L4: thư mục worktree được git-ignore, container mount gốc repo | Đã tick, xem [`L4.md`](../ai-levels/evidence/L4.md)                                                                                                          |
+| L4: bốn ô còn lại                                              | 1b đã merge, có kết quả đo của lần thử hai worktree cạnh nhau                                                                                                |
 
 Ô đầu của L4 trong `README.md` và mục L4 trong `PLAN.md` đang ghi script copy `.env`, trái với "Chỗ dễ sai" ở trên (không copy file env thật vào worktree). Plan của 1b phải đề xuất câu chữ mới cho hai chỗ đó và được duyệt, rồi mới tick.
 
-L5 đã đủ ô. L3, L4 và L5 chỉ được tính là đạt sau PR 12, vì một level cần mọi level dưới nó đạt trước.
+L5 đã đủ ô, kể cả Layer 4 (ruleset trên `main`). L3, L4 và L5 chỉ được tính là đạt sau PR 12, vì một level cần mọi level dưới nó đạt trước.
 
 **PR 1** gồm: sửa `docs/features/FEAT-01-quiz.md`, `.github/pull_request_template.md`, `CLAUDE.md`, `.devcontainer/docker-compose.yml` (mở port), checklist L3 trong `README.md`; tạo `docs/plans/FEAT-01-roadmap.md` và `docs/ai-levels/evidence/L3.md`. Kèm theo là đóng nốt L2: tìm nguyên nhân Postgres MCP lỗi, chạy một truy vấn đọc, cập nhật `evidence/L2.md`.
 
