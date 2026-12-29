@@ -19,6 +19,7 @@ pnpm lint --max-warnings 0     # eslint, flat config (eslint-config-next core-we
 pnpm format / format:check     # prettier write / check
 pnpm typecheck                 # next typegen && tsc --noEmit; needs the Prisma client generated first
 pnpm test                      # vitest run (unit tests in tests/: *.test.ts in Node, *.test.tsx in jsdom)
+pnpm test:coverage             # the same with coverage; fails below 90%, as in CI
 pnpm test:watch                # vitest in watch mode
 
 docker compose up -d db        # Postgres 17 on host port 5433 (override with DB_PORT)

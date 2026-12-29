@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "prepare": "lefthook install"
   },
   "dependencies": {
@@ -38,6 +39,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "31.3.0",
@@ -47,7 +49,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "5.1.2"
   },
   "packageManager": "pnpm@10.24.0"
 }
