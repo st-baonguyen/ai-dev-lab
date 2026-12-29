@@ -1,6 +1,6 @@
 # Service template: core/services/post.service.ts
 
-The three-part service for the `Post` model. Types and validators it imports are in `.claude/skills/api-design/references/example-posts.md`; `Page`, `toPageMeta`, `toSkipTake` in the api-design templates; error classes in `core/errors.ts`.
+The three-part service for an imagined `Post` model that is not in `prisma/schema.prisma`. Types and validators it imports are in `.claude/skills/api-design/references/example-posts.md`; `Page`, `toPageMeta`, `toSkipTake` in the api-design templates; error classes in `core/errors.ts`.
 
 `POST_PUBLISHED` is an error reason: without it the user would only read the general text of `BUSINESS_RULE`. Adding one takes a type, three messages and a test entry; see "Add a reason" in `.claude/skills/errors/references/templates.md`.
 
@@ -9,7 +9,7 @@ The three-part service for the `Post` model. Types and validators it imports are
 ```ts
 import "server-only";
 import prisma from "@/core/db/prisma";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, UserRole } from "@/generated/prisma/client";
 import {
   BusinessRuleError,
   ConflictError,
@@ -18,7 +18,7 @@ import {
 } from "@/core/errors";
 import type { Page } from "@/shared/types/api";
 import type { Post, PostSummary } from "@/shared/types/post";
-import type { Actor } from "@/shared/types/user";
+import type { CurrentUser } from "@/shared/types/user";
 import { toPageMeta, toSkipTake } from "@/shared/utils/pagination";
 import type {
   CreatePostInput,
@@ -86,7 +86,7 @@ async function findPosts(
 }
 
 async function insertPost(
-  data: CreatePostInput & { authorId: number },
+  data: CreatePostInput & { authorId: string },
 ): Promise<Post> {
   try {
     const row = await prisma.post.create({ data, select: postSelect });
@@ -123,19 +123,19 @@ async function deletePostRow(id: number): Promise<void> {
 // - Exported so they can be unit-tested
 // ─────────────────────────────────────────────────────────────────────
 
-export function canListAllPosts(actor: Actor): boolean {
-  // Rule: only admins see other people's drafts.
-  return actor.role === "ADMIN";
+export function canListAllPosts(actor: CurrentUser): boolean {
+  // Rule: only super admins see other people's drafts.
+  return actor.role === UserRole.SUPER_ADMIN;
 }
 
-export function canEditPost(post: Post, actor: Actor): boolean {
-  // Rule: authors edit their own posts; admins edit any post.
-  return actor.role === "ADMIN" || post.authorId === actor.id;
+export function canEditPost(post: Post, actor: CurrentUser): boolean {
+  // Rule: authors edit their own posts; super admins edit any post.
+  return actor.role === UserRole.SUPER_ADMIN || post.authorId === actor.id;
 }
 
-export function canDeletePost(post: Post, actor: Actor): boolean {
-  // Rule: a published post can only be deleted by an admin.
-  if (post.published) return actor.role === "ADMIN";
+export function canDeletePost(post: Post, actor: CurrentUser): boolean {
+  // Rule: a published post can only be deleted by a super admin.
+  if (post.published) return actor.role === UserRole.SUPER_ADMIN;
   return canEditPost(post, actor);
 }
 
@@ -161,7 +161,7 @@ export async function listPublishedPosts(
 /** For the admin table: drafts included. */
 export async function listAllPosts(
   query: ListPostsQuery,
-  actor: Actor,
+  actor: CurrentUser,
 ): Promise<Page<PostSummary>> {
   if (!canListAllPosts(actor)) throw new ForbiddenError();
   return findPosts(query);
@@ -169,7 +169,7 @@ export async function listAllPosts(
 
 export async function createPost(
   input: CreatePostInput,
-  actor: Actor,
+  actor: CurrentUser,
 ): Promise<Post> {
   return insertPost({ ...input, authorId: actor.id });
 }
@@ -177,7 +177,7 @@ export async function createPost(
 export async function updatePost(
   id: number,
   input: UpdatePostInput,
-  actor: Actor,
+  actor: CurrentUser,
 ): Promise<Post> {
   const post = await findPostById(id);
   if (!post) throw new NotFoundError("Post", id);
@@ -186,13 +186,16 @@ export async function updatePost(
   return updatePostRow(id, input);
 }
 
-export async function deletePost(id: number, actor: Actor): Promise<void> {
+export async function deletePost(
+  id: number,
+  actor: CurrentUser,
+): Promise<void> {
   const post = await findPostById(id);
   if (!post) throw new NotFoundError("Post", id);
   if (!canDeletePost(post, actor)) {
     throw post.published
       ? new BusinessRuleError(
-          `Post ${id} is published; only an admin can delete it.`,
+          `Post ${id} is published; only a super admin can delete it.`,
           { reason: "POST_PUBLISHED" },
         )
       : new ForbiddenError("You can only delete your own posts.");

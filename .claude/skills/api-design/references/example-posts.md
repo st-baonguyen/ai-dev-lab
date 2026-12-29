@@ -1,8 +1,8 @@
 # Worked example: the Post resource
 
-A complete resource built the house way, using the `Post` model from `prisma/schema.prisma`. Copy the shape, not the names. The service file is in `.claude/skills/database/references/service-template.md`.
+A complete resource built the house way, for an imagined `Post` model that is not in `prisma/schema.prisma`. Copy the shape, not the names. The service file is in `.claude/skills/database/references/service-template.md`.
 
-The `Actor` type assumes a `role` field that the current `User` model does not have yet. Match it to the real model.
+The signed-in user is the `CurrentUser` type that already exists in `shared/types/user.ts`; its `id` is a UUID string, and so is `authorId`.
 
 ### `shared/types/post.ts`
 
@@ -13,17 +13,10 @@ export type Post = {
   title: string;
   content: string | null;
   published: boolean;
-  authorId: number;
+  authorId: string;
 };
 
 export type PostSummary = Pick<Post, "id" | "title" | "published">;
-```
-
-### `shared/types/user.ts`
-
-```ts
-/** The signed-in user, as passed into use cases. */
-export type Actor = { id: number; role: "USER" | "ADMIN" };
 ```
 
 ### `shared/validators/post.ts`

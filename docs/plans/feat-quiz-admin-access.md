@@ -8,10 +8,10 @@
 
 ## Chia thành 2 PR
 
-Gộp lại là 23 file, vượt giới hạn 15. Merge lần lượt, cả hai trước PR 5, dùng chung plan này:
+Gộp lại là 23 file nên tách đôi. Merge lần lượt, cả hai trước PR 5, dùng chung plan này:
 
 1. **4b-1** `feat/quiz-admin-access`: cột `role`, đọc quyền từ DB, hàm chặn trang, bỏ `SUPER_ADMIN_EMAILS` (12 file). Giao diện chưa đổi.
-2. **4b-2** `feat/quiz-admin-page`: trang `/admin`, link trên header, code mẫu trong skill (12 file).
+2. **4b-2** `feat/quiz-admin-page`: trang `/admin`, link trên header, code mẫu trong skill (17 file).
 
 ## File thay đổi
 
@@ -23,10 +23,12 @@ Gộp lại là 23 file, vượt giới hạn 15. Merge lần lượt, cả hai 
 | 4b-1 | Test của `core/auth`, `UserMenu`                                              | 2   | Các trường hợp ở "Verification"; `UserMenu` chỉ sửa dữ liệu giả cho đúng kiểu                                                                          |
 | 4b-1 | `docker-compose.yml`, `.devcontainer/docker-compose.yml`                      | 2   | Bỏ biến `SUPER_ADMIN_EMAILS`, không còn ai đọc                                                                                                         |
 | 4b-1 | `CLAUDE.md`, `.claude/rules/architecture.md`, `docs/features/FEAT-01-quiz.md` | 3   | Đã có quyền; `core/auth.ts` được dùng `next/navigation` và `core/i18n`; spec ghi cách đặt quyền                                                        |
-| 4b-2 | `app/[locale]/admin/page.tsx`                                                 | 1   | Tiêu đề và một câu mô tả, sau `requireSuperAdmin()` trong `<Suspense>`; PR 5 thêm link đầu tiên                                                        |
+| 4b-2 | `app/[locale]/admin/page.tsx`, `_components/AdminOverview.tsx`                | 2   | Tiêu đề và một câu mô tả, sau `requireSuperAdmin()` trong `<Suspense>`; phần có chặn nằm ở component riêng để test được; PR 5 thêm link đầu tiên       |
 | 4b-2 | `UserMenu.tsx`, `core/i18n/messages/{vi,en,ko}.json`                          | 4   | SUPER_ADMIN thấy thêm link "Quản lý"; khoá `Admin` và `UserMenu.admin`                                                                                 |
-| 4b-2 | Test của trang `/admin` và `UserMenu`                                         | 2   | Các trường hợp ở "Verification"                                                                                                                        |
-| 4b-2 | Skill `api-design` (2 file), `components` (2), `database` (1)                 | 5   | Bỏ "The repo has no auth yet" và `DEV_ACTOR_ROLE`; `Actor` thành `CurrentUser` (`id` chuỗi, quyền `SUPER_ADMIN`); trang mẫu dùng `requireSuperAdmin()` |
+| 4b-2 | Test của trang `/admin`, `AdminOverview` và `UserMenu`                        | 3   | Các trường hợp ở "Verification"                                                                                                                        |
+| 4b-2 | Skill `api-design` (3 file), `components` (2), `database` (1)                 | 6   | Bỏ "The repo has no auth yet" và `DEV_ACTOR_ROLE`; `Actor` thành `CurrentUser` (`id` chuỗi, quyền `SUPER_ADMIN`); trang mẫu dùng `requireSuperAdmin()` |
+| 4b-2 | `.claude/rules/architecture.md`                                               | 1   | Phần của 4b-1 chưa vào `main`: `requireSuperAdmin()`, `core/auth.ts` được dùng `next/navigation` và `core/i18n`                                        |
+| 4b-2 | `CLAUDE.md`                                                                   | 1   | App đã có trang quản lý; không giới hạn số file mỗi PR (user yêu cầu, sửa cả trong roadmap)                                                            |
 
 **Interface:** cột mới `User.role`; `CurrentUser` thêm `role`; bỏ env `SUPER_ADMIN_EMAILS`; route mới `/[locale]/admin` (4b-2). Không thêm package hay Server Action.
 
@@ -57,5 +59,5 @@ Gộp lại là 23 file, vượt giới hạn 15. Merge lần lượt, cả hai 
 3. Thử trọn luồng đăng nhập trên Postgres thật với Google giả lập và user tạm.
 4. Unit test `requireSuperAdmin()`: khách về `/vi/login`, user thường nhận 404, admin nhận về user. `getCurrentUser()` chỉ trả `id`, `name`, `role`.
 5. Migration chạy trên DB local đang có dữ liệu: số user không đổi, tất cả là `USER`. Chạy seed hai lần đều qua.
-6. 4b-2: `pnpm dev` ở cả ba ngôn ngữ với khách, Alice (`USER`) và tài khoản `SUPER_ADMIN`: đúng trang, đúng link; response cho khách và Alice không chứa câu mô tả của trang quản lý.
+6. 4b-2: `pnpm dev` ở cả ba ngôn ngữ với khách, Alice (`USER`) và tài khoản `SUPER_ADMIN`: đúng trang, đúng link; phần giao diện trong response cho khách và Alice không có câu mô tả của trang quản lý. Không tìm chuỗi thô trong cả response: `NextIntlClientProvider` gửi toàn bộ file dịch xuống trình duyệt, nên câu này luôn có trong dữ liệu dịch.
 7. **User thử bằng Google thật:** đặt `role` của mình thành `SUPER_ADMIN` trong DB, đăng xuất rồi đăng nhập lại, `role` vẫn là `SUPER_ADMIN`.

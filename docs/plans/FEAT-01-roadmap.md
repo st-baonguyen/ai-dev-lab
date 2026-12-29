@@ -114,7 +114,7 @@ Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi P
 
 Chỉ được tick khi PR đã merge, nên bước 5 của PR vừa merge nằm trong commit đầu của PR kế tiếp, cùng với cột Trạng thái ở trên. Sau PR 12 không còn PR kế tiếp, nên bước 5 của nó là một PR docs riêng.
 
-Giới hạn 15 file mỗi PR không tính các file tiến trình: file này, plan của PR, `README.md` và `docs/ai-levels/`.
+Không giới hạn số file mỗi PR. File tiến trình là: file này, plan của PR, `README.md` và `docs/ai-levels/`.
 
 **Khi nào tick các ô còn mở:**
 

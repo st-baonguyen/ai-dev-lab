@@ -7,6 +7,7 @@
     "language": "Ngôn ngữ"
   },
   "UserMenu": {
+    "admin": "Quản lý",
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất"
   },
@@ -20,6 +21,10 @@
     "google": "Đăng nhập bằng Google",
     "cancelled": "Bạn đã huỷ đăng nhập. Bấm nút bên dưới để thử lại.",
     "failed": "Không đăng nhập được. Vui lòng thử lại."
+  },
+  "Admin": {
+    "title": "Quản lý",
+    "description": "Khu vực dành cho người quản trị quiz."
   },
   "Errors": {
     "VALIDATION_ERROR": "Một số ô chưa hợp lệ. Kiểm tra lại rồi gửi lại.",

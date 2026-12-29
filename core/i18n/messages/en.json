@@ -7,6 +7,7 @@
     "language": "Language"
   },
   "UserMenu": {
+    "admin": "Admin",
     "signIn": "Sign in",
     "signOut": "Sign out"
   },
@@ -20,6 +21,10 @@
     "google": "Sign in with Google",
     "cancelled": "You cancelled the sign-in. Use the button below to try again.",
     "failed": "We could not sign you in. Please try again."
+  },
+  "Admin": {
+    "title": "Admin",
+    "description": "This area is for people who manage the quizzes."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",
