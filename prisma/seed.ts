@@ -10,43 +10,27 @@ const prisma = new PrismaClient({
   adapter,
 });
 
-const userData: Prisma.UserCreateInput[] = [
+const userData = [
   {
+    id: "00000000-0000-7000-8000-000000000001",
     name: "Alice",
-    email: "alice@prisma.io",
-    posts: {
-      create: [
-        {
-          title: "Join the Prisma Discord",
-          content: "https://pris.ly/discord",
-          published: true,
-        },
-        {
-          title: "Prisma on YouTube",
-          content: "https://pris.ly/youtube",
-        },
-      ],
-    },
+    email: "alice@example.com",
   },
   {
+    id: "00000000-0000-7000-8000-000000000002",
     name: "Bob",
-    email: "bob@prisma.io",
-    posts: {
-      create: [
-        {
-          title: "Follow Prisma on Twitter",
-          content: "https://www.twitter.com/prisma",
-          published: true,
-        },
-      ],
-    },
+    email: "bob@example.com",
   },
-];
+] satisfies Prisma.UserCreateInput[];
 
 export async function main() {
-  for (const u of userData) {
-    await prisma.user.create({ data: u });
+  for (const { id, ...data } of userData) {
+    await prisma.user.upsert({
+      where: { id },
+      create: { id, ...data },
+      update: data,
+    });
   }
 }
 
-main();
+main().finally(() => prisma.$disconnect());
