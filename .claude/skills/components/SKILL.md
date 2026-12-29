@@ -87,6 +87,7 @@ Everything in this table exists in `shared/components/ui/`, `core/contexts/` or 
 | Loading placeholder            | `Skeleton`, `TableSkeleton`                                                                                   |
 | No data                        | `EmptyState` (`title`, `description`, `action`)                                                               |
 | Label + control + inline error | `Field`                                                                                                       |
+| Text or number input           | `Input`, inside a `Field`                                                                                     |
 | Success/error feedback         | `useToast()` from `core/contexts/ToastContext.tsx`                                                            |
 | Text of a server error         | `useErrorMessage()`: `ApiError` → translated text of its `reason`                                             |
 | Form state and validation      | `useZodForm(schema, { defaultValues })`: React Hook Form with our defaults and translated errors              |
@@ -132,11 +133,13 @@ function confirmDelete(post: PostSummary) {
 - An empty text field submits `""`. For an optional field the schema turns it into `null` (see `createPostSchema` in the `api-design` example), so the database keeps one form of "no value". Not `undefined`: an update would then keep the old text.
 - Do not write messages in the schemas: a schema message wins over the translated text of `useZodForm`, so it would show in one language. A `.refine()` gets the general `Validation.invalid` text.
 - Give every text field the default value `""`, not `undefined`, otherwise `isDirty` is wrong.
-- For a number input use `register("limit", { setValueAs: (v) => (v === "" ? undefined : Number(v)) })`, with `limit: undefined` as the default when it starts empty. Not `valueAsNumber`: it turns an empty input into `NaN`, which `z.number().optional()` rejects.
+- For a number input use `<Input inputMode="numeric">` with `register("limit", { setValueAs: parseNumberInput })` (`shared/utils/number-input.ts`): empty becomes `null`, so an optional number is `.nullable()` in the schema. Not `valueAsNumber`: it turns an empty input into `NaN`. Not `type="number"`: the browser reports text it cannot read, such as `-`, as empty, which would save "no value".
 - A change rechecks only the field being edited. When a rule compares two fields, recheck the other one if it was touched, or its error stays after the user fixes this one: `register("start", { onChange: () => { if (form.getFieldState("end").isTouched) void form.trigger("end"); } })`, and the same on `end` if the error can show under `start`.
 - Use `Controller` only for a component without a native input.
 - `useUnsavedChanges(isDirty, form.reset)` warns on tab close/reload; pass its `confirmLeave` to `onNavigate` of in-app Cancel/Back links.
-- Next.js hides a page instead of unmounting it and keeps its state for a while, so reset a form that is done: `form.reset()` after a create, `form.reset(values)` after an edit, whether or not it leaves the page. Without `values`, an edit form goes back to the text from before the edit.
+- An edit form passes what the server sent as `values`: `useZodForm(schema, { defaultValues, values })`. React Hook Form reads `defaultValues` only once, and Next.js keeps hidden pages (one per language), so without `values` a kept form shows old data and saving it undoes a change made elsewhere. Fields the user has edited keep their text.
+- Next.js hides a page instead of unmounting it and keeps its state for a while, so reset a form that is done: `form.reset()` when it leaves the page, after a create or an edit; `form.reset(values)` after an edit that stays on the page, or the text from before the edit would come back. Not `form.reset(values)` before leaving: React Hook Form compares new `values` with the last ones it was given, so if someone sets the old value back, the kept form would go on showing yours.
+- Build control ids with `useId()`: Next.js keeps hidden pages in the document, so a fixed id can exist twice and the label then points at the hidden form.
 - Every control has a `<label>` (`Field`), `aria-invalid` and `aria-describedby` pointing at its error.
 - The first field gets `autoFocus`; Enter submits (a real `<form>` with a submit button).
 

@@ -24,7 +24,10 @@
   },
   "Admin": {
     "title": "Quản lý",
-    "description": "Khu vực dành cho người quản trị quiz."
+    "description": "Khu vực dành cho người quản trị quiz.",
+    "testTimeLimit": "Thời gian làm Test (phút)",
+    "testTimeLimitHint": "Từ {min} đến {max} phút, áp dụng cho mọi set. Để trống là không giới hạn. Lượt đang làm giữ nguyên thời gian cũ.",
+    "testTimeLimitSaved": "Đã lưu thời gian làm Test."
   },
   "Errors": {
     "VALIDATION_ERROR": "Một số ô chưa hợp lệ. Kiểm tra lại rồi gửi lại.",
@@ -52,7 +55,9 @@
   "Common": {
     "cancel": "Huỷ",
     "loading": "Đang tải…",
-    "typeToConfirm": "Gõ <strong>{text}</strong> để xác nhận."
+    "typeToConfirm": "Gõ <strong>{text}</strong> để xác nhận.",
+    "save": "Lưu",
+    "saving": "Đang lưu…"
   },
   "ErrorPage": {
     "title": "Không tải được trang này",

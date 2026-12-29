@@ -24,7 +24,10 @@
   },
   "Admin": {
     "title": "관리",
-    "description": "퀴즈 관리자를 위한 공간입니다."
+    "description": "퀴즈 관리자를 위한 공간입니다.",
+    "testTimeLimit": "시험 제한 시간(분)",
+    "testTimeLimitHint": "{min}분에서 {max}분까지, 모든 세트에 적용됩니다. 비워 두면 제한이 없습니다. 진행 중인 시험은 기존 제한 시간을 유지합니다.",
+    "testTimeLimitSaved": "시험 제한 시간을 저장했습니다."
   },
   "Errors": {
     "VALIDATION_ERROR": "올바르지 않은 항목이 있습니다. 확인한 후 다시 제출해 주세요.",
@@ -52,7 +55,9 @@
   "Common": {
     "cancel": "취소",
     "loading": "불러오는 중…",
-    "typeToConfirm": "확인하려면 <strong>{text}</strong>을(를) 입력하세요."
+    "typeToConfirm": "확인하려면 <strong>{text}</strong>을(를) 입력하세요.",
+    "save": "저장",
+    "saving": "저장 중…"
   },
   "ErrorPage": {
     "title": "페이지를 불러오지 못했습니다",
