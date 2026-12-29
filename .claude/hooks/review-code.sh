@@ -7,8 +7,6 @@
 #   For a review in another session: .claude/hooks/review-code.sh handoff   (the same, and Stop no
 #   longer asks about this code; the driven-flow skill reports it if that review never finishes)
 #   Both print a second path from review round 2 on: what changed since the last round, docs included.
-#   For label-pr.sh: .claude/hooks/review-code.sh status [<commit>]   (exit 0: the code of that
-#   commit, or of the working tree, was reviewed or handed over here, or only docs changed)
 # State lives in .claude/review/ (git-ignored), one set of files per branch:
 #   code-<branch>.diff       what the reviewer reads
 #   code-<branch>.asked      hash of the diff handed to the reviewer
@@ -25,7 +23,7 @@ command -v jq >/dev/null 2>&1 || {
   exit 0
 }
 
-case "${1:-}" in diff | handoff | status) input='{}' ;; *) input="$(cat)" ;; esac
+case "${1:-}" in diff | handoff) input='{}' ;; *) input="$(cat)" ;; esac
 field() { jq -r "$1 // empty" <<<"$input"; }
 
 cwd="$(field .cwd)"
@@ -46,10 +44,7 @@ if [ "$(field .hook_event_name)" = UserPromptSubmit ]; then
   exit 0
 fi
 
-base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null)" || {
-  [ "${1:-}" = status ] && exit 1
-  exit 0
-}
+base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null)" || exit 0
 
 # Diff of the working tree, new files included. They are registered in a copy of the index, so
 # the real one stays as it is and the diff reads the same before and after a commit.
@@ -65,17 +60,6 @@ hash="$(git hash-object --stdin <"$diff")"
 
 # No `cat | grep -q`: grep stops at the first match, which can fail cat and, with pipefail, the test.
 seen() { grep -qxF "$hash" .claude/review/code-*.seen 2>/dev/null; }
-
-if [ "${1:-}" = status ]; then
-  if [ -n "${2:-}" ]; then
-    # A commit reads the same as the working tree it was made from, so the hashes can be compared.
-    base="$(git merge-base "$2" origin/main 2>/dev/null || git merge-base "$2" main 2>/dev/null)" || exit 1
-    git diff --no-ext-diff --no-color "$base" "$2" -- "${code[@]}" >"$diff" 2>/dev/null || exit 1
-    hash="$(git hash-object --stdin <"$diff")"
-  fi
-  [ -s "$diff" ] || exit 0
-  if seen; then exit 0; else exit 1; fi
-fi
 
 # Only here does the file the reviewer reads change, so it stays put while a review runs.
 hand_out() {
