@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { UserRole } from "@/generated/prisma/browser";
 
 // Better Auth runs for real, with the settings of core/auth.ts. Only its edges are replaced: the
 // database is Better Auth's own in-memory adapter, Google's token endpoint is a fake `fetch`.
@@ -16,16 +17,30 @@ type Row = Record<string, unknown>;
 const world = vi.hoisted(() => ({
   headers: new Headers(),
   db: {} as Record<"user" | "session" | "account" | "verification", Row[]>,
-  findUnique: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
   headers: async () => world.headers,
   cookies: async () => ({ set: () => {} }),
 }));
-vi.mock("@/core/db/prisma", () => ({
-  default: { user: { findUnique: world.findUnique } },
-}));
+vi.mock("next-intl/server", () => ({ getLocale: async () => "vi" }));
+vi.mock("@/core/db/prisma", () => {
+  type Query = { where: { id: string }; select: Row };
+  const find = (id: string) => world.db.user.find((row) => row.id === id);
+  return {
+    default: {
+      user: {
+        findUnique: async ({ where, select }: Query) => {
+          const row = find(where.id);
+          if (!row) return null;
+          return Object.fromEntries(
+            Object.keys(select).map((key) => [key, row[key]]),
+          );
+        },
+      },
+    },
+  };
+});
 vi.mock("better-auth/adapters/prisma", async () => {
   const { memoryAdapter } = await import("better-auth/adapters/memory");
   type Options = Parameters<ReturnType<typeof memoryAdapter>>[0];
@@ -46,6 +61,7 @@ const ORIGIN = "http://localhost:3000";
 const DEV_ACTOR = {
   id: "00000000-0000-7000-8000-000000000001",
   name: "Dev actor",
+  role: UserRole.USER,
 };
 
 const jwtPart = (value: object) =>
@@ -117,7 +133,6 @@ beforeEach(() => {
   vi.resetModules();
   world.headers = new Headers();
   world.db = { user: [], session: [], account: [], verification: [] };
-  world.findUnique.mockReset();
   vi.stubEnv("GOOGLE_CLIENT_ID", "client-id");
   vi.stubEnv("GOOGLE_CLIENT_SECRET", "client-secret");
   vi.stubEnv("BETTER_AUTH_SECRET", randomBytes(32).toString("hex"));
@@ -189,14 +204,85 @@ describe("Google sign-in", () => {
   });
 });
 
-describe("getCurrentUser", () => {
-  const currentUser = async () => (await loadAuth()).getCurrentUser();
+const currentUser = async () => (await loadAuth()).getCurrentUser();
 
-  it("returns only the id and name of the signed-in user", async () => {
+describe("role", () => {
+  it("is USER for a new user", async () => {
+    await signIn();
+    expect(await currentUser()).toMatchObject({ role: UserRole.USER });
+  });
+
+  it("follows the database during a session", async () => {
+    await signIn();
+    world.db.user[0].role = UserRole.SUPER_ADMIN;
+    expect(await currentUser()).toMatchObject({ role: UserRole.SUPER_ADMIN });
+
+    world.db.user[0].role = UserRole.USER;
+    expect(await currentUser()).toMatchObject({ role: UserRole.USER });
+  });
+
+  it("is not reset by the next sign-in", async () => {
+    await signIn();
+    world.db.user[0].role = UserRole.SUPER_ADMIN;
+    await signIn();
+
+    expect(world.db.user).toHaveLength(1);
+    expect(await currentUser()).toMatchObject({ role: UserRole.SUPER_ADMIN });
+  });
+
+  it("cannot be changed by the user through Better Auth", async () => {
+    await signIn();
+    const { getAuth } = await loadAuth();
+    const response = await getAuth().handler(
+      new Request(`${ORIGIN}/api/auth/update-user`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: ORIGIN,
+          cookie: world.headers.get("cookie") ?? "",
+        },
+        body: JSON.stringify({ name: "Alice", role: UserRole.SUPER_ADMIN }),
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(await currentUser()).toMatchObject({ role: UserRole.USER });
+  });
+});
+
+describe("requireSuperAdmin", () => {
+  const requireSuperAdmin = async () => (await loadAuth()).requireSuperAdmin();
+
+  it("returns the super admin", async () => {
+    await signIn();
+    world.db.user[0].role = UserRole.SUPER_ADMIN;
+    expect(await requireSuperAdmin()).toEqual({
+      id: world.db.user[0].id,
+      name: "Alice",
+      role: UserRole.SUPER_ADMIN,
+    });
+  });
+
+  it("sends a guest to the sign-in page in their language", async () => {
+    await expect(requireSuperAdmin()).rejects.toMatchObject({
+      digest: expect.stringMatching(/^NEXT_REDIRECT;[a-z]+;\/vi\/login;/),
+    });
+  });
+
+  it("shows any other user the not-found page", async () => {
+    await signIn();
+    await expect(requireSuperAdmin()).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+  });
+});
+
+describe("getCurrentUser", () => {
+  it("returns only the id, name and role of the signed-in user", async () => {
     await signIn();
     expect(await currentUser()).toEqual({
       id: world.db.user[0].id,
       name: "Alice",
+      role: UserRole.USER,
     });
   });
 
@@ -223,7 +309,7 @@ describe("getCurrentUser", () => {
   it("prefers DEV_ACTOR_ID to a real session outside production", async () => {
     await signIn();
     vi.stubEnv("DEV_ACTOR_ID", DEV_ACTOR.id);
-    world.findUnique.mockResolvedValue(DEV_ACTOR);
+    world.db.user.push({ ...DEV_ACTOR, email: "dev@example.com" });
     expect(await currentUser()).toEqual(DEV_ACTOR);
   });
 
@@ -231,7 +317,7 @@ describe("getCurrentUser", () => {
     await signIn();
     vi.stubEnv("DEV_ACTOR_ID", DEV_ACTOR.id);
     vi.stubEnv("NODE_ENV", "production");
-    world.findUnique.mockResolvedValue(DEV_ACTOR);
+    world.db.user.push({ ...DEV_ACTOR, email: "dev@example.com" });
     expect(await currentUser()).toMatchObject({ name: "Alice" });
   });
 });

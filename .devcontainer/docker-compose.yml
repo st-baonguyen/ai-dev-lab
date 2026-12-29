@@ -29,7 +29,7 @@ services:
     volumes:
       - .:/workspaces/ai-lab:cached
       # Host env files are hidden behind an empty read-only file: the container gets its settings
-      # from `environment` below. Compose fills only the five sign-in values there from the host's
+      # from `environment` below. Compose fills only the four sign-in values there from the host's
       # .env, by name; the database URL never comes from it (it may point at a hosted database).
       - ./.devcontainer/blank:/workspaces/ai-lab/.env:ro
       - ./.devcontainer/blank:/workspaces/ai-lab/.env.local:ro
@@ -46,7 +46,6 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
-      SUPER_ADMIN_EMAILS: ${SUPER_ADMIN_EMAILS:-}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
       NEXT_TELEMETRY_DISABLED: "1"
       # Without this pnpm puts its store in the repo folder (.pnpm-store/), because it prefers the drive

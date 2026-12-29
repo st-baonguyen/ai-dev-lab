@@ -35,7 +35,7 @@ Set cố định và set random đều làm được ở cả hai chế độ.
 
 ## Tính năng
 
-1. **Đăng nhập Google.** SUPER_ADMIN được xác định theo danh sách email cấu hình sẵn.
+1. **Đăng nhập Google.** Quyền lưu trong DB: user mới là User, SUPER_ADMIN được đặt trực tiếp trong DB.
 2. **Ba ngôn ngữ giao diện:** Việt, Anh, Hàn. URL có mã ngôn ngữ (`/vi`, `/en`, `/ko`), mặc định `vi`. Tên chủ đề có đủ 3 ngôn ngữ; nội dung quiz chỉ có tiếng Hàn.
 3. **Chủ đề:** xem danh sách, thêm mới, đổi tên, đặt số câu tối đa mỗi set. Ban đầu có All và Học đường. Không xoá được chủ đề đang có câu hỏi. SUPER_ADMIN đặt một giới hạn thời gian Test chung cho mọi set (số phút); để trống là không giới hạn.
 4. **Kho câu hỏi:** thêm, sửa, ngừng dùng câu hỏi. Mỗi câu bắt buộc có đúng 4 đáp án, trong đó một đáp án đúng, và một đoạn giải thích vì sao đáp án đó đúng, các đáp án kia sai. Nhập nhiều câu cùng lúc từ file JSON. Form thêm/sửa và file JSON đều kiểm tra theo cùng quy tắc.
