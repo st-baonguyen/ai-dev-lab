@@ -22,11 +22,26 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). The Prisma client is generated into `generated/prisma`.
 
+If the `add_auth` migration fails, your local database still has users from before Google sign-in, and their number ids cannot become UUIDs. Check that `pnpm prisma migrate status` shows `localhost:5433`, then run `pnpm prisma migrate reset` once and seed again. This deletes all data in that database.
+
 Run the whole stack (db + migrate + app) in containers instead:
 
 ```bash
 docker compose up --build
 ```
+
+### Google sign-in
+
+The app starts without these values; only signing in fails until they are set. Create an OAuth client of type "Web application" in the Google Cloud console with the redirect URI `http://localhost:3000/api/auth/callback/google` (add ports 3001 and 3002 for worktrees), then add to `.env`:
+
+| Variable                                   | Value                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the OAuth client                                                 |
+| `BETTER_AUTH_SECRET`                       | At least 32 random characters, e.g. from `openssl rand -base64 32`    |
+| `BETTER_AUTH_URL`                          | The address in the browser, `http://localhost:3000`                   |
+| `SUPER_ADMIN_EMAILS`                       | Not used yet; admin emails separated by commas, `admin@example.com,…` |
+
+Docker compose passes these five values to the `app` service and to the dev container. After changing one, recreate the container: `docker compose up -d` with the same files as before. Never commit real values: this repository is public.
 
 ### Main packages
 
@@ -34,7 +49,8 @@ docker compose up --build
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `next` 16, `react` 19, `tailwindcss` 4     | App Router, Server Components, styling                                                           |
 | `next-intl`                                | Vietnamese, English and Korean UI (`core/i18n/`)                                                 |
-| `prisma` 7, `@prisma/adapter-pg`           | PostgreSQL access, only from `core/services`                                                     |
+| `prisma` 7, `@prisma/adapter-pg`           | PostgreSQL access, only from `core/services` (and `core/auth.ts` for Better Auth)                |
+| `better-auth`                              | Google sign-in and sessions (`core/auth.ts`)                                                     |
 | `zod` 4                                    | One schema per input, shared by forms, Server Actions and the API                                |
 | `react-hook-form`, `@hookform/resolvers`   | Form state and inline validation with the Zod schema                                             |
 | `@tanstack/react-query`                    | Reads the browser repeats by itself (search as you type, polling); pages read data on the server |

@@ -22,6 +22,18 @@ GRANT USAGE ON SCHEMA public TO readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO readonly;
 GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO readonly;
 
+DO $$
+DECLARE
+  auth_table text;
+BEGIN
+  FOREACH auth_table IN ARRAY ARRAY['Session', 'Account', 'Verification'] LOOP
+    IF to_regclass(format('public.%I', auth_table)) IS NOT NULL THEN
+      EXECUTE format('REVOKE ALL ON public.%I FROM readonly', auth_table);
+    END IF;
+  END LOOP;
+END
+$$;
+
 -- Tables that `prisma migrate` (connected as postgres) creates later are readable too.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT ON TABLES TO readonly;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT ON SEQUENCES TO readonly;
