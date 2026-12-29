@@ -25,7 +25,7 @@ git diff <base>...HEAD --stat   # what the PR will contain
 
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
-- If you wrote or changed code in this same turn, run `pnpm format` and `pnpm lint --max-warnings 0` first (the pre-commit hook rewrites files, and code that changes after the review counts as not reviewed). Then run `.claude/hooks/review-code.sh diff`, give the first path it prints to the `code-reviewer` agent, and fix its real findings before you commit. If you fixed something, run `pnpm format` again and then `.claude/hooks/review-code.sh handoff`, or the PR label says that the code was not reviewed. The `Stop` hook only asks for it when the turn ends, which is too late if the PR is opened first. Skip this when the code has not changed since the `driven-flow` skill last ran `review-code.sh handoff`.
+- If you wrote or changed code in this same turn, run `pnpm format` and `pnpm lint --max-warnings 0` first (the pre-commit hook rewrites files, and code that changes after the review counts as not reviewed). Then run `.claude/hooks/review-code.sh diff`, give the first path it prints to the `code-reviewer` agent, and fix its real findings before you commit. If you fixed something, run `pnpm format` again and then `.claude/hooks/review-code.sh handoff`, or the `Stop` hook asks for another review. That hook only asks for it when the turn ends, which is too late if the PR is opened first. Skip this when the code has not changed since the `driven-flow` skill last ran `review-code.sh handoff`.
 - Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message
@@ -59,7 +59,7 @@ The PR title uses a different style from the commit message: a readable sentence
 
 Format: `[Kind] Subject`
 
-- `Kind` is one of `Feature`, `Bug`, `Task`, `Chore` — it decides the PR's kind label (step 5), so a title without it goes to a person.
+- `Kind` is one of `Feature`, `Bug`, `Task`, `Chore` — it decides the PR's kind label (step 5), so a title without it gets no kind label.
 - `Subject` starts with a capital letter, uses the imperative ("Add", "Fix", "Update"), says what the PR delivers in plain words, and has no trailing period. No scope in parentheses. Keep the whole title under ~72 characters.
 
 ```
@@ -95,7 +95,7 @@ If no template exists, say so, and use this minimal structure instead (then offe
 
 ### 5. Pick the labels
 
-You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself: right after `gh pr create`, a hook runs `.claude/hooks/label-pr.sh`, which adds one of them by fixed rules. A PR with neither was opened outside Claude Code: run that script with the PR number.
+You attach only the **base-branch label**, when the PR targets `develop` or `staging`. Never attach a kind label or `t6-need-human-review` yourself: right after `gh pr create`, a hook runs `.claude/hooks/label-pr.sh`, which adds one of them by fixed rules. A PR with neither was opened outside Claude Code or has no `[Kind]` in its title: fix the title if needed, then run that script with the PR number.
 
 **Kind** (derived from the commit type; it becomes the `[Kind]` tag of the PR title, and the label if no rule asks for a person):
 
