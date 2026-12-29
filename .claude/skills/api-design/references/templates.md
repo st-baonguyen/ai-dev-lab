@@ -54,26 +54,15 @@ export function noContent(): Response {
 
 ### `shared/validators/common.ts`
 
+The file exists with `idSchema` (`z.uuid()`). Add this to it with the first list that has pages:
+
 ```ts
-import { z } from "zod";
-
 /** Largest value of a Postgres `int4` column (Prisma `Int`). */
-export const MAX_INT4 = 2_147_483_647;
-
-/**
- * Path id like `/api/posts/42`. The upper bound matters: without it
- * `/api/posts/99999999999` reaches Postgres and fails as a 500 instead of a 400.
- */
-export const idSchema = z.coerce
-  .number({ message: "Id must be a number." })
-  .int()
-  .positive("Id must be a positive integer.")
-  .max(MAX_INT4, "Id is out of range.");
-
+const MAX_INT4 = 2_147_483_647;
 const MAX_PAGE_SIZE = 100;
 
 export const paginationSchema = z.object({
-  // Bounded for the same reason as the id: the page number becomes a row offset.
+  // Bounded because the page number becomes a row offset: a larger one fails as a 500, not a 400.
   page: z.coerce
     .number()
     .int()

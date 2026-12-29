@@ -36,7 +36,8 @@
     "NOT_FOUND": "Không tìm thấy nội dung này. Có thể nó đã bị xoá.",
     "CONFLICT": "Dữ liệu này đã tồn tại, vừa thay đổi hoặc đang được dùng. Tải lại trang rồi thử lại.",
     "BUSINESS_RULE": "Không thể làm việc này lúc này. Tải lại trang rồi thử lại.",
-    "INTERNAL_ERROR": "Có lỗi xảy ra. Vui lòng thử lại."
+    "INTERNAL_ERROR": "Có lỗi xảy ra. Vui lòng thử lại.",
+    "TOPIC_NOT_EMPTY": "Chủ đề này đã có câu hỏi nên không xoá được, kể cả khi các câu đó đã ngừng dùng."
   },
   "Validation": {
     "required": "Không được để trống.",
@@ -50,7 +51,8 @@
     "numberTooBig": "Nhập số không quá {max}.",
     "tooFewItems": "Cần ít nhất {min} mục.",
     "tooManyItems": "Tối đa {max} mục.",
-    "wrongItemCount": "Cần đúng {count} mục."
+    "wrongItemCount": "Cần đúng {count} mục.",
+    "taken": "Giá trị này đã được dùng. Nhập giá trị khác."
   },
   "Common": {
     "cancel": "Huỷ",

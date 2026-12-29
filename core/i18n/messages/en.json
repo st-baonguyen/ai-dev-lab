@@ -36,7 +36,8 @@
     "NOT_FOUND": "We could not find this. It may have been deleted.",
     "CONFLICT": "This already exists, was just changed or is still in use. Reload the page and try again.",
     "BUSINESS_RULE": "This cannot be done right now. Reload the page and try again.",
-    "INTERNAL_ERROR": "Something went wrong. Please try again."
+    "INTERNAL_ERROR": "Something went wrong. Please try again.",
+    "TOPIC_NOT_EMPTY": "This topic has questions, so it cannot be deleted. Retired questions count too."
   },
   "Validation": {
     "required": "This field is required.",
@@ -50,7 +51,8 @@
     "numberTooBig": "Enter {max} or less.",
     "tooFewItems": "Add at least {min, plural, one {# item} other {# items}}.",
     "tooManyItems": "Add at most {max, plural, one {# item} other {# items}}.",
-    "wrongItemCount": "Exactly {count, plural, one {# item is} other {# items are}} required."
+    "wrongItemCount": "Exactly {count, plural, one {# item is} other {# items are}} required.",
+    "taken": "This is already in use. Enter something else."
   },
   "Common": {
     "cancel": "Cancel",
