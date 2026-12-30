@@ -1,23 +1,26 @@
-# PR 5a–5d: bảng quiz, chủ đề và thời gian Test
+# PR 5a–5d-2: bảng quiz, chủ đề và thời gian Test
 
-- **Trạng thái:** đã duyệt, gồm cả việc tách thành 4 PR sau khi code xong. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md).
+- **Trạng thái:** đã duyệt, gồm cả việc tách thành 4 PR sau khi code xong, rồi tách 5d thành 5d-1 và 5d-2. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md).
 
 ## Context
 
-PR 4b-2 (#40) đã merge, nên theo roadmap việc tiếp theo là **PR 5** (nay là 5a–5d). App đã có đăng nhập và trang `/admin`, nhưng chưa có bảng quiz nào và trang quản lý còn trống. Phần này tạo toàn bộ bảng quiz (để PR 6–12 không phải thêm migration) và màn hình quản lý đầu tiên: chủ đề, cùng ô thời gian Test chung.
+PR 4b-2 (#40) đã merge, nên theo roadmap việc tiếp theo là **PR 5** (nay là 5a–5d-2). App đã có đăng nhập và trang `/admin`, nhưng chưa có bảng quiz nào và trang quản lý còn trống. Phần này tạo toàn bộ bảng quiz (để PR 6–12 không phải thêm migration) và màn hình quản lý đầu tiên: chủ đề, cùng ô thời gian Test chung.
 
 ## Chia PR
 
-Làm lần lượt, PR sau mở khi PR trước đã merge. Test đi cùng code của nó. File này được commit ở 5a và dùng cho cả bốn PR.
+Làm lần lượt, PR sau mở khi PR trước đã merge. Test đi cùng code của nó. File này được commit ở 5a và dùng cho cả năm PR.
 
-| PR  | Branch                      | Nội dung                                                                                                       |
-| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 5a  | `feat/quiz-tables`          | Schema, migration, skill `database`, spec, tiến trình; `effort: high` cho agent `code-reviewer` (commit riêng) |
-| 5b  | `feat/quiz-test-time-limit` | Service và form thời gian Test trên `/admin`, `Input`, `useZodForm`, `number-input`, skill `components`        |
-| 5c  | `feat/quiz-topic-service`   | Service chủ đề, kiểu, validator, `topic-name`, mã lỗi, skill `api-design`; chưa có giao diện                   |
-| 5d  | `feat/quiz-topics`          | `/admin/topics` và các action, link trên `/admin`, `CLAUDE.md`                                                 |
+| PR   | Branch                      | Nội dung                                                                                                                                               |
+| ---- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 5a   | `feat/quiz-tables`          | Schema, migration, skill `database`, spec, tiến trình; `effort: high` cho agent `code-reviewer` (commit riêng)                                         |
+| 5b   | `feat/quiz-test-time-limit` | Service và form thời gian Test trên `/admin`, `Input`, `useZodForm`, `number-input`, skill `components`                                                |
+| 5c   | `feat/quiz-topic-service`   | Service chủ đề, kiểu, validator, `topic-name`, mã lỗi, skill `api-design`; chưa có giao diện                                                           |
+| 5d-1 | `feat/quiz-topic-pages`     | `/admin/topics` với danh sách và xoá (`deleteTopicAction`), link trên `/admin`, `CLAUDE.md`                                                            |
+| 5d-2 | `feat/quiz-topic-form`      | `/admin/topics/new`, `/admin/topics/[id]/edit`, `TopicForm`, `createTopicAction`, `updateTopicAction`; nút "Thêm chủ đề" và link "Sửa" trong danh sách |
 
-Mỗi branch phải tự qua bước 1 của "Verification"; code ở 5d phải giống hệt bản trước khi tách.
+Mỗi branch phải tự qua bước 1 của "Verification"; code của 5d-1 và 5d-2 gộp lại phải giống bản trước khi tách, chỉ khác kiểu format mới của repo và việc khoá ô nhập trong lúc lưu (xem "Chỗ dễ sai"). Hai PR này làm trên branch mới tạo từ `main`, thay cho `feat/quiz-topics`.
+
+Danh sách đi trước, vì form lưu xong thì chuyển về đó. Ở 5d-1 chưa có nút "Thêm chủ đề" và link "Sửa", để không dẫn tới trang chưa có; giữa hai PR, admin xoá được chủ đề nhưng chưa thêm lại được trên giao diện.
 
 ## File thay đổi
 
@@ -65,6 +68,7 @@ Mỗi branch phải tự qua bước 1 của "Verification"; code ở 5d phải 
 - **Trùng tên:** không kiểm tra trước rồi mới ghi. Bắt `P2002`, rồi đọc lại xem tên nào trùng để báo lỗi ở đúng ô.
 - **Xoá đúng lúc có câu hỏi mới:** DB chặn, đổi `P2003` thành `TOPIC_NOT_EMPTY`.
 - **Next giữ lại trang đã ẩn:** form chủ đề gọi `form.reset()` sau khi lưu, vì nó rời trang; ô thời gian Test ở lại trang nên gọi `form.reset(values)` (sửa sau review vòng 2). Form sửa và ô thời gian Test nhận dữ liệu server qua `values` của `useZodForm`, để trang được giữ lại không hiện giá trị cũ rồi ghi đè giá trị mới (thêm sau review vòng 1).
+- **Gõ tiếp trong lúc đang lưu:** form reset sau khi lưu nên chữ gõ thêm sẽ mất. Các ô của form chủ đề là `readOnly` cho tới khi lưu và chuyển trang xong, giống ô thời gian Test ở 5b.
 - **Build không có DB:** mọi chỗ đọc DB và `params` nằm trong `<Suspense>`.
 - **Migration:** `prisma migrate status` phải ra `db:5432`, khác thì dừng và hỏi. SQL viết tay không ghi cứng `public`.
 
@@ -74,7 +78,7 @@ Mỗi branch phải tự qua bước 1 của "Verification"; code ở 5d phải 
 2. Migration chạy trên DB local đang có dữ liệu: số user và quyền không đổi, có đúng 2 chủ đề, 2 set random, 1 dòng cài đặt (đọc qua Postgres MCP). `prisma migrate diff` không báo lệch schema.
 3. Script tạm ngoài repo, chạy trên DB local trong transaction rồi rollback: mỗi partial index chặn dòng thứ hai; xoá chủ đề còn câu hỏi bị chặn; xoá chủ đề trống thì mất cả set random.
 4. Unit test service: `USER` bị từ chối ở mọi thao tác ghi; trùng tên báo đúng ô; không xoá được All và chủ đề còn câu hỏi; id không tồn tại ra `NOT_FOUND`. Test form, bảng, trang và action theo mẫu có sẵn.
-5. `pnpm dev`: khách và Alice (`USER`) không vào được 3 trang mới; Alice gọi thẳng cả 4 Server Action đều nhận `FORBIDDEN`, DB không đổi.
+5. `pnpm dev`: khách và Alice (`USER`) không vào được 3 trang mới; Alice gọi thẳng cả 4 Server Action đều nhận `FORBIDDEN`, DB không đổi. 5d-1 chỉ có trang danh sách và `deleteTopicAction`, phần còn lại thử ở 5d-2.
 6. Với tài khoản `SUPER_ADMIN`, ở cả ba ngôn ngữ: thêm (chủ đề mới có sẵn set random), sửa, xoá chủ đề; trùng tên; lưu và xoá trống thời gian Test. Phần cần trình duyệt thật (phím Esc, màn hình hẹp, dark mode) mà tôi không chạy được sẽ ghi "chưa chạy" để bạn thử.
 
 Sau đó theo `driven-flow`: review bằng agent `code-reviewer`, báo cáo, bạn duyệt rồi mới commit. PR 5a có migration nên sẽ mang nhãn `t6-need-human-review`. Phiên này chạy trong container, nên bạn commit, push và tạo PR từ máy, rồi chạy `.claude/hooks/label-pr.sh <số PR>`.

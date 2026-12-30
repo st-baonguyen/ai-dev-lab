@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 
 describe('AdminOverview', () => {
-  it('shows a super admin the area and the time limit', async () => {
+  it('shows a super admin the area, the topics link and the time limit', async () => {
     guard.mockResolvedValue({
       id: '1',
       name: 'Alice',
@@ -37,6 +37,11 @@ describe('AdminOverview', () => {
       screen.getByRole('heading', { level: 1, name: messages.Admin.title }),
     ).toBeTruthy();
     expect(screen.getByText(messages.Admin.description)).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: messages.Admin.topics })
+        .getAttribute('href'),
+    ).toBe('/vi/admin/topics');
     expect(screen.getByDisplayValue('30')).toBeTruthy();
   });
 

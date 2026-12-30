@@ -25,9 +25,25 @@
   "Admin": {
     "title": "Quản lý",
     "description": "Khu vực dành cho người quản trị quiz.",
+    "topics": "Chủ đề",
     "testTimeLimit": "Thời gian làm Test (phút)",
     "testTimeLimitHint": "Từ {min} đến {max} phút, áp dụng cho mọi set. Để trống là không giới hạn. Lượt đang làm giữ nguyên thời gian cũ.",
     "testTimeLimitSaved": "Đã lưu thời gian làm Test."
+  },
+  "AdminTopics": {
+    "title": "Chủ đề",
+    "emptyTitle": "Chưa có chủ đề nào",
+    "emptyDescription": "Các chủ đề bạn thêm sẽ hiện ở đây.",
+    "columnName": "Tên",
+    "columnMaxPerSet": "Số câu tối đa mỗi set",
+    "columnQuestions": "Số câu hỏi",
+    "columnActions": "Thao tác",
+    "delete": "Xoá",
+    "deleteLabel": "Xoá chủ đề {name}",
+    "deleteTitle": "Xoá chủ đề này?",
+    "deleteDescription": "Chủ đề \"{name}\" sẽ bị xoá vĩnh viễn, không khôi phục được.",
+    "deleteConfirm": "Xoá chủ đề",
+    "deleted": "Đã xoá chủ đề \"{name}\"."
   },
   "Errors": {
     "VALIDATION_ERROR": "Một số ô chưa hợp lệ. Kiểm tra lại rồi gửi lại.",

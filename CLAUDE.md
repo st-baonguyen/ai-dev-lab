@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is so far only a home page, Google sign-in and an almost empty admin page, in three languages; most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
+A lab for proving the levels (L1–L8) of the SupremeTech AI-Driven Development playbook, with evidence kept in the repo. The Next.js app itself is so far only a home page, Google sign-in and an admin area for topics and the Test time limit, in three languages; the tables of the whole quiz exist already; most work here is tooling and docs for the next level. Before working on a level, read `docs/ai-levels/PLAN.md` (Vietnamese, the step-by-step plan) and the checklist in the "AI-Driven Development Lab" section of `README.md` (English, what counts as done).
 
 ## Commands
 
