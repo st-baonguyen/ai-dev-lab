@@ -1,16 +1,16 @@
-import "server-only";
-import prisma from "@/core/db/prisma";
+import 'server-only';
+import prisma from '@/core/db/prisma';
 import {
   BusinessRuleError,
   ConflictError,
   ForbiddenError,
   NotFoundError,
-} from "@/core/errors";
-import { Prisma, QuizSetKind, UserRole } from "@/generated/prisma/client";
-import type { FieldErrors } from "@/shared/types/api";
-import type { Topic, TopicNames } from "@/shared/types/topic";
-import type { CurrentUser } from "@/shared/types/user";
-import type { TopicInput } from "@/shared/validators/topic";
+} from '@/core/errors';
+import { Prisma, QuizSetKind, UserRole } from '@/generated/prisma/client';
+import type { FieldErrors } from '@/shared/types/api';
+import type { Topic, TopicNames } from '@/shared/types/topic';
+import type { CurrentUser } from '@/shared/types/user';
+import type { TopicInput } from '@/shared/validators/topic';
 
 const topicNamesSelect = {
   nameVi: true,
@@ -41,7 +41,7 @@ function hasPrismaCode(err: unknown, code: string): boolean {
 async function findTopics(): Promise<Topic[]> {
   const rows = await prisma.topic.findMany({
     select: topicSelect,
-    orderBy: [{ isAll: "desc" }, { id: "asc" }],
+    orderBy: [{ isAll: 'desc' }, { id: 'asc' }],
   });
   return rows.map(toTopic);
 }
@@ -66,7 +66,7 @@ async function toNameConflict(
     },
     select: topicNamesSelect,
   });
-  return new ConflictError("Another topic already has this name.", {
+  return new ConflictError('Another topic already has this name.', {
     fieldErrors: takenNameErrors({ nameVi, nameEn, nameKo }, others),
     cause,
   });
@@ -80,7 +80,7 @@ async function insertTopic(input: TopicInput): Promise<Topic> {
     });
     return toTopic(row);
   } catch (err) {
-    if (hasPrismaCode(err, "P2002")) throw await toNameConflict(err, input);
+    if (hasPrismaCode(err, 'P2002')) throw await toNameConflict(err, input);
     throw err;
   }
 }
@@ -94,9 +94,9 @@ async function updateTopicRow(id: string, input: TopicInput): Promise<Topic> {
     });
     return toTopic(row);
   } catch (err) {
-    if (hasPrismaCode(err, "P2002")) throw await toNameConflict(err, input, id);
-    if (hasPrismaCode(err, "P2025"))
-      throw new NotFoundError("Topic", id, { cause: err });
+    if (hasPrismaCode(err, 'P2002')) throw await toNameConflict(err, input, id);
+    if (hasPrismaCode(err, 'P2025'))
+      throw new NotFoundError('Topic', id, { cause: err });
     throw err;
   }
 }
@@ -105,16 +105,16 @@ async function deleteTopicRow(id: string): Promise<void> {
   try {
     await prisma.topic.delete({ where: { id }, select: { id: true } });
   } catch (err) {
-    if (hasPrismaCode(err, "P2003")) throw topicNotEmpty(id, err);
-    if (hasPrismaCode(err, "P2025"))
-      throw new NotFoundError("Topic", id, { cause: err });
+    if (hasPrismaCode(err, 'P2003')) throw topicNotEmpty(id, err);
+    if (hasPrismaCode(err, 'P2025'))
+      throw new NotFoundError('Topic', id, { cause: err });
     throw err;
   }
 }
 
 function topicNotEmpty(id: string, cause?: unknown): BusinessRuleError {
   return new BusinessRuleError(`Topic ${id} still has questions.`, {
-    reason: "TOPIC_NOT_EMPTY",
+    reason: 'TOPIC_NOT_EMPTY',
     cause,
   });
 }
@@ -124,7 +124,7 @@ export function canManageTopics(actor: CurrentUser): boolean {
 }
 
 export function canDeleteTopic(
-  topic: Pick<Topic, "isAll" | "questionCount">,
+  topic: Pick<Topic, 'isAll' | 'questionCount'>,
 ): boolean {
   return !topic.isAll && topic.questionCount === 0;
 }
@@ -134,9 +134,9 @@ export function takenNameErrors(
   others: readonly TopicNames[],
 ): FieldErrors {
   const errors: FieldErrors = {};
-  for (const field of ["nameVi", "nameEn", "nameKo"] as const) {
+  for (const field of ['nameVi', 'nameEn', 'nameKo'] as const) {
     if (others.some((other) => other[field] === names[field]))
-      errors[field] = [{ key: "taken" }];
+      errors[field] = [{ key: 'taken' }];
   }
   return errors;
 }
@@ -172,7 +172,7 @@ export async function deleteTopic(
 ): Promise<void> {
   if (!canManageTopics(actor)) throw new ForbiddenError();
   const topic = await findTopicById(id);
-  if (!topic) throw new NotFoundError("Topic", id);
+  if (!topic) throw new NotFoundError('Topic', id);
   if (!canDeleteTopic(topic)) {
     throw topic.isAll
       ? new BusinessRuleError(`Topic ${id} covers all topics and must stay.`)

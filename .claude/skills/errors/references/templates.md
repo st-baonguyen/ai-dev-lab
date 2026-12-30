@@ -28,7 +28,7 @@ Without a `reason`, the user reads the general text of the `code`. Add one when 
 
 ```ts
 throw new BusinessRuleError(`Topic ${id} still has questions.`, {
-  reason: "TOPIC_NOT_EMPTY",
+  reason: 'TOPIC_NOT_EMPTY',
 });
 ```
 
@@ -43,7 +43,7 @@ For a problem with one field that Zod cannot see, such as a name that is already
 
 ```ts
 throw new ConflictError(`Slug ${slug} is taken.`, {
-  fieldErrors: { slug: [{ key: "taken" }] },
+  fieldErrors: { slug: [{ key: 'taken' }] },
   cause: err,
 });
 ```

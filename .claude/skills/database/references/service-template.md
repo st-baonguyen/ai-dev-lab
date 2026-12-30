@@ -7,24 +7,24 @@ The three-part service for an imagined `Post` model that is not in `prisma/schem
 ### `core/services/post.service.ts`
 
 ```ts
-import "server-only";
-import prisma from "@/core/db/prisma";
-import { Prisma, UserRole } from "@/generated/prisma/client";
+import 'server-only';
+import prisma from '@/core/db/prisma';
+import { Prisma, UserRole } from '@/generated/prisma/client';
 import {
   BusinessRuleError,
   ConflictError,
   ForbiddenError,
   NotFoundError,
-} from "@/core/errors";
-import type { Page } from "@/shared/types/api";
-import type { Post, PostSummary } from "@/shared/types/post";
-import type { CurrentUser } from "@/shared/types/user";
-import { toPageMeta, toSkipTake } from "@/shared/utils/pagination";
+} from '@/core/errors';
+import type { Page } from '@/shared/types/api';
+import type { Post, PostSummary } from '@/shared/types/post';
+import type { CurrentUser } from '@/shared/types/user';
+import { toPageMeta, toSkipTake } from '@/shared/utils/pagination';
 import type {
   CreatePostInput,
   ListPostsQuery,
   UpdatePostInput,
-} from "@/shared/validators/post";
+} from '@/shared/validators/post';
 
 // ─────────────────────────────────────────────────────────────────────
 // PART 1 - DATA ACCESS
@@ -48,13 +48,13 @@ function toPost(row: PostRow): Post {
 }
 
 const SORT: Record<
-  ListPostsQuery["sort"],
+  ListPostsQuery['sort'],
   Prisma.PostOrderByWithRelationInput
 > = {
-  id: { id: "asc" },
-  "-id": { id: "desc" },
-  title: { title: "asc" },
-  "-title": { title: "desc" },
+  id: { id: 'asc' },
+  '-id': { id: 'desc' },
+  title: { title: 'asc' },
+  '-title': { title: 'desc' },
 };
 
 async function findPostById(id: string): Promise<Post | null> {
@@ -71,7 +71,7 @@ async function findPosts(
 ): Promise<Page<PostSummary>> {
   const where: Prisma.PostWhereInput = {
     ...filter,
-    ...(query.q && { title: { contains: query.q, mode: "insensitive" } }),
+    ...(query.q && { title: { contains: query.q, mode: 'insensitive' } }),
   };
   const [rows, total] = await prisma.$transaction([
     prisma.post.findMany({
@@ -94,9 +94,9 @@ async function insertPost(
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === "P2003"
+      err.code === 'P2003'
     ) {
-      throw new ConflictError("The author of this post no longer exists.", {
+      throw new ConflictError('The author of this post no longer exists.', {
         cause: err,
       });
     }
@@ -180,9 +180,9 @@ export async function updatePost(
   actor: CurrentUser,
 ): Promise<Post> {
   const post = await findPostById(id);
-  if (!post) throw new NotFoundError("Post", id);
+  if (!post) throw new NotFoundError('Post', id);
   if (!canEditPost(post, actor))
-    throw new ForbiddenError("You can only edit your own posts.");
+    throw new ForbiddenError('You can only edit your own posts.');
   return updatePostRow(id, input);
 }
 
@@ -191,14 +191,14 @@ export async function deletePost(
   actor: CurrentUser,
 ): Promise<void> {
   const post = await findPostById(id);
-  if (!post) throw new NotFoundError("Post", id);
+  if (!post) throw new NotFoundError('Post', id);
   if (!canDeletePost(post, actor)) {
     throw post.published
       ? new BusinessRuleError(
           `Post ${id} is published; only a super admin can delete it.`,
-          { reason: "POST_PUBLISHED" },
+          { reason: 'POST_PUBLISHED' },
         )
-      : new ForbiddenError("You can only delete your own posts.");
+      : new ForbiddenError('You can only delete your own posts.');
   }
   await deletePostRow(id);
 }

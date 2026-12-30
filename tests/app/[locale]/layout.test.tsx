@@ -1,23 +1,23 @@
-import { describe, expect, it, vi } from "vitest";
-import { generateMetadata, generateStaticParams } from "@/app/[locale]/layout";
-import messages from "@/core/i18n/messages/vi.json";
+import { describe, expect, it, vi } from 'vitest';
+import { generateMetadata, generateStaticParams } from '@/app/[locale]/layout';
+import messages from '@/core/i18n/messages/vi.json';
 
 // Only what Next.js calls before it renders. The layout itself needs the server version of
 // NextIntlClientProvider, so `pnpm build` is what checks it.
-vi.mock("next/font/google", () => ({
-  Noto_Sans_KR: () => ({ variable: "font" }),
+vi.mock('next/font/google', () => ({
+  Noto_Sans_KR: () => ({ variable: 'font' }),
 }));
-vi.mock("next-intl/server", () => import("@/tests/support/intl-server"));
-vi.mock("@/app/[locale]/_components/AppHeader", () => ({
+vi.mock('next-intl/server', () => import('@/tests/support/intl-server'));
+vi.mock('@/app/[locale]/_components/AppHeader', () => ({
   AppHeader: () => null,
 }));
 
-describe("RootLayout", () => {
-  it("is built for every language", () => {
+describe('RootLayout', () => {
+  it('is built for every language', () => {
     expect(generateStaticParams()).toEqual([
-      { locale: "vi" },
-      { locale: "en" },
-      { locale: "ko" },
+      { locale: 'vi' },
+      { locale: 'en' },
+      { locale: 'ko' },
     ]);
   });
 

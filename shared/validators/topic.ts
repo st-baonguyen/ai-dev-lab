@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const TOPIC_NAME_MAX_LENGTH = 100;
 export const MAX_PER_SET = { min: 1, max: 100, default: 10 } as const;

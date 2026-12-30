@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import type { ReactNode } from "react";
-import { useFormStatus } from "react-dom";
-import { Button, type ButtonProps } from "./Button";
+import type { ReactNode } from 'react';
+import { useFormStatus } from 'react-dom';
+import { Button, type ButtonProps } from './Button';
 
-type SubmitButtonProps = Omit<ButtonProps, "type"> & {
+type SubmitButtonProps = Omit<ButtonProps, 'type'> & {
   pendingLabel?: ReactNode;
 };
 

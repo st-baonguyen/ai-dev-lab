@@ -1,0 +1,5 @@
+# Commits that only change formatting; git blame skips them.
+# Locally: git blame --ignore-revs-file .git-blame-ignore-revs <file>
+
+# Single quotes
+4b849a2ca0facf30af5d3caceb049f303ddebf05

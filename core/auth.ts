@@ -1,18 +1,18 @@
-import "server-only";
-import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
-import { getSessionCookie } from "better-auth/cookies";
-import { nextCookies } from "better-auth/next-js";
-import { getLocale } from "next-intl/server";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { cache } from "react";
-import { z } from "zod";
-import prisma from "@/core/db/prisma";
-import { redirect } from "@/core/i18n/navigation";
-import { getUser, resolveDevActorId } from "@/core/services/user.service";
-import { UserRole } from "@/generated/prisma/browser";
-import type { CurrentUser } from "@/shared/types/user";
+import 'server-only';
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { getSessionCookie } from 'better-auth/cookies';
+import { nextCookies } from 'better-auth/next-js';
+import { getLocale } from 'next-intl/server';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { z } from 'zod';
+import prisma from '@/core/db/prisma';
+import { redirect } from '@/core/i18n/navigation';
+import { getUser, resolveDevActorId } from '@/core/services/user.service';
+import { UserRole } from '@/generated/prisma/browser';
+import type { CurrentUser } from '@/shared/types/user';
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
@@ -28,7 +28,7 @@ function readAuthEnv() {
   if (parsed.success) return parsed.data;
   const names = new Set(parsed.error.issues.map((issue) => issue.path[0]));
   throw new Error(
-    `Missing or invalid environment variables: ${[...names].join(", ")}.`,
+    `Missing or invalid environment variables: ${[...names].join(', ')}.`,
   );
 }
 
@@ -37,7 +37,7 @@ function createAuth() {
   return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    database: prismaAdapter(prisma, { provider: "postgresql" }),
+    database: prismaAdapter(prisma, { provider: 'postgresql' }),
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
@@ -70,7 +70,7 @@ function createAuth() {
         },
       },
     },
-    onAPIError: { errorURL: "/login" },
+    onAPIError: { errorURL: '/login' },
     plugins: [nextCookies()],
   });
 }
@@ -100,7 +100,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 export async function requireSuperAdmin(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) return redirect({ href: "/login", locale: await getLocale() });
+  if (!user) return redirect({ href: '/login', locale: await getLocale() });
   if (user.role !== UserRole.SUPER_ADMIN) notFound();
   return user;
 }

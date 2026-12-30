@@ -1,28 +1,28 @@
 export type ErrorCode =
-  | "VALIDATION_ERROR"
-  | "UNAUTHENTICATED"
-  | "FORBIDDEN"
-  | "NOT_FOUND"
-  | "CONFLICT"
-  | "BUSINESS_RULE"
-  | "INTERNAL_ERROR";
+  | 'VALIDATION_ERROR'
+  | 'UNAUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'BUSINESS_RULE'
+  | 'INTERNAL_ERROR';
 
-export type ErrorReason = ErrorCode | "TOPIC_NOT_EMPTY";
+export type ErrorReason = ErrorCode | 'TOPIC_NOT_EMPTY';
 
 export type FieldErrorKey =
-  | "required"
-  | "invalid"
-  | "notANumber"
-  | "notAnInteger"
-  | "tooShort"
-  | "tooLong"
-  | "wrongLength"
-  | "numberTooSmall"
-  | "numberTooBig"
-  | "tooFewItems"
-  | "tooManyItems"
-  | "wrongItemCount"
-  | "taken";
+  | 'required'
+  | 'invalid'
+  | 'notANumber'
+  | 'notAnInteger'
+  | 'tooShort'
+  | 'tooLong'
+  | 'wrongLength'
+  | 'numberTooSmall'
+  | 'numberTooBig'
+  | 'tooFewItems'
+  | 'tooManyItems'
+  | 'wrongItemCount'
+  | 'taken';
 
 export type FieldError = {
   key: FieldErrorKey;

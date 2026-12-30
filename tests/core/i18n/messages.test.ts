@@ -1,15 +1,15 @@
-import { describe, expect, it } from "vitest";
-import en from "@/core/i18n/messages/en.json";
-import ko from "@/core/i18n/messages/ko.json";
-import vi from "@/core/i18n/messages/vi.json";
+import { describe, expect, it } from 'vitest';
+import en from '@/core/i18n/messages/en.json';
+import ko from '@/core/i18n/messages/ko.json';
+import vi from '@/core/i18n/messages/vi.json';
 
 type Messages = { [key: string]: string | Messages };
 
-function flatten(messages: Messages, prefix = ""): Map<string, string> {
+function flatten(messages: Messages, prefix = ''): Map<string, string> {
   const flat = new Map<string, string>();
   for (const [key, value] of Object.entries(messages)) {
     const path = prefix ? `${prefix}.${key}` : key;
-    if (typeof value === "string") {
+    if (typeof value === 'string') {
       flat.set(path, value);
     } else {
       for (const [childPath, text] of flatten(value, path)) {
@@ -30,23 +30,23 @@ function argumentNames(text: string): string[] {
 const reference = flatten(vi);
 
 describe.each([
-  ["vi", flatten(vi)],
-  ["en", flatten(en)],
-  ["ko", flatten(ko)],
-])("%s messages", (_locale, messages) => {
-  it("has the same keys as vi", () => {
+  ['vi', flatten(vi)],
+  ['en', flatten(en)],
+  ['ko', flatten(ko)],
+])('%s messages', (_locale, messages) => {
+  it('has the same keys as vi', () => {
     expect([...messages.keys()].sort()).toEqual([...reference.keys()].sort());
   });
 
-  it("has no empty text", () => {
-    const empty = [...messages].filter(([, text]) => text.trim() === "");
+  it('has no empty text', () => {
+    const empty = [...messages].filter(([, text]) => text.trim() === '');
     expect(empty).toEqual([]);
   });
 
-  it("uses the same arguments and tags as vi", () => {
+  it('uses the same arguments and tags as vi', () => {
     for (const [key, text] of messages) {
       expect(argumentNames(text), key).toEqual(
-        argumentNames(reference.get(key) ?? ""),
+        argumentNames(reference.get(key) ?? ''),
       );
     }
   });

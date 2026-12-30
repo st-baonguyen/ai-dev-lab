@@ -1,6 +1,6 @@
-import { useTranslations } from "next-intl";
+import { useTranslations } from 'next-intl';
 
-export function Skeleton({ className = "" }: { className?: string }) {
+export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
@@ -16,7 +16,7 @@ export function TableSkeleton({
   rows?: number;
   columns?: number;
 }) {
-  const t = useTranslations("Common");
+  const t = useTranslations('Common');
 
   return (
     <div role="status" className="flex flex-col gap-3">
@@ -27,7 +27,7 @@ export function TableSkeleton({
           ))}
         </div>
       ))}
-      <span className="sr-only">{t("loading")}</span>
+      <span className="sr-only">{t('loading')}</span>
     </div>
   );
 }

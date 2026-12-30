@@ -1,9 +1,9 @@
-import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
+import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
   /* config options here */
-  output: "standalone",
+  output: 'standalone',
   experimental: {
     agentFeedback: true,
   },
@@ -11,14 +11,14 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
       },
     },
   },
 };
 
-const withNextIntl = createNextIntlPlugin("./core/i18n/request.ts");
+const withNextIntl = createNextIntlPlugin('./core/i18n/request.ts');
 
 export default withNextIntl(nextConfig);

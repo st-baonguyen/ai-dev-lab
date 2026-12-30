@@ -1,15 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canManageSettings,
   getTestTimeLimit,
   updateTestTimeLimit,
-} from "@/core/services/settings.service";
-import { UserRole } from "@/generated/prisma/client";
+} from '@/core/services/settings.service';
+import { UserRole } from '@/generated/prisma/client';
 
 const store = vi.hoisted(() => ({
   row: null as { testTimeLimitMinutes: number | null } | null,
 }));
-vi.mock("@/core/db/prisma", () => ({
+vi.mock('@/core/db/prisma', () => ({
   default: {
     appSetting: {
       findUnique: async () => store.row,
@@ -20,19 +20,19 @@ vi.mock("@/core/db/prisma", () => ({
   },
 }));
 
-const admin = { id: "1", name: "Admin", role: UserRole.SUPER_ADMIN };
-const user = { id: "2", name: "Alice", role: UserRole.USER };
+const admin = { id: '1', name: 'Admin', role: UserRole.SUPER_ADMIN };
+const user = { id: '2', name: 'Alice', role: UserRole.USER };
 
 beforeEach(() => {
   store.row = null;
 });
 
-describe("the Test time limit", () => {
-  it("is off until someone sets it", async () => {
+describe('the Test time limit', () => {
+  it('is off until someone sets it', async () => {
     expect(await getTestTimeLimit()).toBeNull();
   });
 
-  it("can be set and removed by a super admin", async () => {
+  it('can be set and removed by a super admin', async () => {
     expect(canManageSettings(admin)).toBe(true);
 
     await updateTestTimeLimit({ testTimeLimitMinutes: 30 }, admin);
@@ -42,12 +42,12 @@ describe("the Test time limit", () => {
     expect(await getTestTimeLimit()).toBeNull();
   });
 
-  it("cannot be changed by anyone else", async () => {
+  it('cannot be changed by anyone else', async () => {
     expect(canManageSettings(user)).toBe(false);
 
     await expect(
       updateTestTimeLimit({ testTimeLimitMinutes: 30 }, user),
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect(await getTestTimeLimit()).toBeNull();
   });
 });

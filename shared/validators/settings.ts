@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const TEST_TIME_LIMIT_MINUTES = { min: 1, max: 300 } as const;
 

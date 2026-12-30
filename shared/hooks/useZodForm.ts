@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
 import {
   useForm,
   type DefaultValues,
   type FieldValues,
   type Path,
   type UseFormReset,
-} from "react-hook-form";
-import type { z } from "zod";
-import type { FieldError, FieldErrors } from "@/shared/types/api";
-import { toFieldError } from "@/shared/utils/field-errors";
+} from 'react-hook-form';
+import type { z } from 'zod';
+import type { FieldError, FieldErrors } from '@/shared/types/api';
+import { toFieldError } from '@/shared/utils/field-errors';
 
 type ZodFormOptions<Input extends FieldValues> = {
   defaultValues: DefaultValues<Input>;
@@ -23,14 +23,14 @@ export function useZodForm<Input extends FieldValues, Output>(
   schema: z.ZodType<Output, Input>,
   { defaultValues, values }: ZodFormOptions<Input>,
 ) {
-  const t = useTranslations("Validation");
+  const t = useTranslations('Validation');
   const toMessage = ({ key, params }: FieldError) => t(key, params);
   const errorMap: z.core.$ZodErrorMap = (issue) =>
     toMessage(toFieldError(issue));
 
   const form = useForm<Input, unknown, Output>({
     resolver: zodResolver(schema, { error: errorMap }),
-    mode: "onTouched",
+    mode: 'onTouched',
     defaultValues,
     values,
     resetOptions: { keepDirtyValues: true },
@@ -47,7 +47,7 @@ export function useZodForm<Input extends FieldValues, Output>(
       const first = errors?.[0];
       if (!first) continue;
       form.setError(name as Path<Input>, {
-        type: "server",
+        type: 'server',
         message: toMessage(first),
       });
     }

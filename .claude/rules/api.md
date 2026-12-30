@@ -1,9 +1,9 @@
 ---
 paths:
-  - "app/api/**"
-  - "app/**/actions.ts"
-  - "core/http/**"
-  - "core/api-client/**"
+  - 'app/api/**'
+  - 'app/**/actions.ts'
+  - 'core/http/**'
+  - 'core/api-client/**'
 ---
 
 # REST Route Handlers and Server Actions

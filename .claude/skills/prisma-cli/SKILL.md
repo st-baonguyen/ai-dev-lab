@@ -4,7 +4,7 @@ description: Prisma ORM 7 CLI reference for existing Prisma 7 applications or ex
 license: MIT
 metadata:
   author: prisma
-  version: "7.9.1"
+  version: '7.9.1'
 ---
 
 # Prisma ORM 7 CLI reference
@@ -206,17 +206,17 @@ Read `references/agent-safety.md` before any destructive Prisma command.
 Use `prisma.config.ts` for CLI configuration:
 
 ```typescript
-import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import 'dotenv/config';
+import { defineConfig, env } from 'prisma/config';
 
 export default defineConfig({
-  schema: "prisma/schema.prisma",
+  schema: 'prisma/schema.prisma',
   migrations: {
-    path: "prisma/migrations",
-    seed: "tsx prisma/seed.ts",
+    path: 'prisma/migrations',
+    seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    url: env('DATABASE_URL'),
   },
 });
 ```
@@ -233,7 +233,7 @@ Load environment variables explicitly in `prisma.config.ts`, commonly with `dote
 
 ```typescript
 // prisma.config.ts
-import "dotenv/config";
+import 'dotenv/config';
 ```
 
 `prisma init` writes the placeholder `DATABASE_URL="postgresql://user:password@localhost:5432/mydb"`. If `DATABASE_URL` still holds it, is unset, or names a server that cannot be reached, follow [No working database](../prisma-orm-setup/SKILL.md#no-working-database) in `prisma-orm-setup` before running `migrate` or `db` commands.

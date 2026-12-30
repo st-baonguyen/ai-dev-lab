@@ -1,10 +1,10 @@
-import type { Locale } from "next-intl";
-import type { TopicNames } from "@/shared/types/topic";
+import type { Locale } from 'next-intl';
+import type { TopicNames } from '@/shared/types/topic';
 
 const NAME_FIELD = {
-  vi: "nameVi",
-  en: "nameEn",
-  ko: "nameKo",
+  vi: 'nameVi',
+  en: 'nameEn',
+  ko: 'nameKo',
 } as const satisfies Record<Locale, keyof TopicNames>;
 
 export function topicName(topic: TopicNames, locale: Locale): string {

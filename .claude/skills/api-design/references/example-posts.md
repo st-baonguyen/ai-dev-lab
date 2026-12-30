@@ -16,14 +16,14 @@ export type Post = {
   authorId: string;
 };
 
-export type PostSummary = Pick<Post, "id" | "title" | "published">;
+export type PostSummary = Pick<Post, 'id' | 'title' | 'published'>;
 ```
 
 ### `shared/validators/post.ts`
 
 ```ts
-import { z } from "zod";
-import { paginationSchema } from "./common";
+import { z } from 'zod';
+import { paginationSchema } from './common';
 
 /** One schema per input, used by the route handler, the Server Action and the form. */
 export const createPostSchema = z.object({
@@ -41,7 +41,7 @@ export const updatePostSchema = createPostSchema.partial();
 
 export const listPostsQuerySchema = paginationSchema.extend({
   q: z.string().trim().min(1).optional(),
-  sort: z.enum(["id", "-id", "title", "-title"]).default("-id"),
+  sort: z.enum(['id', '-id', 'title', '-title']).default('-id'),
 });
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
@@ -52,18 +52,18 @@ export type ListPostsQuery = z.infer<typeof listPostsQuerySchema>;
 ### `app/api/posts/route.ts`
 
 ```ts
-import { revalidateTag } from "next/cache";
-import { getCurrentUser } from "@/core/auth";
-import { CACHE_TAGS } from "@/core/constants/cache-tags";
-import { UnauthenticatedError } from "@/core/errors";
-import { errorResponse } from "@/core/http/errors";
-import { created, parseJsonBody, parseSearchParams } from "@/core/http/route";
-import { listPublishedPostsCached } from "@/core/cache/post";
-import { createPost } from "@/core/services/post.service";
+import { revalidateTag } from 'next/cache';
+import { getCurrentUser } from '@/core/auth';
+import { CACHE_TAGS } from '@/core/constants/cache-tags';
+import { UnauthenticatedError } from '@/core/errors';
+import { errorResponse } from '@/core/http/errors';
+import { created, parseJsonBody, parseSearchParams } from '@/core/http/route';
+import { listPublishedPostsCached } from '@/core/cache/post';
+import { createPost } from '@/core/services/post.service';
 import {
   createPostSchema,
   listPostsQuerySchema,
-} from "@/shared/validators/post";
+} from '@/shared/validators/post';
 
 // GET /api/posts?page=1&pageSize=20&q=prisma&sort=-id → 200 { data, meta }
 export async function GET(request: Request) {
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
     const query = parseSearchParams(request, listPostsQuerySchema);
     return Response.json(await listPublishedPostsCached(query));
   } catch (err) {
-    return errorResponse(err, "GET /api/posts");
+    return errorResponse(err, 'GET /api/posts');
   }
 }
 
@@ -82,10 +82,10 @@ export async function POST(request: Request) {
     if (!actor) throw new UnauthenticatedError();
     const input = await parseJsonBody(request, createPostSchema);
     const post = await createPost(input, actor);
-    revalidateTag(CACHE_TAGS.posts, "max");
+    revalidateTag(CACHE_TAGS.posts, 'max');
     return created(post, `/api/posts/${post.id}`);
   } catch (err) {
-    return errorResponse(err, "POST /api/posts");
+    return errorResponse(err, 'POST /api/posts');
   }
 }
 ```
@@ -93,35 +93,35 @@ export async function POST(request: Request) {
 ### `app/api/posts/[id]/route.ts`
 
 ```ts
-import { revalidateTag } from "next/cache";
-import { getCurrentUser } from "@/core/auth";
-import { CACHE_TAGS } from "@/core/constants/cache-tags";
-import { NotFoundError, UnauthenticatedError } from "@/core/errors";
-import { errorResponse } from "@/core/http/errors";
-import { noContent, ok, parseJsonBody } from "@/core/http/route";
-import { deletePost, getPost, updatePost } from "@/core/services/post.service";
-import { idSchema } from "@/shared/validators/common";
-import { updatePostSchema } from "@/shared/validators/post";
+import { revalidateTag } from 'next/cache';
+import { getCurrentUser } from '@/core/auth';
+import { CACHE_TAGS } from '@/core/constants/cache-tags';
+import { NotFoundError, UnauthenticatedError } from '@/core/errors';
+import { errorResponse } from '@/core/http/errors';
+import { noContent, ok, parseJsonBody } from '@/core/http/route';
+import { deletePost, getPost, updatePost } from '@/core/services/post.service';
+import { idSchema } from '@/shared/validators/common';
+import { updatePostSchema } from '@/shared/validators/post';
 
 // GET /api/posts/42 → 200 { data } | 404
 export async function GET(
   _request: Request,
-  ctx: RouteContext<"/api/posts/[id]">,
+  ctx: RouteContext<'/api/posts/[id]'>,
 ) {
   try {
     const id = idSchema.parse((await ctx.params).id);
     const post = await getPost(id);
-    if (!post) throw new NotFoundError("Post", id);
+    if (!post) throw new NotFoundError('Post', id);
     return ok(post);
   } catch (err) {
-    return errorResponse(err, "GET /api/posts/[id]");
+    return errorResponse(err, 'GET /api/posts/[id]');
   }
 }
 
 // PATCH /api/posts/42 { title?, content? } → 200 { data }
 export async function PATCH(
   request: Request,
-  ctx: RouteContext<"/api/posts/[id]">,
+  ctx: RouteContext<'/api/posts/[id]'>,
 ) {
   try {
     const actor = await getCurrentUser();
@@ -129,27 +129,27 @@ export async function PATCH(
     const id = idSchema.parse((await ctx.params).id);
     const input = await parseJsonBody(request, updatePostSchema);
     const post = await updatePost(id, input, actor);
-    revalidateTag(CACHE_TAGS.posts, "max");
+    revalidateTag(CACHE_TAGS.posts, 'max');
     return ok(post);
   } catch (err) {
-    return errorResponse(err, "PATCH /api/posts/[id]");
+    return errorResponse(err, 'PATCH /api/posts/[id]');
   }
 }
 
 // DELETE /api/posts/42 → 204
 export async function DELETE(
   _request: Request,
-  ctx: RouteContext<"/api/posts/[id]">,
+  ctx: RouteContext<'/api/posts/[id]'>,
 ) {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
     const id = idSchema.parse((await ctx.params).id);
     await deletePost(id, actor);
-    revalidateTag(CACHE_TAGS.posts, "max");
+    revalidateTag(CACHE_TAGS.posts, 'max');
     return noContent();
   } catch (err) {
-    return errorResponse(err, "DELETE /api/posts/[id]");
+    return errorResponse(err, 'DELETE /api/posts/[id]');
   }
 }
 ```
@@ -157,17 +157,17 @@ export async function DELETE(
 ### `app/[locale]/admin/posts/actions.ts`
 
 ```ts
-"use server";
+'use server';
 
-import { refresh, updateTag } from "next/cache";
-import { getCurrentUser } from "@/core/auth";
-import { CACHE_TAGS } from "@/core/constants/cache-tags";
-import { UnauthenticatedError } from "@/core/errors";
-import { toActionFailure } from "@/core/http/errors";
-import { createPost, deletePost } from "@/core/services/post.service";
-import type { ActionResult } from "@/shared/types/api";
-import { idSchema } from "@/shared/validators/common";
-import { createPostSchema } from "@/shared/validators/post";
+import { refresh, updateTag } from 'next/cache';
+import { getCurrentUser } from '@/core/auth';
+import { CACHE_TAGS } from '@/core/constants/cache-tags';
+import { UnauthenticatedError } from '@/core/errors';
+import { toActionFailure } from '@/core/http/errors';
+import { createPost, deletePost } from '@/core/services/post.service';
+import type { ActionResult } from '@/shared/types/api';
+import { idSchema } from '@/shared/validators/common';
+import { createPostSchema } from '@/shared/validators/post';
 
 export async function createPostAction(
   values: unknown,
@@ -181,7 +181,7 @@ export async function createPostAction(
     refresh(); // the admin table itself is uncached
     return { ok: true, data: { id: post.id } };
   } catch (err) {
-    return toActionFailure(err, "createPostAction");
+    return toActionFailure(err, 'createPostAction');
   }
 }
 
@@ -195,7 +195,7 @@ export async function deletePostAction(id: string): Promise<ActionResult> {
     refresh();
     return { ok: true, data: undefined };
   } catch (err) {
-    return toActionFailure(err, "deletePostAction");
+    return toActionFailure(err, 'deletePostAction');
   }
 }
 ```
