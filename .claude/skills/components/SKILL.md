@@ -31,12 +31,12 @@ export default function AdminPostsPage({ searchParams }: PostsPageProps) {
   const t = useTranslations('AdminPosts');
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
+    <PageContainer className="gap-6">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <Suspense fallback={<TableSkeleton rows={5} columns={3} />}>
         <PostList searchParams={searchParams} />
       </Suspense>
-    </main>
+    </PageContainer>
   );
 }
 
@@ -52,6 +52,7 @@ async function PostList({
 ```
 
 - `cacheComponents` is on: the DB read and `await searchParams` sit inside `<Suspense>`, so the static shell (heading, layout) renders at once and the build never touches the DB.
+- A page starts with `PageContainer` and never renders its own `<main>`: the root layout has the only one, around every page. Prevents: a page with two `<main>` or none.
 - No Prisma, no `fetch('/api/…')` to our own API, no business rules in a page.
 - A page only some users may see checks the user itself, next to the read, and the use case checks again: a hidden link is not protection, and the use case is also called from elsewhere. An admin page calls `requireSuperAdmin()` from `core/auth.ts` first: a guest goes to the sign-in page, any other user gets the not-found page.
 - A missing record → `notFound()`; bad search params → defaults, not a crash.
@@ -81,6 +82,7 @@ Everything in this table exists in `shared/components/ui/`, `core/contexts/` or 
 
 | Need                           | Use                                                                                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Frame of a page                | `PageContainer` (`width`: sm / md / 4xl, the default), gaps and alignment through `className`                 |
 | Any button                     | `Button` (`variant`: primary / secondary / destructive / ghost, `pending`) or `buttonClasses()` on a `<Link>` |
 | Form submit                    | `SubmitButton` (`pending`, `pendingLabel`)                                                                    |
 | Destructive confirmation       | `ConfirmDialog` (`destructive`, `confirmText` for typed confirmation, `pending`)                              |

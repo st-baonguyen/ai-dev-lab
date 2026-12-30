@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Button } from '@/shared/components/ui/Button';
+import { PageContainer } from '@/shared/components/ui/PageContainer';
 
 type ErrorPageProps = {
   error: unknown;
@@ -22,7 +23,10 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
       : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
+    <PageContainer
+      width="md"
+      className="items-center justify-center gap-4 text-center"
+    >
       <div role="alert" className="flex flex-col gap-4">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-black/60 dark:text-white/60">{t('description')}</p>
@@ -36,6 +40,6 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
         )}
       </div>
       <Button onClick={() => retry()}>{t('retry')}</Button>
-    </main>
+    </PageContainer>
   );
 }
