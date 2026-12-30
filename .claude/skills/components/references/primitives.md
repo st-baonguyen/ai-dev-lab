@@ -6,6 +6,7 @@ All of these exist. Read the file for its props before you use it, extend it rat
 
 ## Components: `shared/components/ui/`
 
+- **`PageContainer.tsx`** — sets the width, the padding that goes with it and a flex column. It has no gap and no alignment: pass those in `className`. A new width is a new entry in `WIDTHS`, not a `max-w-*` in `className`, which would compete with the one already set.
 - **`Button.tsx`** — `Button`, `buttonClasses`, `Spinner`. `pending` disables the button and shows a spinner. Use `buttonClasses()` on a `<Link>` that acts as a button.
 - **`SubmitButton.tsx`** — with `useZodForm` pass `pending={form.formState.isSubmitting}`; without `pending` it reads `useFormStatus`, which only works under `<form action={…}>`.
 - **`ConfirmDialog.tsx`** — opens on mount, so render it only while needed: `{target && <ConfirmDialog … />}`. `confirmLabel` names the action ("Delete post"). `confirmText` makes the user type that text first. It is a modal `<dialog>`: everything outside it, toasts included, is dimmed and cannot be clicked. Close it before you show a toast.

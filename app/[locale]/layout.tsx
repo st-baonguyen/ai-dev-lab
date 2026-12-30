@@ -42,7 +42,7 @@ export default async function RootLayout({
           <QueryProvider>
             <ToastProvider>
               <AppHeader />
-              {children}
+              <main className="flex flex-1 flex-col">{children}</main>
             </ToastProvider>
           </QueryProvider>
         </NextIntlClientProvider>

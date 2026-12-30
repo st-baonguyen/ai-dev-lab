@@ -44,6 +44,7 @@ import { requireSuperAdmin } from '@/core/auth';
 import { Link } from '@/core/i18n/navigation';
 import { listAllPosts } from '@/core/services/post.service';
 import { buttonClasses } from '@/shared/components/ui/Button';
+import { PageContainer } from '@/shared/components/ui/PageContainer';
 import { TableSkeleton } from '@/shared/components/ui/Skeleton';
 import { listPostsQuerySchema } from '@/shared/validators/post';
 import { PostTable } from './_components/PostTable';
@@ -54,7 +55,7 @@ export default function AdminPostsPage({ searchParams }: PostsPageProps) {
   const t = useTranslations('AdminPosts');
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
+    <PageContainer className="gap-6">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <Link href="/admin/posts/new" className={buttonClasses('primary')}>
@@ -64,7 +65,7 @@ export default function AdminPostsPage({ searchParams }: PostsPageProps) {
       <Suspense fallback={<TableSkeleton rows={5} columns={3} />}>
         <PostList searchParams={searchParams} />
       </Suspense>
-    </main>
+    </PageContainer>
   );
 }
 
@@ -84,14 +85,15 @@ async function PostList({
 ### `app/[locale]/admin/posts/loading.tsx`
 
 ```tsx
+import { PageContainer } from '@/shared/components/ui/PageContainer';
 import { Skeleton, TableSkeleton } from '@/shared/components/ui/Skeleton';
 
 export default function Loading() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
+    <PageContainer className="gap-6">
       <Skeleton className="h-8 w-40" />
       <TableSkeleton rows={5} columns={3} />
-    </main>
+    </PageContainer>
   );
 }
 ```
@@ -215,16 +217,17 @@ This page shows no data and has no check of its own: any signed-in user may crea
 
 ```tsx
 import { useTranslations } from 'next-intl';
+import { PageContainer } from '@/shared/components/ui/PageContainer';
 import { CreatePostForm } from '../_components/CreatePostForm';
 
 export default function NewPostPage() {
   const t = useTranslations('AdminPosts');
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-8">
+    <PageContainer className="gap-6">
       <h1 className="text-2xl font-semibold">{t('new')}</h1>
       <CreatePostForm />
-    </main>
+    </PageContainer>
   );
 }
 ```

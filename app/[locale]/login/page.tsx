@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
+import { PageContainer } from '@/shared/components/ui/PageContainer';
 import { LoginForm } from './_components/LoginForm';
 
 type LoginPageProps = PageProps<'/[locale]/login'>;
@@ -15,7 +16,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
   const t = useTranslations('Login');
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
+    <PageContainer width="sm" className="justify-center gap-6">
       <div className="flex flex-col gap-2 text-center">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-black/60 dark:text-white/60">{t('description')}</p>
@@ -24,7 +25,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
         <LoginError searchParams={searchParams} />
       </Suspense>
       <LoginForm />
-    </main>
+    </PageContainer>
   );
 }
 

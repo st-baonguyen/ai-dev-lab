@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
+import { PageContainer } from '@/shared/components/ui/PageContainer';
 import {
   AdminOverview,
   AdminOverviewSkeleton,
@@ -13,10 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-12 sm:px-8">
+    <PageContainer className="gap-4">
       <Suspense fallback={<AdminOverviewSkeleton />}>
         <AdminOverview />
       </Suspense>
-    </main>
+    </PageContainer>
   );
 }
