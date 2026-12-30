@@ -2,14 +2,14 @@
 
 A complete resource built the house way, for an imagined `Post` model that is not in `prisma/schema.prisma`. Copy the shape, not the names. The service file is in `.claude/skills/database/references/service-template.md`.
 
-The signed-in user is the `CurrentUser` type that already exists in `shared/types/user.ts`; its `id` is a UUID string, and so is `authorId`.
+The signed-in user is the `CurrentUser` type that already exists in `shared/types/user.ts`; its `id` is a UUID string, and so are the ids here. URLs show `42` only to keep them short.
 
 ### `shared/types/post.ts`
 
 ```ts
 /** Domain types: what the rest of the app sees. Not Prisma rows. */
 export type Post = {
-  id: number;
+  id: string;
   title: string;
   content: string | null;
   published: boolean;
@@ -171,7 +171,7 @@ import { createPostSchema } from "@/shared/validators/post";
 
 export async function createPostAction(
   values: unknown,
-): Promise<ActionResult<{ id: number }>> {
+): Promise<ActionResult<{ id: string }>> {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
@@ -186,7 +186,7 @@ export async function createPostAction(
 }
 
 /** Called from a client component with startTransition, not from a form. */
-export async function deletePostAction(id: number): Promise<ActionResult> {
+export async function deletePostAction(id: string): Promise<ActionResult> {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();

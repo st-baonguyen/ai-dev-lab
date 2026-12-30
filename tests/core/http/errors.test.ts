@@ -155,6 +155,7 @@ const REASONS = Object.keys({
   CONFLICT: true,
   BUSINESS_RULE: true,
   INTERNAL_ERROR: true,
+  TOPIC_NOT_EMPTY: true,
 } satisfies Record<ErrorReason, true>) as ErrorReason[];
 
 const PARAMS = {
@@ -170,6 +171,7 @@ const PARAMS = {
   tooFewItems: { min: 7 },
   tooManyItems: { max: 7 },
   wrongItemCount: { count: 7 },
+  taken: undefined,
 } satisfies Record<FieldErrorKey, FieldError["params"]>;
 
 describe.each([

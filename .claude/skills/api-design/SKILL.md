@@ -113,7 +113,7 @@ Use a Server Action when **this app's UI** submits a form or triggers a mutation
 "use server";
 export async function createPostAction(
   values: unknown,
-): Promise<ActionResult<{ id: number }>> {
+): Promise<ActionResult<{ id: string }>> {
   try {
     const actor = await getCurrentUser();
     if (!actor) throw new UnauthenticatedError();
