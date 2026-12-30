@@ -40,6 +40,40 @@ describe("TestTimeLimitForm", () => {
     expect(input().value).toBe("45");
   });
 
+  it("follows the server again after a save", async () => {
+    const { user, rerender } = renderUi(
+      <TestTimeLimitForm testTimeLimitMinutes={30} />,
+    );
+    await user.clear(input());
+    await user.type(input(), "45");
+    await user.click(save());
+    await screen.findByText(messages.Admin.testTimeLimitSaved);
+
+    rerender(<TestTimeLimitForm testTimeLimitMinutes={45} />);
+    rerender(<TestTimeLimitForm testTimeLimitMinutes={60} />);
+
+    expect(input().value).toBe("60");
+  });
+
+  it("keeps the field as it is while the limit is being saved", async () => {
+    let finish = () => {};
+    action.mockReturnValue(
+      new Promise((resolve) => {
+        finish = () => resolve({ ok: true, data: undefined });
+      }),
+    );
+    const { user } = renderUi(<TestTimeLimitForm testTimeLimitMinutes={30} />);
+
+    await user.click(save());
+    await waitFor(() => expect(action).toHaveBeenCalled());
+    await user.type(input(), "0");
+    expect(input().value).toBe("30");
+
+    finish();
+    await screen.findByText(messages.Admin.testTimeLimitSaved);
+    expect(input().readOnly).toBe(false);
+  });
+
   it("shows a limit that was saved somewhere else", async () => {
     const { rerender } = renderUi(
       <TestTimeLimitForm testTimeLimitMinutes={30} />,

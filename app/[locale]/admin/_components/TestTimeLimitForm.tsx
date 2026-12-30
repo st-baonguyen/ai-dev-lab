@@ -73,6 +73,7 @@ export function TestTimeLimitForm({
           id={id}
           inputMode="numeric"
           autoComplete="off"
+          readOnly={isSubmitting}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : `${id}-hint`}
           className="w-32"
