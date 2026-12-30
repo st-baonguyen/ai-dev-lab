@@ -36,7 +36,7 @@ Unit tests use Vitest (`vitest.config.mts`, see the `testing` rule); Playwright 
 Fix what a check reports; never switch it off. Details and evidence: `docs/ai-levels/evidence/L5.md`.
 
 - **Agent guards** (`.claude/settings.json`, `.claude/hooks/`): a Bash command that names an env file, `.git/hooks` or `.git/config` is blocked, so edit files with Edit and pass commit messages with `git commit -F <file>`. `rm -rf`, `git push --force`, `--no-verify` and writing `git config` are blocked. Editing `.claude/settings.json`, `.claude/hooks/**`, `.mcp.json`, `lefthook.yml` or `.github/**` asks the user first.
-- **Git hooks** (`lefthook.yml`, installed by `pnpm install`): pre-commit runs Prettier, ESLint and gitleaks on staged files; pre-push runs `pnpm typecheck` and `pnpm test`.
+- **Git hooks** (`lefthook.yml`, installed by `pnpm install`): pre-commit runs ESLint, Prettier (which also sorts Tailwind classes) and gitleaks on staged files; pre-push runs `pnpm typecheck` and `pnpm test`.
 - **No suppression comments:** ESLint ignores `eslint-disable` comments (`noInlineConfig`) and bans `@ts-ignore` / `@ts-expect-error` / `@ts-nocheck`; Semgrep ignores `nosemgrep`, gitleaks ignores `gitleaks:allow`.
 - **CI** (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test`, `build`, `gitleaks`, `semgrep`, `osv-scanner`. There is no `CODEOWNERS` (one-person repo). A ruleset protects `main` (`.github/rulesets/main-protection.json`): changes go through a PR with every CI check green, no approval needed, and nobody can bypass it. The file is a copy: after changing it, update the ruleset on GitHub too.
 
