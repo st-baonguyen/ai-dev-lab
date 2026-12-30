@@ -49,11 +49,11 @@ Follow the existing style of `prisma/schema.prisma` first; these fill the gaps:
 
 ```prisma
 model Comment {
-  id        Int      @id @default(autoincrement())   // same id style as User/Post
+  id        String   @id @default(uuid(7)) @db.Uuid   // every id is a UUID v7
   body      String
-  postId    Int
+  postId    String   @db.Uuid
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId  Int
+  authorId  String   @db.Uuid
   author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -67,6 +67,8 @@ model Comment {
 - New models get `createdAt` and `updatedAt`.
 - Every relation states `onDelete` on purpose: `Cascade` for owned children (a post's comments), `Restrict` when deletion must be blocked, `SetNull` for optional links. The default surprises people.
 - `@@index` on each foreign key and on columns used in `where`/`orderBy` of list queries. `@unique` (or `@@unique([a, b])`) for business uniqueness such as slugs or "one vote per user per post"; the constraint is the source of truth, not a check in code.
+- Unique only among some rows ("one open attempt per user and set"): a partial index, `@@unique([userId, quizSetId, mode], where: { status: "IN_PROGRESS" }, map: "Attempt_single_open_key")`. It uses the `partialIndexes` preview feature, already on in the schema. Give it a `map` name: two of them on the same columns would otherwise get the same one.
+- Rows the app cannot work without go into the migration as `INSERT`, with fixed UUIDs and `updatedAt` set by hand: Docker runs the migrations but not the seed.
 - Closed sets of values are a Prisma `enum`, not a free `String`.
 - Optional (`?`) only when "no value" is a real state.
 - Money uses `Decimal`, never `Float`. `Decimal` and `BigInt` do not survive `JSON.stringify`: convert them in the mapper.
@@ -78,7 +80,7 @@ The template is [references/service-template.md](references/service-template.md)
 - `import "server-only"` at the top; import `prisma` from `@/core/db/prisma`.
 - **Explicit `select`** defined once with `satisfies Prisma.<Model>Select`, the row type derived with `Prisma.<Model>GetPayload<{ select: typeof … }>`, and a `to<Model>(row)` mapper returning the domain type from `shared/types`. A new column (say `passwordHash`) then never leaks by accident.
 - Part 1 functions are not exported and are named for what they do to data: `findPostById`, `findPosts`, `insertPost`, `updatePostRow`, `deletePostRow`.
-- **Paginate every list**: `skip/take` from `toSkipTake(query)`, `take` capped at 100 by the validator, and `count` in the same `prisma.$transaction([findMany, count])` so the total matches the page. For infinite feeds, use cursor pagination (`cursor`, `skip: 1`, `take`).
+- **Paginate every list** that users or imports make grow (topics are a short list made by hand, so `listTopics` returns them all): `skip/take` from `toSkipTake(query)`, `take` capped at 100 by the validator, and `count` in the same `prisma.$transaction([findMany, count])` so the total matches the page. For infinite feeds, use cursor pagination (`cursor`, `skip: 1`, `take`).
 - **No N+1**: never query inside a loop over results. Load relations with nested `select`/`include`, or collect ids and query once with `where: { id: { in: ids } }`.
 - **Multi-step writes** use an interactive transaction, `prisma.$transaction(async (tx) => { … })`, with every query inside using `tx`. Keep it short: no HTTP calls or slow work inside.
 - **Race-free uniqueness**: insert and catch `P2002`, instead of "check if exists, then insert" (two requests can both pass the check).

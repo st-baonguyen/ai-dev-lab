@@ -4,8 +4,9 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -15,6 +16,21 @@ datasource db {
 enum UserRole {
   USER
   SUPER_ADMIN
+}
+
+enum QuizSetKind {
+  FIXED
+  RANDOM
+}
+
+enum AttemptMode {
+  PRACTICE
+  TEST
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
 }
 
 model User {
@@ -28,6 +44,7 @@ model User {
   updatedAt     DateTime  @default(now()) @updatedAt
   sessions      Session[]
   accounts      Account[]
+  attempts      Attempt[]
 }
 
 model Session {
@@ -73,4 +90,134 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+}
+
+model Topic {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  nameVi    String     @unique
+  nameEn    String     @unique
+  nameKo    String     @unique
+  maxPerSet Int
+  isAll     Boolean    @default(false)
+  questions Question[]
+  quizSets  QuizSet[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([isAll], where: { isAll: true }, map: "Topic_single_all_key")
+}
+
+model AppSetting {
+  id                   Int      @id @default(1)
+  testTimeLimitMinutes Int?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Question {
+  id               String            @id @default(uuid(7)) @db.Uuid
+  topicId          String            @db.Uuid
+  topic            Topic             @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  text             String
+  explanation      String
+  retiredAt        DateTime?
+  options          QuestionOption[]
+  quizSetQuestions QuizSetQuestion[]
+  attemptQuestions AttemptQuestion[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([topicId])
+}
+
+model QuestionOption {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  questionId String            @db.Uuid
+  question   Question          @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  isCorrect  Boolean           @default(false)
+  position   Int
+  selectedIn AttemptQuestion[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([questionId, position])
+  @@unique([questionId], where: { isCorrect: true }, map: "QuestionOption_single_correct_key")
+}
+
+model QuizSet {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  topicId    String            @db.Uuid
+  topic      Topic             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  kind       QuizSetKind
+  number     Int?
+  archivedAt DateTime?
+  questions  QuizSetQuestion[]
+  attempts   Attempt[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([topicId], where: { kind: "RANDOM" }, map: "QuizSet_single_random_key")
+  @@unique([topicId, number], where: { archivedAt: null }, map: "QuizSet_active_number_key")
+  @@index([topicId])
+}
+
+model QuizSetQuestion {
+  quizSetId  String   @db.Uuid
+  quizSet    QuizSet  @relation(fields: [quizSetId], references: [id], onDelete: Cascade)
+  questionId String   @db.Uuid
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  position   Int
+  isFiller   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@id([quizSetId, questionId])
+  @@unique([quizSetId, position])
+  @@index([questionId])
+}
+
+model Attempt {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  userId       String            @db.Uuid
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizSetId    String            @db.Uuid
+  quizSet      QuizSet           @relation(fields: [quizSetId], references: [id], onDelete: Restrict)
+  mode         AttemptMode
+  status       AttemptStatus     @default(IN_PROGRESS)
+  deadlineAt   DateTime?
+  submittedAt  DateTime?
+  totalCount   Int
+  correctCount Int?
+  scorePercent Int?
+  durationMs   Int?
+  isRanked     Boolean           @default(false)
+  questions    AttemptQuestion[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([userId, quizSetId, mode], where: { status: "IN_PROGRESS" }, map: "Attempt_single_open_key")
+  @@unique([userId, quizSetId], where: { isRanked: true }, map: "Attempt_single_ranked_key")
+  @@index([userId, submittedAt])
+  @@index([quizSetId])
+}
+
+model AttemptQuestion {
+  id               String          @id @default(uuid(7)) @db.Uuid
+  attemptId        String          @db.Uuid
+  attempt          Attempt         @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId       String          @db.Uuid
+  question         Question        @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  position         Int
+  optionOrder      String[]        @db.Uuid
+  selectedOptionId String?         @db.Uuid
+  selectedOption   QuestionOption? @relation(fields: [selectedOptionId], references: [id], onDelete: Restrict)
+  answeredAt       DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([attemptId, position])
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+  @@index([selectedOptionId])
 }
