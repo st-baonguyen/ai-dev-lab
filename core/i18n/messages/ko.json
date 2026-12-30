@@ -25,9 +25,25 @@
   "Admin": {
     "title": "관리",
     "description": "퀴즈 관리자를 위한 공간입니다.",
+    "topics": "주제",
     "testTimeLimit": "시험 제한 시간(분)",
     "testTimeLimitHint": "{min}분에서 {max}분까지, 모든 세트에 적용됩니다. 비워 두면 제한이 없습니다. 진행 중인 시험은 기존 제한 시간을 유지합니다.",
     "testTimeLimitSaved": "시험 제한 시간을 저장했습니다."
+  },
+  "AdminTopics": {
+    "title": "주제",
+    "emptyTitle": "아직 주제가 없습니다",
+    "emptyDescription": "추가한 주제가 여기에 표시됩니다.",
+    "columnName": "이름",
+    "columnMaxPerSet": "세트당 최대 문제 수",
+    "columnQuestions": "문제 수",
+    "columnActions": "작업",
+    "delete": "삭제",
+    "deleteLabel": "{name} 주제 삭제",
+    "deleteTitle": "이 주제를 삭제할까요?",
+    "deleteDescription": "\"{name}\" 주제가 영구적으로 삭제되며 복구할 수 없습니다.",
+    "deleteConfirm": "주제 삭제",
+    "deleted": "\"{name}\" 주제를 삭제했습니다."
   },
   "Errors": {
     "VALIDATION_ERROR": "올바르지 않은 항목이 있습니다. 확인한 후 다시 제출해 주세요.",

@@ -25,9 +25,25 @@
   "Admin": {
     "title": "Admin",
     "description": "This area is for people who manage the quizzes.",
+    "topics": "Topics",
     "testTimeLimit": "Test time limit (minutes)",
     "testTimeLimitHint": "From {min} to {max} minutes, for every set. Leave it empty for no limit. Tests in progress keep their old limit.",
     "testTimeLimitSaved": "Test time limit saved."
+  },
+  "AdminTopics": {
+    "title": "Topics",
+    "emptyTitle": "No topics yet",
+    "emptyDescription": "Topics you add will show up here.",
+    "columnName": "Name",
+    "columnMaxPerSet": "Max questions per set",
+    "columnQuestions": "Questions",
+    "columnActions": "Actions",
+    "delete": "Delete",
+    "deleteLabel": "Delete topic {name}",
+    "deleteTitle": "Delete this topic?",
+    "deleteDescription": "The topic \"{name}\" will be deleted permanently. This cannot be undone.",
+    "deleteConfirm": "Delete topic",
+    "deleted": "The topic \"{name}\" was deleted."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",
