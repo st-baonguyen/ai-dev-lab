@@ -24,7 +24,10 @@
   },
   "Admin": {
     "title": "Admin",
-    "description": "This area is for people who manage the quizzes."
+    "description": "This area is for people who manage the quizzes.",
+    "testTimeLimit": "Test time limit (minutes)",
+    "testTimeLimitHint": "From {min} to {max} minutes, for every set. Leave it empty for no limit. Tests in progress keep their old limit.",
+    "testTimeLimitSaved": "Test time limit saved."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",
@@ -52,7 +55,9 @@
   "Common": {
     "cancel": "Cancel",
     "loading": "Loading…",
-    "typeToConfirm": "Type <strong>{text}</strong> to confirm."
+    "typeToConfirm": "Type <strong>{text}</strong> to confirm.",
+    "save": "Save",
+    "saving": "Saving…"
   },
   "ErrorPage": {
     "title": "This page could not be loaded",

@@ -231,7 +231,7 @@ export default function NewPostPage() {
 
 ### `app/[locale]/admin/posts/_components/CreatePostForm.tsx`
 
-`form.reset()` empties the form after a create: Next.js hides the page instead of unmounting it, so the next "New post" would show the old values. An edit form calls `form.reset(values)` instead, whether or not it leaves the page.
+`form.reset()` empties the form after a create: Next.js hides the page instead of unmounting it, so the next "New post" would show the old values. An edit form that leaves the page does the same; one that stays on it calls `form.reset(values)`.
 
 ```tsx
 "use client";
@@ -243,6 +243,7 @@ import { useToast } from "@/core/contexts/ToastContext";
 import { Link, useRouter } from "@/core/i18n/navigation";
 import { buttonClasses } from "@/shared/components/ui/Button";
 import { Field } from "@/shared/components/ui/Field";
+import { Input } from "@/shared/components/ui/Input";
 import { SubmitButton } from "@/shared/components/ui/SubmitButton";
 import { useErrorMessage } from "@/shared/hooks/useErrorMessage";
 import { useUnsavedChanges } from "@/shared/hooks/useUnsavedChanges";
@@ -250,8 +251,8 @@ import { useZodForm } from "@/shared/hooks/useZodForm";
 import { createPostSchema } from "@/shared/validators/post";
 import { createPostAction } from "../actions";
 
-const inputClass =
-  "h-10 rounded-md border border-black/20 bg-transparent px-3 aria-invalid:border-red-600 dark:border-white/20";
+const textareaClass =
+  "rounded-md border border-black/20 bg-transparent px-3 py-2 aria-invalid:border-red-600 dark:border-white/20";
 
 export function CreatePostForm() {
   const t = useTranslations("AdminPosts");
@@ -294,12 +295,11 @@ export function CreatePostForm() {
       className="flex flex-col gap-4"
     >
       <Field id="title" label={t("fieldTitle")} error={errors.title?.message}>
-        <input
+        <Input
           id="title"
           autoFocus
           aria-invalid={!!errors.title}
           aria-describedby={errors.title ? "title-error" : undefined}
-          className={inputClass}
           {...form.register("title")}
         />
       </Field>
@@ -314,7 +314,7 @@ export function CreatePostForm() {
           rows={8}
           aria-invalid={!!errors.content}
           aria-describedby={errors.content ? "content-error" : undefined}
-          className={`${inputClass} h-auto py-2`}
+          className={textareaClass}
           {...form.register("content")}
         />
       </Field>

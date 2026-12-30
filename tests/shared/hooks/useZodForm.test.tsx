@@ -16,10 +16,14 @@ const schema = z.object({
 type TopicFormProps = {
   onValid: (values: z.output<typeof schema>) => void;
   serverErrors?: FieldErrors;
+  saved?: z.input<typeof schema>;
 };
 
-function TopicForm({ onValid, serverErrors }: TopicFormProps) {
-  const form = useZodForm(schema, { defaultValues: { name: "", note: "" } });
+function TopicForm({ onValid, serverErrors, saved }: TopicFormProps) {
+  const form = useZodForm(schema, {
+    defaultValues: { name: "", note: "" },
+    values: saved,
+  });
   const { errors } = form.formState;
 
   return (
@@ -36,6 +40,9 @@ function TopicForm({ onValid, serverErrors }: TopicFormProps) {
         <input id="note" {...form.register("note")} />
       </Field>
       <SubmitButton>Save</SubmitButton>
+      <button type="button" onClick={() => form.reset()}>
+        Discard
+      </button>
     </form>
   );
 }
@@ -76,6 +83,39 @@ describe("useZodForm", () => {
     await waitFor(() =>
       expect(onValid).toHaveBeenCalledWith({ name: "Topik", note: "" }),
     );
+  });
+
+  it("takes over new saved values, except where the user is typing", async () => {
+    const onValid = vi.fn();
+    const { user, rerender } = renderUi(
+      <TopicForm onValid={onValid} saved={{ name: "Topik", note: "old" }} />,
+    );
+    await user.type(screen.getByLabelText("Name"), " II");
+
+    rerender(
+      <TopicForm onValid={onValid} saved={{ name: "Hangul", note: "new" }} />,
+    );
+    await user.click(save());
+
+    await waitFor(() =>
+      expect(onValid).toHaveBeenCalledWith({ name: "Topik II", note: "new" }),
+    );
+  });
+
+  it("goes back to the latest saved values when it is reset", async () => {
+    const { user, rerender } = renderUi(
+      <TopicForm onValid={vi.fn()} saved={{ name: "Topik", note: "old" }} />,
+    );
+    const name = screen.getByLabelText<HTMLInputElement>("Name");
+    await user.type(name, " II");
+
+    rerender(
+      <TopicForm onValid={vi.fn()} saved={{ name: "Hangul", note: "new" }} />,
+    );
+    expect(name.value).toBe("Topik II");
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    expect(name.value).toBe("Hangul");
   });
 
   it("shows the first error the server returns for each field", async () => {
