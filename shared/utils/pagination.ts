@@ -1,4 +1,4 @@
-import type { PageMeta } from "@/shared/types/api";
+import type { PageMeta } from '@/shared/types/api';
 
 export function toSkipTake({
   page,

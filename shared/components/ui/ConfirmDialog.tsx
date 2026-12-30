@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button } from "./Button";
+import { useTranslations } from 'next-intl';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Button } from './Button';
 
 type ConfirmDialogProps = {
   title: string;
@@ -27,12 +27,12 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const t = useTranslations("Common");
+  const t = useTranslations('Common');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const shownRef = useRef(false);
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState('');
   const titleId = useId();
   const descriptionId = useId();
   const canConfirm =
@@ -86,7 +86,7 @@ export function ConfirmDialog({
 
         {confirmText !== undefined && (
           <label className="mt-4 block text-sm">
-            {t.rich("typeToConfirm", {
+            {t.rich('typeToConfirm', {
               text: confirmText,
               strong: (chunks) => (
                 <strong className="font-mono">{chunks}</strong>
@@ -110,11 +110,11 @@ export function ConfirmDialog({
             onClick={onCancel}
             disabled={pending}
           >
-            {cancelLabel ?? t("cancel")}
+            {cancelLabel ?? t('cancel')}
           </Button>
           <Button
             type="submit"
-            variant={destructive ? "destructive" : "primary"}
+            variant={destructive ? 'destructive' : 'primary'}
             pending={pending}
             disabled={!canConfirm}
           >

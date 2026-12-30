@@ -1,8 +1,8 @@
-import "server-only";
-import { z } from "zod";
-import prisma from "@/core/db/prisma";
-import type { Prisma } from "@/generated/prisma/client";
-import type { CurrentUser } from "@/shared/types/user";
+import 'server-only';
+import { z } from 'zod';
+import prisma from '@/core/db/prisma';
+import type { Prisma } from '@/generated/prisma/client';
+import type { CurrentUser } from '@/shared/types/user';
 
 const currentUserSelect = {
   id: true,
@@ -18,7 +18,7 @@ export function resolveDevActorId(
   nodeEnv: string | undefined,
   value: string | undefined,
 ): string | null {
-  if (nodeEnv === "production") return null;
+  if (nodeEnv === 'production') return null;
   const parsed = z.uuid().safeParse(value);
   return parsed.success ? parsed.data : null;
 }

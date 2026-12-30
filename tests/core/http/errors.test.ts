@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTranslator } from "next-intl";
-import { notFound, redirect } from "next/navigation";
-import { z } from "zod";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createTranslator } from 'next-intl';
+import { notFound, redirect } from 'next/navigation';
+import { z } from 'zod';
 import {
   AppError,
   BusinessRuleError,
@@ -10,19 +10,19 @@ import {
   NotFoundError,
   UnauthenticatedError,
   ValidationError,
-} from "@/core/errors";
-import en from "@/core/i18n/messages/en.json";
-import ko from "@/core/i18n/messages/ko.json";
-import viMessages from "@/core/i18n/messages/vi.json";
-import { Prisma } from "@/generated/prisma/client";
+} from '@/core/errors';
+import en from '@/core/i18n/messages/en.json';
+import ko from '@/core/i18n/messages/ko.json';
+import viMessages from '@/core/i18n/messages/vi.json';
+import { Prisma } from '@/generated/prisma/client';
 import type {
   ErrorReason,
   FieldError,
   FieldErrorKey,
-} from "@/shared/types/api";
-import { errorResponse, toActionFailure, toAppError } from "@/core/http/errors";
+} from '@/shared/types/api';
+import { errorResponse, toActionFailure, toAppError } from '@/core/http/errors';
 
-const consoleError = vi.spyOn(console, "error");
+const consoleError = vi.spyOn(console, 'error');
 beforeEach(() => {
   consoleError.mockImplementation(() => {});
 });
@@ -31,22 +31,22 @@ afterEach(() => {
 });
 
 function prismaError(code: string): Error {
-  return new Prisma.PrismaClientKnownRequestError("secret column", {
+  return new Prisma.PrismaClientKnownRequestError('secret column', {
     code,
-    clientVersion: "7",
+    clientVersion: '7',
   });
 }
 
-describe("errorResponse", () => {
+describe('errorResponse', () => {
   it.each([
     { error: new ValidationError(), status: 400 },
     { error: new UnauthenticatedError(), status: 401 },
     { error: new ForbiddenError(), status: 403 },
-    { error: new NotFoundError("Topic", 1), status: 404 },
-    { error: new ConflictError("Taken."), status: 409 },
-    { error: new BusinessRuleError("Not allowed."), status: 422 },
-    { error: new AppError("INTERNAL_ERROR", "Broken."), status: 500 },
-  ])("answers $error.code with status $status", async ({ error, status }) => {
+    { error: new NotFoundError('Topic', 1), status: 404 },
+    { error: new ConflictError('Taken.'), status: 409 },
+    { error: new BusinessRuleError('Not allowed.'), status: 422 },
+    { error: new AppError('INTERNAL_ERROR', 'Broken.'), status: 500 },
+  ])('answers $error.code with status $status', async ({ error, status }) => {
     const response = errorResponse(error);
 
     expect(response.status).toBe(status);
@@ -55,95 +55,95 @@ describe("errorResponse", () => {
     });
   });
 
-  it("answers a ZodError with 400 and the limits from the schema", async () => {
+  it('answers a ZodError with 400 and the limits from the schema', async () => {
     const { error } = z
       .object({ name: z.string().max(3) })
-      .safeParse({ name: "long" });
+      .safeParse({ name: 'long' });
     const response = errorResponse(error);
 
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
       error: {
-        code: "VALIDATION_ERROR",
-        fieldErrors: { name: [{ key: "tooLong", params: { max: 3 } }] },
+        code: 'VALIDATION_ERROR',
+        fieldErrors: { name: [{ key: 'tooLong', params: { max: 3 } }] },
       },
     });
   });
 
-  it("hides an unknown error from the client and logs it", async () => {
-    const bug = new Error("password=hunter2");
-    const response = errorResponse(bug, "GET /api/topics");
+  it('hides an unknown error from the client and logs it', async () => {
+    const bug = new Error('password=hunter2');
+    const response = errorResponse(bug, 'GET /api/topics');
 
     expect(response.status).toBe(500);
-    expect(await response.text()).not.toContain("hunter2");
-    expect(consoleError).toHaveBeenCalledWith("[GET /api/topics]", bug);
+    expect(await response.text()).not.toContain('hunter2');
+    expect(consoleError).toHaveBeenCalledWith('[GET /api/topics]', bug);
   });
 
-  it("does not log an expected error", () => {
-    errorResponse(new NotFoundError("Topic"));
+  it('does not log an expected error', () => {
+    errorResponse(new NotFoundError('Topic'));
 
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it("lets notFound() through", () => {
+  it('lets notFound() through', () => {
     expect(() => {
       try {
         notFound();
       } catch (err) {
         errorResponse(err);
       }
-    }).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    }).toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   });
 });
 
-describe("toActionFailure", () => {
-  it("returns the error as a value", () => {
-    const fieldErrors = { slug: [{ key: "invalid" as const }] };
+describe('toActionFailure', () => {
+  it('returns the error as a value', () => {
+    const fieldErrors = { slug: [{ key: 'invalid' as const }] };
 
     expect(
-      toActionFailure(new ConflictError("Taken.", { fieldErrors })),
+      toActionFailure(new ConflictError('Taken.', { fieldErrors })),
     ).toMatchObject({
       ok: false,
-      error: { code: "CONFLICT", reason: "CONFLICT", fieldErrors },
+      error: { code: 'CONFLICT', reason: 'CONFLICT', fieldErrors },
     });
   });
 
-  it("hides an unknown error from the client and logs it", () => {
-    const failure = toActionFailure(new Error("password=hunter2"), "save");
+  it('hides an unknown error from the client and logs it', () => {
+    const failure = toActionFailure(new Error('password=hunter2'), 'save');
 
-    expect(failure.error.code).toBe("INTERNAL_ERROR");
-    expect(JSON.stringify(failure)).not.toContain("hunter2");
+    expect(failure.error.code).toBe('INTERNAL_ERROR');
+    expect(JSON.stringify(failure)).not.toContain('hunter2');
     expect(consoleError).toHaveBeenCalledOnce();
   });
 
-  it("lets redirect() through", () => {
+  it('lets redirect() through', () => {
     expect(() => {
       try {
-        redirect("/vi");
+        redirect('/vi');
       } catch (err) {
         toActionFailure(err);
       }
-    }).toThrow("NEXT_REDIRECT");
+    }).toThrow('NEXT_REDIRECT');
   });
 });
 
-describe("toAppError", () => {
+describe('toAppError', () => {
   it.each([
-    ["P2002", "CONFLICT"],
-    ["P2003", "CONFLICT"],
-    ["P2025", "NOT_FOUND"],
-    ["P2024", "INTERNAL_ERROR"],
+    ['P2002', 'CONFLICT'],
+    ['P2003', 'CONFLICT'],
+    ['P2025', 'NOT_FOUND'],
+    ['P2024', 'INTERNAL_ERROR'],
   ])("turns Prisma's %s into %s", (prismaCode, code) => {
     const appError = toAppError(prismaError(prismaCode));
 
     expect(appError.code).toBe(code);
-    expect(appError.message).not.toContain("secret");
+    expect(appError.message).not.toContain('secret');
   });
 
-  it("keeps the reason of an AppError", () => {
-    const error = new BusinessRuleError("No.", { reason: "FORBIDDEN" });
+  it('keeps the reason of an AppError', () => {
+    const error = new BusinessRuleError('No.', { reason: 'FORBIDDEN' });
 
-    expect(toAppError(error).reason).toBe("FORBIDDEN");
+    expect(toAppError(error).reason).toBe('FORBIDDEN');
   });
 });
 
@@ -172,13 +172,13 @@ const PARAMS = {
   tooManyItems: { max: 7 },
   wrongItemCount: { count: 7 },
   taken: undefined,
-} satisfies Record<FieldErrorKey, FieldError["params"]>;
+} satisfies Record<FieldErrorKey, FieldError['params']>;
 
 describe.each([
-  ["vi", viMessages],
-  ["en", en],
-  ["ko", ko],
-] as const)("%s texts", (locale, messages) => {
+  ['vi', viMessages],
+  ['en', en],
+  ['ko', ko],
+] as const)('%s texts', (locale, messages) => {
   const t = createTranslator({
     locale,
     messages,
@@ -187,14 +187,14 @@ describe.each([
     },
   });
 
-  it.each(REASONS)("has a text for %s", (reason) => {
-    expect(t(`Errors.${reason}`)).not.toBe("");
+  it.each(REASONS)('has a text for %s', (reason) => {
+    expect(t(`Errors.${reason}`)).not.toBe('');
   });
 
-  it.each(Object.entries(PARAMS))("fills in the limit of %s", (key, params) => {
+  it.each(Object.entries(PARAMS))('fills in the limit of %s', (key, params) => {
     const text = t(`Validation.${key as FieldErrorKey}`, params);
 
-    expect(text).not.toBe("");
-    if (params) expect(text).toContain("7");
+    expect(text).not.toBe('');
+    if (params) expect(text).toContain('7');
   });
 });

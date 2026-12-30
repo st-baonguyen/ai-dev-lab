@@ -5,7 +5,7 @@
 pre-commit:
   jobs:
     - name: eslint
-      glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'
       run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
       stage_fixed: true
 

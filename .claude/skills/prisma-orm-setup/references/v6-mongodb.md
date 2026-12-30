@@ -81,8 +81,8 @@ npm install @prisma/client@6 dotenv
 Generate with the matching CLI, then initialize the client without a SQL adapter:
 
 ```typescript
-import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 ```

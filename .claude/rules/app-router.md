@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/**"
+  - 'app/**'
 ---
 
 # App Router files

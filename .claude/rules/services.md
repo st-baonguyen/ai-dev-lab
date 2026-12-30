@@ -1,6 +1,6 @@
 ---
 paths:
-  - "core/**"
+  - 'core/**'
 ---
 
 # core/ layer

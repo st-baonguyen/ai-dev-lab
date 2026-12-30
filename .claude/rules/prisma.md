@@ -1,8 +1,8 @@
 ---
 paths:
-  - "prisma/**"
-  - "core/db/**"
-  - "prisma.config.ts"
+  - 'prisma/**'
+  - 'core/db/**'
+  - 'prisma.config.ts'
 ---
 
 # Prisma schema, migrations, seed

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { Button } from "@/shared/components/ui/Button";
-import "./globals.css";
+import { useEffect } from 'react';
+import { Button } from '@/shared/components/ui/Button';
+import './globals.css';
 
 type GlobalErrorProps = {
   error: unknown;

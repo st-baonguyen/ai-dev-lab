@@ -15,8 +15,8 @@ npm install @prisma/adapter-ppg@7 @prisma/ppg
 ```
 
 ```typescript
-import { PrismaClient } from "../generated/client";
-import { PrismaPostgresAdapter } from "@prisma/adapter-ppg";
+import { PrismaClient } from '../generated/client';
+import { PrismaPostgresAdapter } from '@prisma/adapter-ppg';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPostgresAdapter({

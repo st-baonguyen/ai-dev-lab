@@ -45,14 +45,14 @@ const STATUS_BY_CODE = { VALIDATION_ERROR: 400 /* … */ } satisfies Record<
 export default async function Page({
   params,
   searchParams,
-}: PageProps<"/[locale]/posts/[id]">) {
+}: PageProps<'/[locale]/posts/[id]'>) {
   const { id } = await params;
 }
 
 // Route Handler
 export async function GET(
   request: Request,
-  ctx: RouteContext<"/api/posts/[id]">,
+  ctx: RouteContext<'/api/posts/[id]'>,
 ) {
   const { id } = await ctx.params; // string: parse with idSchema before use
 }

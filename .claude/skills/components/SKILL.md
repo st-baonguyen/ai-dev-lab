@@ -25,14 +25,14 @@ Components in `shared/components/` get data and callbacks through props; they ne
 A page gets data, composes components and holds no logic. It gets the data by awaiting a **use case** from `core/services`, not through a hook or `useEffect`.
 
 ```tsx
-type PostsPageProps = PageProps<"/[locale]/admin/posts">;
+type PostsPageProps = PageProps<'/[locale]/admin/posts'>;
 
 export default function AdminPostsPage({ searchParams }: PostsPageProps) {
-  const t = useTranslations("AdminPosts");
+  const t = useTranslations('AdminPosts');
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <Suspense fallback={<TableSkeleton rows={5} columns={3} />}>
         <PostList searchParams={searchParams} />
       </Suspense>
@@ -42,7 +42,7 @@ export default function AdminPostsPage({ searchParams }: PostsPageProps) {
 
 async function PostList({
   searchParams,
-}: Pick<PostsPageProps, "searchParams">) {
+}: Pick<PostsPageProps, 'searchParams'>) {
   const actor = await requireSuperAdmin();
   const parsed = listPostsQuerySchema.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listPostsQuerySchema.parse({});
@@ -112,12 +112,12 @@ function confirmDelete(post: PostSummary) {
     try {
       const result = await deletePostAction(post.id);
       setToDelete(null);
-      if (result.ok) toast.success(t("deleted", { title: post.title }));
+      if (result.ok) toast.success(t('deleted', { title: post.title }));
       else toast.error(errorMessage(result.error));
     } catch (err) {
       unstable_rethrow(err);
       setToDelete(null);
-      toast.error(tToast("connectionError"));
+      toast.error(tToast('connectionError'));
     }
   });
 }

@@ -4,7 +4,7 @@ description: Set up Prisma ORM in an application, connect its database, or troub
 license: MIT
 metadata:
   author: prisma
-  version: "1.1.0"
+  version: '1.1.0'
 ---
 
 # Prisma ORM setup

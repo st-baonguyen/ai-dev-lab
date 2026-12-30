@@ -35,9 +35,9 @@ Re-run `prisma generate` after every schema change to keep the client in sync.
 ## 4. Instantiate Prisma Client
 
 ```typescript
-import "dotenv/config";
-import { PrismaClient } from "../generated/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import 'dotenv/config';
+import { PrismaClient } from '../generated/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });

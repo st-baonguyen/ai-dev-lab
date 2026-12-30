@@ -7,9 +7,9 @@ Create any of these that do not exist yet, at exactly these paths. If a file alr
 ### `core/http/route.ts`
 
 ```ts
-import "server-only";
-import type { z } from "zod";
-import { ValidationError } from "@/core/errors";
+import 'server-only';
+import type { z } from 'zod';
+import { ValidationError } from '@/core/errors';
 
 /** Parse a JSON body with a Zod schema. Malformed JSON and schema failures both become 400. */
 export async function parseJsonBody<S extends z.ZodType>(
@@ -20,7 +20,7 @@ export async function parseJsonBody<S extends z.ZodType>(
   try {
     raw = await request.json();
   } catch {
-    throw new ValidationError("Request body must be valid JSON.");
+    throw new ValidationError('Request body must be valid JSON.');
   }
   return schema.parse(raw); // ZodError → 400 via errorResponse
 }
@@ -83,7 +83,7 @@ export type Pagination = z.infer<typeof paginationSchema>;
  * by the writes that change it. A tag nobody sets makes updateTag() a no-op.
  */
 export const CACHE_TAGS = {
-  posts: "posts",
+  posts: 'posts',
 } as const;
 ```
 
@@ -92,11 +92,11 @@ export const CACHE_TAGS = {
 Cached readers: a `'use cache'` wrapper around a use case, for **public data only**. Nothing inside may depend on the current user, cookies or headers, because the result is shared by everyone. User-specific reads (admin tables, "my posts") stay uncached and are called straight from the page inside `<Suspense>`.
 
 ```ts
-import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
-import { CACHE_TAGS } from "@/core/constants/cache-tags";
-import { listPublishedPosts } from "@/core/services/post.service";
-import type { ListPostsQuery } from "@/shared/validators/post";
+import 'server-only';
+import { cacheLife, cacheTag } from 'next/cache';
+import { CACHE_TAGS } from '@/core/constants/cache-tags';
+import { listPublishedPosts } from '@/core/services/post.service';
+import type { ListPostsQuery } from '@/shared/validators/post';
 
 /**
  * Public post list. Invalidated by updateTag/revalidateTag(CACHE_TAGS.posts) after any post write.
@@ -104,9 +104,9 @@ import type { ListPostsQuery } from "@/shared/validators/post";
  * otherwise it is prerendered at build time, and the Docker build has no database.
  */
 export async function listPublishedPostsCached(query: ListPostsQuery) {
-  "use cache";
+  'use cache';
   cacheTag(CACHE_TAGS.posts);
-  cacheLife("hours");
+  cacheLife('hours');
   return listPublishedPosts(query);
 }
 ```
@@ -119,7 +119,7 @@ import type {
   ErrorCode,
   ErrorReason,
   FieldErrors,
-} from "@/shared/types/api";
+} from '@/shared/types/api';
 
 /**
  * Thrown by apiFetch for any non-2xx response; carries the server's error envelope.
@@ -134,16 +134,16 @@ export class ApiClientError extends Error {
     readonly fieldErrors?: FieldErrors,
   ) {
     super(message);
-    this.name = "ApiClientError";
+    this.name = 'ApiClientError';
   }
 }
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
   return (
-    typeof value === "object" &&
+    typeof value === 'object' &&
     value !== null &&
-    "error" in value &&
-    typeof (value as { error: unknown }).error === "object"
+    'error' in value &&
+    typeof (value as { error: unknown }).error === 'object'
   );
 }
 
@@ -160,17 +160,17 @@ export async function apiFetch<T>(
     res = await fetch(path, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
         ...init.headers,
       },
     });
   } catch {
     throw new ApiClientError(
       0,
-      "INTERNAL_ERROR",
-      "INTERNAL_ERROR",
-      "Cannot reach the server. Check your connection and retry.",
+      'INTERNAL_ERROR',
+      'INTERNAL_ERROR',
+      'Cannot reach the server. Check your connection and retry.',
     );
   }
   if (res.status === 204) return undefined as T;
@@ -187,9 +187,9 @@ export async function apiFetch<T>(
     }
     throw new ApiClientError(
       res.status,
-      "INTERNAL_ERROR",
-      "INTERNAL_ERROR",
-      "Something went wrong. Please try again.",
+      'INTERNAL_ERROR',
+      'INTERNAL_ERROR',
+      'Something went wrong. Please try again.',
     );
   }
   return body as T;

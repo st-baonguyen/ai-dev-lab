@@ -85,7 +85,7 @@ Never answer 200 with an error inside, and never put `err.message` of an unknown
 // app/api/posts/[id]/route.ts
 export async function PATCH(
   request: Request,
-  ctx: RouteContext<"/api/posts/[id]">,
+  ctx: RouteContext<'/api/posts/[id]'>,
 ) {
   try {
     const actor = await getCurrentUser();
@@ -93,10 +93,10 @@ export async function PATCH(
     const id = idSchema.parse((await ctx.params).id);
     const input = await parseJsonBody(request, updatePostSchema);
     const post = await updatePost(id, input, actor);
-    revalidateTag(CACHE_TAGS.posts, "max"); // pairs with cacheTag in core/cache/post.ts
+    revalidateTag(CACHE_TAGS.posts, 'max'); // pairs with cacheTag in core/cache/post.ts
     return ok(post);
   } catch (err) {
-    return errorResponse(err, "PATCH /api/posts/[id]");
+    return errorResponse(err, 'PATCH /api/posts/[id]');
   }
 }
 ```
@@ -110,7 +110,7 @@ export async function PATCH(
 Use a Server Action when **this app's UI** submits a form or triggers a mutation. Use a Route Handler when something else calls us (mobile app, partner, webhook, cron) or when client code needs a GET it can call repeatedly (search-as-you-type, infinite scroll) through `core/api-client/http.ts`. Both call the same use case and the same Zod schema, so having both costs no duplicated logic.
 
 ```ts
-"use server";
+'use server';
 export async function createPostAction(
   values: unknown,
 ): Promise<ActionResult<{ id: string }>> {
@@ -123,7 +123,7 @@ export async function createPostAction(
     refresh(); // this admin page reads uncached data: re-render it
     return { ok: true, data: { id: post.id } };
   } catch (err) {
-    return toActionFailure(err, "createPostAction");
+    return toActionFailure(err, 'createPostAction');
   }
 }
 ```
@@ -171,12 +171,12 @@ A GET that the browser repeats by itself goes through TanStack Query, e.g. in `s
 ```ts
 export function usePostSearch(q: string) {
   return useQuery({
-    queryKey: ["posts", "search", q],
+    queryKey: ['posts', 'search', q],
     queryFn: ({ signal }) =>
       apiFetch<ApiList<PostSummary>>(`/api/posts?q=${encodeURIComponent(q)}`, {
         signal,
       }),
-    enabled: q.trim() !== "",
+    enabled: q.trim() !== '',
   });
 }
 ```

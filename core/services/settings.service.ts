@@ -1,9 +1,9 @@
-import "server-only";
-import prisma from "@/core/db/prisma";
-import { ForbiddenError } from "@/core/errors";
-import { UserRole } from "@/generated/prisma/client";
-import type { CurrentUser } from "@/shared/types/user";
-import type { TestTimeLimitInput } from "@/shared/validators/settings";
+import 'server-only';
+import prisma from '@/core/db/prisma';
+import { ForbiddenError } from '@/core/errors';
+import { UserRole } from '@/generated/prisma/client';
+import type { CurrentUser } from '@/shared/types/user';
+import type { TestTimeLimitInput } from '@/shared/validators/settings';
 
 const APP_SETTING_ID = 1;
 

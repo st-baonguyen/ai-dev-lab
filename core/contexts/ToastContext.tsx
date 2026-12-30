@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
+import { useTranslations } from 'next-intl';
 import {
   createContext,
   useCallback,
@@ -9,11 +9,11 @@ import {
   useRef,
   useState,
   type ReactNode,
-} from "react";
+} from 'react';
 
 const SUCCESS_TIMEOUT_MS = 4000;
 
-type ToastKind = "success" | "error";
+type ToastKind = 'success' | 'error';
 type Toast = { id: number; kind: ToastKind; message: string };
 type ToastApi = {
   success: (message: string) => void;
@@ -38,15 +38,15 @@ export function ToastProvider({
     (kind: ToastKind, message: string) => {
       const id = ++nextId.current;
       setToasts((current) => [...current, { id, kind, message }]);
-      if (kind === "success") setTimeout(() => dismiss(id), SUCCESS_TIMEOUT_MS);
+      if (kind === 'success') setTimeout(() => dismiss(id), SUCCESS_TIMEOUT_MS);
     },
     [dismiss],
   );
 
   const api = useMemo<ToastApi>(
     () => ({
-      success: (message) => show("success", message),
-      error: (message) => show("error", message),
+      success: (message) => show('success', message),
+      error: (message) => show('error', message),
     }),
     [show],
   );
@@ -57,13 +57,13 @@ export function ToastProvider({
       <div className="fixed right-4 bottom-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
         <div role="status" aria-atomic="false" className="flex flex-col gap-2">
           {toasts
-            .filter((toast) => toast.kind === "success")
+            .filter((toast) => toast.kind === 'success')
             .map((toast) => (
               <ToastCard key={toast.id} toast={toast} onDismiss={dismiss} />
             ))}
         </div>
         {toasts
-          .filter((toast) => toast.kind === "error")
+          .filter((toast) => toast.kind === 'error')
           .map((toast) => (
             <div key={toast.id} role="alert">
               <ToastCard toast={toast} onDismiss={dismiss} />
@@ -81,21 +81,21 @@ function ToastCard({
   toast: Toast;
   onDismiss: (id: number) => void;
 }) {
-  const t = useTranslations("Toast");
+  const t = useTranslations('Toast');
 
   return (
     <div
       className={`flex items-start gap-3 rounded-md px-4 py-3 text-sm shadow-lg ${
-        toast.kind === "error"
-          ? "bg-red-600 text-white"
-          : "bg-foreground text-background"
+        toast.kind === 'error'
+          ? 'bg-red-600 text-white'
+          : 'bg-foreground text-background'
       }`}
     >
       <p className="min-w-0 flex-1 break-words">{toast.message}</p>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label={t("dismiss")}
+        aria-label={t('dismiss')}
         className="-my-0.5 -mr-1 flex size-6 shrink-0 items-center justify-center rounded opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
       >
         ×
@@ -107,6 +107,6 @@ function ToastCard({
 export function useToast(): ToastApi {
   const context = useContext(ToastContext);
   if (!context)
-    throw new Error("useToast must be used inside <ToastProvider>.");
+    throw new Error('useToast must be used inside <ToastProvider>.');
   return context;
 }
