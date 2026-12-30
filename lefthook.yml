@@ -1,15 +1,16 @@
 # Installed by `pnpm install` (the "prepare" script).
-# Jobs run one after another: prettier and eslint both rewrite the same files.
+# Jobs run one after another: eslint and prettier both rewrite the same files.
+# Prettier runs last, so that code changed by `eslint --fix` is formatted too.
 
 pre-commit:
   jobs:
-    - name: prettier
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
-      stage_fixed: true
-
     - name: eslint
       glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
       run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+    - name: prettier
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
 
     - name: gitleaks
