@@ -12,6 +12,13 @@ describe('PageContainer', () => {
     expect(classes()).toEqual(expect.arrayContaining(['max-w-4xl', 'sm:px-8']));
   });
 
+  it('is narrower for a form, with the same padding', () => {
+    renderUi(<PageContainer width="2xl">content</PageContainer>);
+
+    expect(classes()).toEqual(expect.arrayContaining(['max-w-2xl', 'sm:px-8']));
+    expect(classes()).not.toContain('max-w-4xl');
+  });
+
   it.each([
     ['sm', 'max-w-sm'],
     ['md', 'max-w-md'],

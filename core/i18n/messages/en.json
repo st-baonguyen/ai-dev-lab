@@ -32,6 +32,7 @@
   },
   "AdminTopics": {
     "title": "Topics",
+    "new": "Add topic",
     "emptyTitle": "No topics yet",
     "emptyDescription": "Topics you add will show up here.",
     "columnName": "Name",
@@ -43,7 +44,13 @@
     "deleteTitle": "Delete this topic?",
     "deleteDescription": "The topic \"{name}\" will be deleted permanently. This cannot be undone.",
     "deleteConfirm": "Delete topic",
-    "deleted": "The topic \"{name}\" was deleted."
+    "deleted": "The topic \"{name}\" was deleted.",
+    "fieldNameVi": "Vietnamese name",
+    "fieldNameEn": "English name",
+    "fieldNameKo": "Korean name",
+    "fieldMaxPerSet": "Max questions per set",
+    "maxPerSetHint": "From {min} to {max}.",
+    "created": "The topic \"{name}\" was added."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",

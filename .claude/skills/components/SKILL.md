@@ -82,7 +82,7 @@ Everything in this table exists in `shared/components/ui/`, `core/contexts/` or 
 
 | Need                           | Use                                                                                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| Frame of a page                | `PageContainer` (`width`: sm / md / 4xl, the default), gaps and alignment through `className`                 |
+| Frame of a page                | `PageContainer` (`width`: sm / md / 2xl / 4xl, the default), gaps and alignment through `className`           |
 | Any button                     | `Button` (`variant`: primary / secondary / destructive / ghost, `pending`) or `buttonClasses()` on a `<Link>` |
 | Form submit                    | `SubmitButton` (`pending`, `pendingLabel`)                                                                    |
 | Destructive confirmation       | `ConfirmDialog` (`destructive`, `confirmText` for typed confirmation, `pending`)                              |

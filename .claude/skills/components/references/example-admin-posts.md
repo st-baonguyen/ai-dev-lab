@@ -224,7 +224,7 @@ export default function NewPostPage() {
   const t = useTranslations('AdminPosts');
 
   return (
-    <PageContainer className="gap-6">
+    <PageContainer width="2xl" className="gap-6">
       <h1 className="text-2xl font-semibold">{t('new')}</h1>
       <CreatePostForm />
     </PageContainer>

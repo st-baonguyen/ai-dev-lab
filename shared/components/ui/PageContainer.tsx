@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 
-type PageWidth = 'sm' | 'md' | '4xl';
+type PageWidth = 'sm' | 'md' | '2xl' | '4xl';
 
 const WIDTHS: Record<PageWidth, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
+  '2xl': 'max-w-2xl sm:px-8',
   '4xl': 'max-w-4xl sm:px-8',
 };
 

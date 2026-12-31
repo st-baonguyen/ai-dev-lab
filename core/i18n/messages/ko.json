@@ -32,6 +32,7 @@
   },
   "AdminTopics": {
     "title": "주제",
+    "new": "주제 추가",
     "emptyTitle": "아직 주제가 없습니다",
     "emptyDescription": "추가한 주제가 여기에 표시됩니다.",
     "columnName": "이름",
@@ -43,7 +44,13 @@
     "deleteTitle": "이 주제를 삭제할까요?",
     "deleteDescription": "\"{name}\" 주제가 영구적으로 삭제되며 복구할 수 없습니다.",
     "deleteConfirm": "주제 삭제",
-    "deleted": "\"{name}\" 주제를 삭제했습니다."
+    "deleted": "\"{name}\" 주제를 삭제했습니다.",
+    "fieldNameVi": "베트남어 이름",
+    "fieldNameEn": "영어 이름",
+    "fieldNameKo": "한국어 이름",
+    "fieldMaxPerSet": "세트당 최대 문제 수",
+    "maxPerSetHint": "{min}개에서 {max}개까지.",
+    "created": "\"{name}\" 주제를 추가했습니다."
   },
   "Errors": {
     "VALIDATION_ERROR": "올바르지 않은 항목이 있습니다. 확인한 후 다시 제출해 주세요.",

@@ -59,10 +59,13 @@ describe('TopicTable', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('says so when there is no topic', () => {
+  it('invites to add a topic when there is none', () => {
     renderUi(<TopicTable topics={[]} />);
 
     expect(screen.getByRole('heading', { name: t.emptyTitle })).toBeTruthy();
+    expect(screen.getByRole('link', { name: t.new }).getAttribute('href')).toBe(
+      '/vi/admin/topics/new',
+    );
     expect(screen.queryByRole('table')).toBeNull();
   });
 
