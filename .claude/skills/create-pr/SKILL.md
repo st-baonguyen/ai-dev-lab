@@ -5,7 +5,7 @@ description: Suggest the commit message, PR title, PR description and labels, th
 
 # create-pr
 
-Turn the current branch's work into a clean commit and a well-formed GitHub PR. The team wants every commit and PR to look the same so history is scannable and PRs can be filtered by label. So: **suggest first, let the user confirm, then act.** Committing, pushing and opening a PR are visible to other people, so never do them before the user has seen the exact text.
+Turn the current branch's work into a clean commit and a well-formed GitHub PR. The team wants every commit and PR to look the same so history is scannable and PRs can be filtered by label. So: **suggest first, let the user confirm, then act.** Committing, pushing and opening a PR are visible to other people, so never do them before the user has seen the exact text. One exception: in the `driven-flow` skill the approved plan is that confirmation (its step 6), and the user reads the texts afterwards.
 
 Reply in the language the user writes in (often Vietnamese), but write commit messages, PR titles and labels in English. Write the PR description in the language of the PR template (English if the template has no clear language).
 
@@ -26,6 +26,7 @@ git diff <base>...HEAD --stat   # what the PR will contain
 - Work out the **base branch**: use what the user said; otherwise the repo default (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`). If the repo has several long-lived branches (develop / staging / main) and the user didn't say, ask which one to target — it decides whether there is a base-branch label.
 - If there are uncommitted changes, decide with the user whether they belong in this commit. Stage specific files rather than `git add -A`, and never stage secrets (`.env*`, credentials, keys). If there is nothing to commit and no commits ahead of base, say so and stop.
 - If you wrote or changed code in this same turn, run `pnpm format` and `pnpm lint --max-warnings 0` first (the pre-commit hook rewrites files, and code that changes after the review counts as not reviewed). Then run `.claude/hooks/review-code.sh diff`, give the first path it prints to the `code-reviewer` agent, and fix its real findings before you commit. If you fixed something, run `pnpm format` again and then `.claude/hooks/review-code.sh handoff`, or the `Stop` hook asks for another review. That hook only asks for it when the turn ends, which is too late if the PR is opened first. Skip this when the code has not changed since the `driven-flow` skill last ran `review-code.sh handoff`.
+- In a change with a spec, the `driven-flow` skill has already committed the plan and the tests locally, in that order. Leave those commits as they are and do not squash them: the order is the proof that the tests came first. What is left to commit is the implementation, with no file from `tests/` or `e2e/` in it.
 - Read the actual diff when the stat isn't enough to name the scope or explain the _why_.
 
 ### 2. Suggest the commit message
@@ -117,9 +118,9 @@ Any other target branch (`main`, `master`, release/*, feature branches) gets no 
 
 ### 6. Confirm, then execute
 
-Show the user one compact summary and wait for a yes (they may edit any part). When they already approved these exact texts in the `driven-flow` report, go straight to "After approval":
+Show the user one compact summary and wait for a yes (they may edit any part). When the commit and the PR come from the `driven-flow` skill, the approved plan is the yes: go straight to "After approval", and the user reads these texts on the PR and in the report that follows the green CI run:
 
-- commit message (and which files get staged)
+- commit message (and which files get staged), and the commits already on the branch if there are any
 - base ← head branches
 - PR title (`[Kind] Subject`)
 - PR description (full text)
