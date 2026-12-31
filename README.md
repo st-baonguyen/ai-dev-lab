@@ -68,7 +68,7 @@ Use `'USER'` to take the role away again.
 
 ## AI-Driven Development Lab
 
-**Current level: L5** ([evidence](docs/ai-levels/evidence/L5.md)) · Reached: L1, L2, L3, L5 · In progress: L4, 1 of 5 boxes done, the rest come with `FEAT-01` PR 1b ([evidence](docs/ai-levels/evidence/L4.md), [PR status](docs/plans/FEAT-01-roadmap.md)) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L5** ([evidence](docs/ai-levels/evidence/L5.md)) · Reached: L1, L2, L3, L5 · In progress: L4, 1 of 5 boxes done, the rest come with `FEAT-01` PR 1b ([evidence](docs/ai-levels/evidence/L4.md), [PR status](docs/plans/FEAT-01-roadmap.md)); L6, the agent side of the flow is in place, 1 of 10 boxes done ([evidence](docs/ai-levels/evidence/L6.md)) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -81,13 +81,13 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 | L3    | Foundation | Plan-first     | ✅     |
 | L4    | Discipline | Isolation      | 🟡     |
 | L5    | Discipline | Enforcement    | ✅     |
-| L6    | Discipline | Spec + TDD     | ⬜     |
+| L6    | Discipline | Spec + TDD     | 🟡     |
 | L7    | Scale      | Parallel       | ⬜     |
 | L8    | Scale      | Autonomous     | ⬜     |
 
 ### How to use the checklist
 
-1. Work through the levels in order. Each level is one branch (`chore/lN-<name>`) and one PR.
+1. Work through the levels in order. L1–L5 are one branch (`chore/lN-<name>`) and one PR each. L6–L8 take several PRs: the tooling first, then the features that prove the level.
 2. Tick a box only when the work is merged **and** recorded in `docs/ai-levels/evidence/LN.md` (copy [`_template.md`](docs/ai-levels/evidence/_template.md)).
 3. A level is **reached** when every box in it is ticked, even if a lower level is still open. Then set its row in the overview above to ✅ and update **Current level**, the highest level reached. A level with work under way is marked 🟡.
 4. Metric boxes need a measured number in the evidence file, not an estimate.
@@ -96,7 +96,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 - [x] `CLAUDE.md` created with `/init`, imports `@AGENTS.md`, trimmed by hand to what the code cannot tell the agent (no README duplication)
 - [x] 3 scoped rules in `.claude/rules/` for the busiest areas (`app/**`, `prisma/**` + `core/db/**`, tests), each stating the mistake it prevents
-- [x] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (now: `api-design`, `errors`, `database`, `components`, `typescript`, `driven-flow`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
+- [x] At least 3 skills in `.claude/skills/` with precise, trigger-oriented descriptions (now: `api-design`, `errors`, `database`, `components`, `typescript`, `driven-flow`, `spec`, `create-pr`, `prisma-cli`, `prisma-client-api`, `prisma-orm-setup`)
 - [x] One approved agent for this repo, documented in `CLAUDE.md`
 - [x] No rule contradicts `CLAUDE.md`; each rule stays inside its scope
 - [x] Metric (speed): first agent-assisted PR merged within 1 day — PR link in `L1.md`
@@ -134,32 +134,35 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 ### L6 · Spec-driven + TDD — specs define done
 
-- [ ] `docs/specs/_template.md`: EARS requirements, criterion IDs (`FEAT-xx-ACn`), out-of-scope, unchanged behavior
-- [ ] Specs stay at ≤ 7 criteria, one reviewable PR each
+- [x] `docs/specs/_template.md`: EARS requirements, criterion IDs (`FEAT-xx-ACn`), out-of-scope, unchanged behavior; three spec tiers (Tier 0 plan only, quick, full), each with its own approval
+- [ ] Specs stay at ≤ 7 criteria, one reviewable PR each, without vague words (`scripts/spec-check.sh lint`)
 - [ ] Test stack in place: Vitest (unit), Playwright (e2e), Stryker (mutation)
-- [ ] Tests cite criterion IDs, are committed first and fail for the right reason
+- [ ] The `test-writer` agent writes the tests from the approved spec; they cite criterion IDs, are committed first and fail for the right reason (`scripts/spec-check.sh red`)
+- [ ] Edit hook: once the tests are committed, only the `test-writer` agent changes them (`guard-scope.sh`)
 - [ ] CI rejects test edits in implementation commits; spec changes land before behavior changes
-- [ ] `FEAT-02` delivered: approved spec → red tests → implementation → green
+- [ ] `FEAT-02` (not chosen yet) delivered: approved spec → red tests → implementation → green
 - [ ] Metric (speed): ≤ 1 QA round trip per feature
 - [ ] Metric (quality): 100% of criteria covered by tests, mutation score > 70%
+- [ ] Baseline for L7 recorded: lead time from spec approval to merge, and change failure rate
 
 ### L7 · Parallel — more work, same quality
 
 - [ ] 2–3 features (`FEAT-03..05`) with approved specs, each touching a separate module
-- [ ] At most 3 sessions in parallel, one worktree each (L4)
-- [ ] Hooks stop edits outside the plan, to tests or to migrations
-- [ ] Notification / Stop hooks call the reviewer; draft PRs act as the status board
+- [ ] 2 sessions in parallel to start with, at most 3, one worktree each (needs L4)
+- [ ] Hooks stop edits outside the plan, to tests or to migrations (`guard-scope.sh`, built at L6), and no deviation gets past them
+- [ ] Notification / Stop hooks call the reviewer; draft PRs, opened when the plan is approved, act as the status board
 - [ ] Review done in batches, WIP limit lowered when PR wait time grows
 - [ ] Metric (speed): lead time from spec approval to merge 30% below L6 (`FEAT-02` baseline)
 - [ ] Metric (quality): change failure rate no higher than at L6
 
 ### L8 · Autonomous — agents deliver, people decide
 
-- [ ] `.github/workflows/agent.yml` (`claude-code-action@v1`) runs only on issues labeled `agent-ready` by someone with rights
+- [ ] `.github/workflows/agent.yml` (`claude-code-action@v1`) runs only on issues labeled `agent-ready` by someone with rights, each with an approved spec
+- [ ] Unattended runs only in a hardened sandbox on a trusted repo: the image and checks of CI, no secret but the model key, no run started by an outsider or a fork
 - [ ] Each run has a turn limit, retry limit, timeout and budget, with full logs
-- [ ] Least-privilege token (OIDC or scoped secret); agents cannot merge, all four check layers stay on
-- [ ] Cap on open agent PRs; issue and comment content treated as data (prompt-injection guard)
-- [ ] Review by risk: daily feature map (criteria met, risk, evidence, deviations) in `L8.md`
+- [ ] Least-privilege token (OIDC or scoped secret); agents cannot merge (a ruleset asks for a person's approval on agent PRs), all four check layers stay on
+- [ ] Cap on open agent PRs; issue, comment and dependency-doc content treated as data (prompt-injection guard)
+- [ ] Review by risk, evidence before the diff: daily feature map (criteria met, risk, evidence, deviations) in `L8.md`
 - [ ] 3–5 `agent-ready` issues with specs processed end to end
 - [ ] Metric (speed): > 50% of agent-ready issues reach a PR unattended
 - [ ] Metric (quality): > 70% of agent PRs merged without manual rework

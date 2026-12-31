@@ -26,8 +26,8 @@ Vì bỏ L6–L8 nên không có: spec EARS và mã `FEAT-xx-ACn`, quy trình te
 - App và các lệnh kiểm tra chạy trong dev container, bật bằng `docker compose`, không cần extension của VS Code. Claude Code chạy trong container, hoặc trên máy bằng app desktop (bước review của `driven-flow` cần app này). Từ PR 7, mỗi PR một worktree trong `.claude/worktrees/<task>`; các PR trước đó dùng branch thường ở thư mục gốc.
 - Mỗi worktree có branch, port, schema Postgres và `node_modules` riêng. Các worktree dùng chung container, pnpm store và service `db`.
 - Không đưa tài khoản git vào container. Ai commit và tạo PR tuỳ chỗ Claude Code chạy:
-  - Trên máy, PR ở thư mục gốc: Claude commit, push và tạo PR sau khi user duyệt (bước 4 của "Cách làm mỗi PR").
-  - Trên máy, PR trong worktree (từ PR 7): cũng sau khi user duyệt, nhưng commit phải chạy trong container qua `docker compose exec`, vì `node_modules` của worktree là bản Linux (user đặt sẵn tên và email git trong container). Push chạy từ máy, nơi có tài khoản git; plan của 1b phải chốt cách để hook pre-push qua được ở đó mà không tắt hook.
+  - Trên máy, PR ở thư mục gốc: Claude commit, push và tạo PR sau khi review của agent không còn lỗi phải sửa (bước 4 của "Cách làm mỗi PR").
+  - Trên máy, PR trong worktree (từ PR 7): cũng vào lúc đó, nhưng commit phải chạy trong container qua `docker compose exec`, vì `node_modules` của worktree là bản Linux (user đặt sẵn tên và email git trong container). Push chạy từ máy, nơi có tài khoản git; plan của 1b phải chốt cách để hook pre-push qua được ở đó mà không tắt hook.
   - Trong container: PR ở thư mục gốc thì user commit; PR trong worktree thì commit trong container (cần tên và email git, user tự đặt). User push và tạo PR từ máy. PR tạo tay không được tự gắn nhãn, nên phải chạy `.claude/hooks/label-pr.sh <số PR>`.
 - PR 1 thêm: mở port của container ra máy (3000 cho thư mục gốc, 3001–3002 cho worktree) và ghi cách chạy không cần extension vào `CLAUDE.md`.
 
@@ -115,7 +115,7 @@ Làm lần lượt theo thứ tự trong bảng: PR sau chỉ bắt đầu khi P
 1. **Plan (L3):** mở session mới, tạo branch từ `main` mới nhất (từ PR 7: chạy script của 1b để tạo worktree kèm branch, rồi làm mọi bước trong worktree đó), viết plan chi tiết `docs/plans/<branch>.md` (dấu `/` đổi thành `-`), mục tiêu dưới 60 dòng. Bạn duyệt rồi mới code; ghi "đã duyệt" vào dòng Trạng thái của plan.
 2. **Môi trường (L2), mọi PR:** tra tài liệu thư viện bằng Context7; chạy app và kiểm tra trong dev container. PR có dùng DB thì đọc DB qua Postgres MCP trong container (trên máy, server này đang lỗi kết nối, xem [`L2.md`](../ai-levels/evidence/L2.md)). App desktop chạy trên máy nên hiện chưa đọc DB được bằng cách này. PR 4a chọn chạy Claude Code trong container và review bằng agent `code-reviewer`.
 3. **Cô lập (L4), khi đủ điều kiện:** điều kiện là PR 1b đã merge, tức là từ PR 7. Worktree được tạo ngay ở bước 1; PR merge xong thì dọn bằng `worktree-prune.sh`.
-4. **Code, kiểm tra, review, báo cáo:** theo skill `driven-flow`. Viết unit test Vitest cho các quy tắc ở Part 2 của service. Không cài Playwright hay Stryker. Bạn duyệt báo cáo rồi mới commit và tạo PR bằng skill `create-pr`; bạn merge.
+4. **Code, kiểm tra, review, báo cáo:** theo skill `driven-flow`. Viết unit test Vitest cho các quy tắc ở Part 2 của service. Không cài Playwright hay Stryker. Review của agent không còn lỗi phải sửa thì agent commit và tạo PR bằng skill `create-pr`; CI xanh thì báo cáo, bạn review rồi merge.
 5. **Đối chiếu checklist AI level:** đọc yêu cầu của level trong [`PLAN.md`](../ai-levels/PLAN.md), so với các ô trong `README.md`. Ô đã tick thì bỏ qua. Ô chưa tick mà đủ bằng chứng thì ghi vào `docs/ai-levels/evidence/LN.md` rồi tick.
 
 Chỉ được tick khi PR đã merge, nên bước 5 của PR vừa merge nằm trong commit đầu của PR kế tiếp, cùng với cột Trạng thái ở trên. Sau PR 12 không còn PR kế tiếp, nên bước 5 của nó là một PR docs riêng.

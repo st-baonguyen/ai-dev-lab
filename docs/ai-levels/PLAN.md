@@ -10,11 +10,11 @@ Hiện trạng repo:
 - Chưa có: `CLAUDE.md`, `.claude/rules/`, hooks, `.mcp.json`, devcontainer, test runner, CI, branch ruleset, spec.
 - Mục tiêu: L1–L8 đầy đủ. Feature demo chọn sau (plan dùng placeholder `FEAT-xx`). Checklist viết bằng English.
 
-**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1, L2, L3 và L5 đã đạt (L5 làm trước L2–L4). L4 đang làm: 1/5 ô, phần còn lại ở PR 1b của `FEAT-01`. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự, mỗi level một branch/PR, xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
+**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1, L2, L3 và L5 đã đạt (L5 làm trước L2–L4). L4 đang làm: 1/5 ô, phần còn lại ở PR 1b của `FEAT-01`. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự; L1–L5 mỗi level một branch/PR, L6–L8 mỗi level nhiều PR. Xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
 
 ## Quy ước chung (áp dụng mọi level)
 
-- Mỗi level = 1 branch `chore/lN-<tên>` + 1 PR (dùng skill `create-pr`), plan hoặc spec đính kèm PR từ L3.
+- L1–L5: mỗi level = 1 branch `chore/lN-<tên>` + 1 PR (dùng skill `create-pr`), plan đính kèm PR từ L3. L6–L8: mỗi level nhiều PR, công cụ trước rồi tới các feature chứng minh level.
 - Mỗi level có file bằng chứng `docs/ai-levels/evidence/LN.md`: việc đã làm, link PR, số đo metric (speed + quality), ngày đạt.
 - Checklist trong [README.md](../../README.md#ai-driven-development-lab): tick `[x]` từng mục khi có bằng chứng; level được tính **đạt** khi mọi mục của level đó đều tick, kể cả khi level dưới còn mở. Khi đạt, đánh ✅ dòng tương ứng trong bảng overview của README và cập nhật `Current level`.
 
@@ -70,27 +70,60 @@ Theo chuẩn Level 5 của skill `setup-level-5` (kiểm bằng `check.sh` của
 
 **L6 — Spec-driven + TDD**
 
-- Template spec `docs/specs/_template.md`: requirement dạng EARS, ID `FEAT-xx-ACn`, out-of-scope, unchanged behavior, ≤ 7 criteria.
-- Vitest + Playwright cho e2e; Stryker cho mutation testing.
-- Quy trình: spec PR (duyệt) → commit test (đỏ, cite AC ID) → commit implementation (CI script kiểm tra commit implementation không sửa file test).
-- Làm `FEAT-02` theo đúng quy trình.
+Level này làm trong nhiều PR:
+
+1. **Flow phía agent** (`chore/l6-flow`): mẫu spec `docs/specs/_template.md` (EARS, mã `FEAT-xx-ACn` cho hành vi mới và `FEAT-xx-UBn` cho hành vi giữ nguyên, out-of-scope, ≤ 7 criteria), ba tầng spec, skill `spec`, agent `test-writer`, hook `guard-scope.sh`, script `scripts/spec-check.sh`, và bước "test trước" trong `driven-flow`.
+2. **Test stack và CI:** Playwright cho e2e (phải chốt cách đăng nhập khi test, vì app chỉ có Google sign-in), Stryker cho mutation trên các file feature đã đổi. Job CI mới: `spec-check trace`, kiểm tra commit implementation không sửa file test, mutation. Mỗi job mới phải thêm vào ruleset, cả file lẫn trên GitHub. `spec-check red` lúc đó chạy thêm test e2e.
+3. **Feature đầu tiên có spec** (`FEAT-02`, chưa chọn): PR spec, rồi PR implement theo flow dưới đây.
+
+Flow của một feature có spec:
+
+```
+issue hoặc yêu cầu → chọn tầng → spec → DUYỆT (full: merge PR spec; quick: trong chat, cùng plan)
+→ plan (khối scope, interface, bảng tiêu chí → test) → DUYỆT → commit plan
+→ test-writer viết test → spec-check red → commit test
+→ implement (hook khoá test) → verify (spec-check trace, guard-scope.sh check)
+→ review ở session mới → commit code, push, PR → CI (đỏ: quay lại implement)
+→ báo cáo → BẠN REVIEW → merge bằng merge commit
+```
+
+Chặng cuối theo đúng hình "From issue to merge" của playbook: agent review trước khi có PR, người review sau khi CI xanh. Duyệt plan là đủ để agent push và mở PR; nó chỉ dừng trước đó khi còn gap, còn lỗi phải sửa, hoặc không chạy được review. Trong dev container thì agent báo cáo và bạn push từ máy, như trước. Thứ tự này áp dụng cho mọi thay đổi theo `driven-flow`, kể cả Tier 0.
+
+Ba tầng (playbook chỉ nêu tên, định nghĩa là của repo): Tier 0 chỉ cần plan, khi không đổi hành vi mà người dùng hay client của API thấy được, và cho các PR còn lại của `FEAT-01`; quick tối đa 3 tiêu chí; full tối đa 7.
+
+Cách đo:
+
+- **QA round trip:** số lần user trả việc lại sau khi nhận báo cáo của `driven-flow` (yêu cầu sửa thay vì duyệt), đếm theo feature.
+- **Tiêu chí có test:** `scripts/spec-check.sh trace` không còn finding là 100%.
+- **Mutation score:** Stryker trên các file feature đó đổi.
+- **Mốc cho L7** (định nghĩa của repo): lead time tính từ lúc PR spec được merge (quick spec: giờ của commit spec) tới lúc PR implement được merge; change failure rate là tỉ lệ PR đã merge phải có PR `fix` hoặc revert trong 7 ngày.
 
 ### Phase 3 · Scale
 
 **L7 — Parallel**
 
-- Chọn 2–3 feature `FEAT-03..05` có spec đã duyệt, chạm module khác nhau.
-- Chạy song song tối đa 3 session (Claude Desktop sessions / `claude -w`), mỗi session một worktree (L4).
-- Hook Notification/Stop báo khi session cần người; hook chặn sửa ngoài file trong plan, sửa test, migration.
-- Mở draft PR ngay từ đầu làm status board; review theo lô.
-- Bằng chứng: lead time spec-duyệt → merge thấp hơn 30% so với FEAT-02 (L6); change failure rate không tăng.
+Cần L4 xong trước: mỗi session một worktree, port và schema Postgres riêng.
+
+- Chọn 2–3 feature `FEAT-03..05` có spec đã merge, chạm module khác nhau: khối `scope` trong plan của chúng không giao nhau.
+- Bắt đầu với 2 session song song (Claude Desktop sessions / `claude -w`), tối đa 3. Dev container mới mở port 3001–3002 cho worktree: session thứ ba cần thêm một port.
+- Sửa `driven-flow` ở level này: sau khi plan được duyệt thì push commit plan và mở draft PR làm status board; review của agent sạch thì push phần còn lại; CI xanh thì chuyển PR sang ready rồi báo cáo. Từ L6, flow đã chạy lại `.claude/hooks/label-pr.sh <số PR>` sau mỗi lần push vào PR đang mở. Với draft PR thì việc đó là bắt buộc: hook gắn nhãn chỉ chạy lúc `gh pr create`, khi PR mới có file plan, nên không chạy lại thì PR chạm file nhạy cảm mang sai nhãn.
+- Hook: `guard-scope.sh` (có từ L6) chặn sửa ngoài plan, sửa test, sửa migration. Thêm hook `Notification` báo khi session chờ người.
+- Review theo lô; giảm số session khi thời gian chờ review tăng.
+- Câu "không chạy hai PR cùng lúc" trong roadmap chỉ áp dụng cho `FEAT-01`.
+- Bằng chứng: lead time spec-duyệt → merge thấp hơn 30% so với mốc đo ở L6; change failure rate không tăng. Theo dõi thêm thời gian session chờ người và số sai lệch so với plan mà hook không bắt (`guard-scope.sh check`, mục tiêu 0).
 
 **L8 — Autonomous**
 
-- `.github/workflows/agent.yml` dùng `anthropics/claude-code-action@v1`, chỉ chạy khi issue có label `agent-ready` do người có quyền gắn; `max-turns`, timeout, budget; log đầy đủ.
-- Token tối thiểu quyền (`permissions:` chỉ `contents: write`, `pull-requests: write` trên branch agent), API key qua GitHub secret / OIDC; agent không được merge (ruleset L5).
-- Giới hạn số PR agent đang mở; mọi 4 lớp check vẫn bật.
-- Tạo 3–5 issue `agent-ready` (có spec), để agent tự mở PR.
+- `.github/workflows/agent.yml` dùng `anthropics/claude-code-action@v1`, chỉ chạy khi issue có label `agent-ready` do người có quyền gắn và issue trỏ tới spec đã merge. Issue template làm ở level này.
+- Chỉ chạy không người trông trong sandbox đã khoá, trên repo tin cậy: cùng image và cùng các check với CI, không có secret nào ngoài key của model, người ngoài và PR từ fork không kích hoạt được. Repo đang public, nên phải kiểm tra điểm này trước khi bật workflow.
+- Giới hạn mỗi lần chạy: `--max-turns`, `timeout-minutes`, số lần thử lại. Action không có input budget: budget đặt bằng hạn mức chi của key. Log đầy đủ (trên repo public action mặc định ẩn output).
+- Quyền: `permissions:` của workflow không giới hạn theo branch được. Workflow cần `contents: write`, `pull-requests: write`, `issues: write` và `id-token: write` (OIDC); giới hạn theo branch đặt ở ruleset. Key của model qua GitHub secret hoặc OIDC.
+- Agent không được merge: hiện chỉ có `permissions.deny` của Claude Code chặn `gh pr merge`, còn ruleset `main` không đòi approval. Trước khi bật workflow, thêm ruleset đòi 1 approval của người cho PR do agent mở.
+- Sửa `driven-flow` ở level này: lần duyệt plan trong chat được thay bằng spec đã merge cộng nhãn `agent-ready`; báo cáo sau khi CI xanh được ghi lên PR thay vì chat, và người review ở đó (thứ tự này có từ L6). Review của agent dùng `code-reviewer`, vì trong CI không mở được session mới. Quy tắc L3 trong `CLAUDE.md` (plan phải được duyệt trước khi code) cần một ngoại lệ ghi rõ, chỉ cho lần chạy trong workflow.
+- Thử ngay trong PR tạo workflow: hook của repo có chạy trong action không, và lệnh khớp `permissions.ask` có bị từ chối khi không ai trả lời không. Tài liệu Claude Code nói `claude -p` chạy hook của project và từ chối lệnh cần hỏi; chưa kiểm chứng với action. Đã thấy khi thử `claude -p --agent test-writer` ở L6: hook `Stop` (`review-code.sh`) vẫn đòi review code và câu trả lời cuối của agent chỉ còn nói về việc đó, nên lần chạy không người trông phải xử lý hook này.
+- Nội dung issue, comment và tài liệu của dependency là dữ liệu, không phải lệnh. Giới hạn số PR agent đang mở theo sức review; mọi 4 lớp check vẫn bật.
+- Review theo rủi ro: xem bằng chứng (log, kết quả test, link preview) trước diff; rà drift hằng tuần.
+- Tạo 3–5 issue `agent-ready` (có spec), để agent tự mở PR. Mẫu nhỏ, nên ghi số đếm bên cạnh tỉ lệ.
 - Bằng chứng: > 50% issue agent-ready thành PR không cần người; > 70% PR agent merge không phải sửa tay; bảng feature map hằng ngày (risk, evidence, deviation) trong `docs/ai-levels/evidence/L8.md`.
 
 ## Checklist
