@@ -66,7 +66,8 @@
     "CONFLICT": "This already exists, was just changed or is still in use. Reload the page and try again.",
     "BUSINESS_RULE": "This cannot be done right now. Reload the page and try again.",
     "INTERNAL_ERROR": "Something went wrong. Please try again.",
-    "TOPIC_NOT_EMPTY": "This topic has questions, so it cannot be deleted. Retired questions count too."
+    "TOPIC_NOT_EMPTY": "This topic has questions, so it cannot be deleted. Retired questions count too.",
+    "QUESTION_ANSWERS_LOCKED": "Someone has already answered this question, so its answers cannot change. Retire it and add a new question instead."
   },
   "Validation": {
     "required": "This field is required.",
@@ -81,7 +82,8 @@
     "tooFewItems": "Add at least {min, plural, one {# item} other {# items}}.",
     "tooManyItems": "Add at most {max, plural, one {# item} other {# items}}.",
     "wrongItemCount": "Exactly {count, plural, one {# item is} other {# items are}} required.",
-    "taken": "This is already in use. Enter something else."
+    "taken": "This is already in use. Enter something else.",
+    "duplicate": "This repeats another value. Enter something else."
   },
   "Common": {
     "cancel": "Cancel",

@@ -54,7 +54,7 @@ export function noContent(): Response {
 
 ### `shared/validators/common.ts`
 
-The file exists with `idSchema` (`z.uuid()`). Add this to it with the first list that has pages:
+The file exists with `idSchema` (`z.uuid()`) and this. Extend `paginationSchema` for a list that has pages:
 
 ```ts
 /** Largest value of a Postgres `int4` column (Prisma `Int`). */
@@ -71,8 +71,6 @@ export const paginationSchema = z.object({
     .default(1),
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(20),
 });
-
-export type Pagination = z.infer<typeof paginationSchema>;
 ```
 
 ### `core/constants/cache-tags.ts`

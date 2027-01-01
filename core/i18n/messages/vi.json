@@ -66,7 +66,8 @@
     "CONFLICT": "Dữ liệu này đã tồn tại, vừa thay đổi hoặc đang được dùng. Tải lại trang rồi thử lại.",
     "BUSINESS_RULE": "Không thể làm việc này lúc này. Tải lại trang rồi thử lại.",
     "INTERNAL_ERROR": "Có lỗi xảy ra. Vui lòng thử lại.",
-    "TOPIC_NOT_EMPTY": "Chủ đề này đã có câu hỏi nên không xoá được, kể cả khi các câu đó đã ngừng dùng."
+    "TOPIC_NOT_EMPTY": "Chủ đề này đã có câu hỏi nên không xoá được, kể cả khi các câu đó đã ngừng dùng.",
+    "QUESTION_ANSWERS_LOCKED": "Câu hỏi này đã có người làm nên không đổi được đáp án. Hãy ngừng dùng câu này rồi thêm câu mới."
   },
   "Validation": {
     "required": "Không được để trống.",
@@ -81,7 +82,8 @@
     "tooFewItems": "Cần ít nhất {min} mục.",
     "tooManyItems": "Tối đa {max} mục.",
     "wrongItemCount": "Cần đúng {count} mục.",
-    "taken": "Giá trị này đã được dùng. Nhập giá trị khác."
+    "taken": "Giá trị này đã được dùng. Nhập giá trị khác.",
+    "duplicate": "Giá trị này bị trùng. Nhập giá trị khác."
   },
   "Common": {
     "cancel": "Huỷ",
