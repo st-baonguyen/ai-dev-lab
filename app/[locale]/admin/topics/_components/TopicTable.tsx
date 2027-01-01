@@ -4,7 +4,8 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { unstable_rethrow } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useToast } from '@/core/contexts/ToastContext';
-import { Button } from '@/shared/components/ui/Button';
+import { Link } from '@/core/i18n/navigation';
+import { Button, buttonClasses } from '@/shared/components/ui/Button';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useErrorMessage } from '@/shared/hooks/useErrorMessage';
@@ -24,7 +25,15 @@ export function TopicTable({ topics }: { topics: readonly Topic[] }) {
 
   if (topics.length === 0) {
     return (
-      <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} />
+      <EmptyState
+        title={t('emptyTitle')}
+        description={t('emptyDescription')}
+        action={
+          <Link href="/admin/topics/new" className={buttonClasses('primary')}>
+            {t('new')}
+          </Link>
+        }
+      />
     );
   }
 

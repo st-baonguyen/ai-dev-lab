@@ -1,6 +1,6 @@
 # PR 5a–5d-2: bảng quiz, chủ đề và thời gian Test
 
-- **Trạng thái:** đã duyệt, gồm cả việc tách thành 4 PR sau khi code xong, rồi tách 5d thành 5d-1 và 5d-2. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md).
+- **Trạng thái:** đã duyệt, gồm cả việc tách thành 4 PR sau khi code xong, rồi tách 5d thành 5d-1 và 5d-2. Phần 5d-2 đã chuyển sang [`feat-quiz-topic-form.md`](feat-quiz-topic-form.md) (tách thêm 5d-3); chỗ nào ở đây nói khác thì theo file đó. Roadmap: [`FEAT-01-roadmap.md`](FEAT-01-roadmap.md).
 
 ## Context
 

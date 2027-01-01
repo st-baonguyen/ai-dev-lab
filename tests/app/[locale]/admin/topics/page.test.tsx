@@ -20,11 +20,21 @@ describe('AdminTopicsPage', () => {
     expect(await generateMetadata()).toEqual({ title });
   });
 
-  it('shows only the heading and a loading state until the user is known', () => {
+  it('shows no topics until the user is known', () => {
     renderUi(<AdminTopicsPage />);
 
     expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     expect(screen.getByText(messages.Common.loading)).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('links to the page that adds a topic', () => {
+    renderUi(<AdminTopicsPage />);
+
+    expect(
+      screen
+        .getByRole('link', { name: messages.AdminTopics.new })
+        .getAttribute('href'),
+    ).toBe('/vi/admin/topics/new');
   });
 });

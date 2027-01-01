@@ -1,22 +1,39 @@
 import { refresh } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { deleteTopicAction } from '@/app/[locale]/admin/topics/actions';
+import {
+  createTopicAction,
+  deleteTopicAction,
+} from '@/app/[locale]/admin/topics/actions';
 import { getCurrentUser } from '@/core/auth';
 import { ForbiddenError } from '@/core/errors';
-import { deleteTopic } from '@/core/services/topic.service';
+import { createTopic, deleteTopic } from '@/core/services/topic.service';
 import { UserRole } from '@/generated/prisma/browser';
 
 vi.mock('next/cache', () => ({ refresh: vi.fn() }));
 vi.mock('@/core/auth', () => ({ getCurrentUser: vi.fn() }));
 vi.mock('@/core/services/topic.service', () => ({
+  createTopic: vi.fn(),
   deleteTopic: vi.fn(),
 }));
 
 const currentUser = vi.mocked(getCurrentUser);
 const actor = { id: '1', name: 'Admin', role: UserRole.SUPER_ADMIN };
 const id = '00000000-0000-7000-8000-000000000102';
+const values = {
+  nameVi: 'Gia đình',
+  nameEn: 'Family',
+  nameKo: '가족',
+  maxPerSet: 10,
+};
 
 const actions = [
+  {
+    name: 'createTopicAction',
+    run: () => createTopicAction(values),
+    runInvalid: () => createTopicAction({ ...values, nameVi: '' }),
+    useCase: vi.mocked(createTopic),
+    args: [values, actor],
+  },
   {
     name: 'deleteTopicAction',
     run: () => deleteTopicAction(id),
