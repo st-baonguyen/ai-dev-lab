@@ -33,12 +33,15 @@
   "AdminTopics": {
     "title": "Chủ đề",
     "new": "Thêm chủ đề",
+    "edit": "Sửa chủ đề",
     "emptyTitle": "Chưa có chủ đề nào",
     "emptyDescription": "Các chủ đề bạn thêm sẽ hiện ở đây.",
     "columnName": "Tên",
     "columnMaxPerSet": "Số câu tối đa mỗi set",
     "columnQuestions": "Số câu hỏi",
     "columnActions": "Thao tác",
+    "editAction": "Sửa",
+    "editLabel": "Sửa chủ đề {name}",
     "delete": "Xoá",
     "deleteLabel": "Xoá chủ đề {name}",
     "deleteTitle": "Xoá chủ đề này?",
@@ -50,7 +53,10 @@
     "fieldNameKo": "Tên tiếng Hàn",
     "fieldMaxPerSet": "Số câu tối đa mỗi set",
     "maxPerSetHint": "Từ {min} đến {max} câu.",
-    "created": "Đã thêm chủ đề \"{name}\"."
+    "maxPerSetHintEdit": "Từ {min} đến {max} câu. Các set đã chia giữ nguyên cho tới lần chia sau.",
+    "maxPerSetHintAll": "Từ {min} đến {max} câu. Đây là số câu rút ngẫu nhiên từ mọi chủ đề cho mỗi lượt làm.",
+    "created": "Đã thêm chủ đề \"{name}\".",
+    "updated": "Đã lưu chủ đề \"{name}\"."
   },
   "Errors": {
     "VALIDATION_ERROR": "Một số ô chưa hợp lệ. Kiểm tra lại rồi gửi lại.",

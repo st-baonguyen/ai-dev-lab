@@ -33,12 +33,15 @@
   "AdminTopics": {
     "title": "Topics",
     "new": "Add topic",
+    "edit": "Edit topic",
     "emptyTitle": "No topics yet",
     "emptyDescription": "Topics you add will show up here.",
     "columnName": "Name",
     "columnMaxPerSet": "Max questions per set",
     "columnQuestions": "Questions",
     "columnActions": "Actions",
+    "editAction": "Edit",
+    "editLabel": "Edit topic {name}",
     "delete": "Delete",
     "deleteLabel": "Delete topic {name}",
     "deleteTitle": "Delete this topic?",
@@ -50,7 +53,10 @@
     "fieldNameKo": "Korean name",
     "fieldMaxPerSet": "Max questions per set",
     "maxPerSetHint": "From {min} to {max}.",
-    "created": "The topic \"{name}\" was added."
+    "maxPerSetHintEdit": "From {min} to {max}. Sets already split stay as they are until the next split.",
+    "maxPerSetHintAll": "From {min} to {max}. This many questions are drawn at random from all topics for each attempt.",
+    "created": "The topic \"{name}\" was added.",
+    "updated": "The topic \"{name}\" was saved."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",

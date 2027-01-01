@@ -33,12 +33,15 @@
   "AdminTopics": {
     "title": "주제",
     "new": "주제 추가",
+    "edit": "주제 수정",
     "emptyTitle": "아직 주제가 없습니다",
     "emptyDescription": "추가한 주제가 여기에 표시됩니다.",
     "columnName": "이름",
     "columnMaxPerSet": "세트당 최대 문제 수",
     "columnQuestions": "문제 수",
     "columnActions": "작업",
+    "editAction": "수정",
+    "editLabel": "{name} 주제 수정",
     "delete": "삭제",
     "deleteLabel": "{name} 주제 삭제",
     "deleteTitle": "이 주제를 삭제할까요?",
@@ -50,7 +53,10 @@
     "fieldNameKo": "한국어 이름",
     "fieldMaxPerSet": "세트당 최대 문제 수",
     "maxPerSetHint": "{min}개에서 {max}개까지.",
-    "created": "\"{name}\" 주제를 추가했습니다."
+    "maxPerSetHintEdit": "{min}개에서 {max}개까지. 이미 나눈 세트는 다시 나눌 때까지 그대로 유지됩니다.",
+    "maxPerSetHintAll": "{min}개에서 {max}개까지. 매번 모든 주제에서 이 수만큼 문제를 무작위로 뽑습니다.",
+    "created": "\"{name}\" 주제를 추가했습니다.",
+    "updated": "\"{name}\" 주제를 저장했습니다."
   },
   "Errors": {
     "VALIDATION_ERROR": "올바르지 않은 항목이 있습니다. 확인한 후 다시 제출해 주세요.",

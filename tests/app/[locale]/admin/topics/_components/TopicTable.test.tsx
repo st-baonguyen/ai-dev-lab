@@ -43,19 +43,28 @@ beforeEach(() => {
 });
 
 describe('TopicTable', () => {
-  it('shows each topic with its names and numbers', () => {
+  it('shows each topic with its names, numbers and edit link', () => {
     renderUi(<TopicTable topics={[all, family]} />);
 
     const row = screen.getByRole('row', { name: /Gia đình/ });
     expect(within(row).getByText('Family · 가족')).toBeTruthy();
     expect(within(row).getByText('15')).toBeTruthy();
     expect(within(row).getByText('3')).toBeTruthy();
+    expect(
+      within(row)
+        .getByRole('link', { name: t.editLabel.replace('{name}', 'Gia đình') })
+        .getAttribute('href'),
+    ).toBe(`/vi/admin/topics/${family.id}/edit`);
   });
 
-  it('offers no delete button for All', () => {
+  it('lets All be edited, but not deleted', () => {
     renderUi(<TopicTable topics={[all]} />);
 
-    expect(screen.getByRole('row', { name: /Tất cả/ })).toBeTruthy();
+    expect(
+      screen.getByRole('link', {
+        name: t.editLabel.replace('{name}', 'Tất cả'),
+      }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
