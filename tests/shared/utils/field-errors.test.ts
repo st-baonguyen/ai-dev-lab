@@ -78,6 +78,14 @@ describe('toFieldErrors', () => {
     expect(errorsOf(schema, value)).toEqual([{ key: 'invalid' }]);
   });
 
+  it('names a repeated value when the rule says so', () => {
+    const schema = z.string().superRefine((_text, ctx) => {
+      ctx.addIssue({ code: 'custom', params: { key: 'duplicate' } });
+    });
+
+    expect(errorsOf(schema, 'a')).toEqual([{ key: 'duplicate' }]);
+  });
+
   it('keys nested fields by their full path', () => {
     const schema = z.object({
       options: z.array(z.object({ text: z.string().max(3) })),

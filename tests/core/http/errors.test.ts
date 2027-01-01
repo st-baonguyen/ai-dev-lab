@@ -156,6 +156,7 @@ const REASONS = Object.keys({
   BUSINESS_RULE: true,
   INTERNAL_ERROR: true,
   TOPIC_NOT_EMPTY: true,
+  QUESTION_ANSWERS_LOCKED: true,
 } satisfies Record<ErrorReason, true>) as ErrorReason[];
 
 const PARAMS = {
@@ -172,6 +173,7 @@ const PARAMS = {
   tooManyItems: { max: 7 },
   wrongItemCount: { count: 7 },
   taken: undefined,
+  duplicate: undefined,
 } satisfies Record<FieldErrorKey, FieldError['params']>;
 
 describe.each([

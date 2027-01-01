@@ -7,7 +7,8 @@ export type ErrorCode =
   | 'BUSINESS_RULE'
   | 'INTERNAL_ERROR';
 
-export type ErrorReason = ErrorCode | 'TOPIC_NOT_EMPTY';
+export type ErrorReason =
+  ErrorCode | 'TOPIC_NOT_EMPTY' | 'QUESTION_ANSWERS_LOCKED';
 
 export type FieldErrorKey =
   | 'required'
@@ -22,7 +23,8 @@ export type FieldErrorKey =
   | 'tooFewItems'
   | 'tooManyItems'
   | 'wrongItemCount'
-  | 'taken';
+  | 'taken'
+  | 'duplicate';
 
 export type FieldError = {
   key: FieldErrorKey;

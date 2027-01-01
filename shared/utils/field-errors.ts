@@ -16,6 +16,8 @@ export function toFieldError(
       return limitError(issue.origin, 'min', issue.minimum, issue);
     case 'too_big':
       return limitError(issue.origin, 'max', issue.maximum, issue);
+    case 'custom':
+      return issue.params?.key === 'duplicate' ? { key: 'duplicate' } : INVALID;
     default:
       return INVALID;
   }
