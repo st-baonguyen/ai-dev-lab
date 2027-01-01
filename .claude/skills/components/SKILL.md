@@ -89,7 +89,8 @@ Everything in this table exists in `shared/components/ui/`, `core/contexts/` or 
 | Loading placeholder            | `Skeleton`, `TableSkeleton`                                                                                   |
 | No data                        | `EmptyState` (`title`, `description`, `action`)                                                               |
 | Label + control + inline error | `Field`                                                                                                       |
-| Text or number input           | `Input`, inside a `Field`                                                                                     |
+| Text or number input           | `Input`, or `Textarea` for several lines, inside a `Field`                                                    |
+| Pages of a list                | `Pagination` (`page`, `totalPages`, `hrefFor`)                                                                |
 | Success/error feedback         | `useToast()` from `core/contexts/ToastContext.tsx`                                                            |
 | Text of a server error         | `useErrorMessage()`: `ApiError` → translated text of its `reason`                                             |
 | Form state and validation      | `useZodForm(schema, { defaultValues })`: React Hook Form with our defaults and translated errors              |
@@ -137,7 +138,7 @@ function confirmDelete(post: PostSummary) {
 - Give every text field the default value `""`, not `undefined`, otherwise `isDirty` is wrong.
 - For a number input use `<Input inputMode="numeric">` with `register("limit", { setValueAs: parseNumberInput })` (`shared/utils/number-input.ts`): empty becomes `null`, so an optional number is `.nullable()` in the schema. Not `valueAsNumber`: it turns an empty input into `NaN`. Not `type="number"`: the browser reports text it cannot read, such as `-`, as empty, which would save "no value".
 - A change rechecks only the field being edited. When a rule compares two fields, recheck the other one if it was touched, or its error stays after the user fixes this one: `register("start", { onChange: () => { if (form.getFieldState("end").isTouched) void form.trigger("end"); } })`, and the same on `end` if the error can show under `start`.
-- Use `Controller` only for a component without a native input.
+- Use `Controller` / `useController` only for a component without a native input, and for radio buttons whose value is not text: React Hook Form ignores `setValueAs` on them, so `register` would give `"2"` instead of `2`.
 - `useUnsavedChanges(isDirty, form.reset)` warns on tab close/reload; pass its `confirmLeave` to `onNavigate` of in-app Cancel/Back links.
 - An edit form passes what the server sent as `values`: `useZodForm(schema, { defaultValues, values })`. React Hook Form reads `defaultValues` only once, and Next.js keeps hidden pages (one per language), so without `values` a kept form shows old data and saving it undoes a change made elsewhere. Fields the user has edited keep their text.
 - Next.js hides a page instead of unmounting it and keeps its state for a while, so reset a form that is done: `form.reset()` when it leaves the page, after a create or an edit; `form.reset(values)` after an edit that stays on the page, or the text from before the edit would come back. Not `form.reset(values)` before leaving: React Hook Form compares new `values` with the last ones it was given, so if someone sets the old value back, the kept form would go on showing yours.

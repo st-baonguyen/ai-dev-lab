@@ -83,7 +83,20 @@ export function TopicTable({ topics }: { topics: readonly Topic[] }) {
                     {format.number(topic.maxPerSet)}
                   </td>
                   <td className="py-3 pr-4 text-right tabular-nums">
-                    {topic.isAll ? '–' : format.number(topic.questionCount)}
+                    {topic.isAll ? (
+                      '–'
+                    ) : (
+                      <Link
+                        href={`/admin/topics/${topic.id}/questions`}
+                        aria-label={t('questionsLabel', {
+                          name,
+                          count: topic.questionCount,
+                        })}
+                        className="inline-flex h-10 items-center px-2 underline"
+                      >
+                        {format.number(topic.questionCount)}
+                      </Link>
+                    )}
                   </td>
                   <td className="py-3">
                     <div className="flex justify-end gap-1 whitespace-nowrap">

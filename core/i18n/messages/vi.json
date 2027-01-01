@@ -39,6 +39,7 @@
     "columnName": "Tên",
     "columnMaxPerSet": "Số câu tối đa mỗi set",
     "columnQuestions": "Số câu hỏi",
+    "questionsLabel": "{count, number} câu hỏi của chủ đề {name}",
     "columnActions": "Thao tác",
     "editAction": "Sửa",
     "editLabel": "Sửa chủ đề {name}",
@@ -57,6 +58,32 @@
     "maxPerSetHintAll": "Từ {min} đến {max} câu. Đây là số câu rút ngẫu nhiên từ mọi chủ đề cho mỗi lượt làm.",
     "created": "Đã thêm chủ đề \"{name}\".",
     "updated": "Đã lưu chủ đề \"{name}\"."
+  },
+  "AdminQuestions": {
+    "title": "Câu hỏi",
+    "new": "Thêm câu hỏi",
+    "backToTopics": "Về danh sách chủ đề",
+    "topic": "Chủ đề: {name}",
+    "filterLabel": "Lọc câu hỏi",
+    "statusActive": "Đang dùng",
+    "statusRetired": "Đã ngừng",
+    "emptyActiveTitle": "Chưa có câu hỏi đang dùng",
+    "emptyActiveDescription": "Các câu hỏi bạn thêm sẽ hiện ở đây.",
+    "emptyRetiredTitle": "Chưa có câu hỏi nào ngừng dùng",
+    "emptyRetiredDescription": "Câu đã ngừng dùng không còn vào lượt làm mới.",
+    "showActive": "Xem câu đang dùng",
+    "columnText": "Câu hỏi",
+    "columnCorrect": "Đáp án đúng",
+    "columnStatus": "Trạng thái",
+    "fieldText": "Câu hỏi",
+    "optionsLegend": "Đáp án",
+    "optionsHint": "Bấm nút tròn cạnh đáp án đúng.",
+    "fieldOption": "Đáp án {number}",
+    "markCorrect": "Đáp án {number} là đáp án đúng",
+    "correctRequired": "Chọn đáp án đúng.",
+    "fieldExplanation": "Giải thích",
+    "explanationHint": "Thứ tự đáp án bị xáo khi làm bài, nên hãy ghi nội dung đáp án, đừng ghi \"đáp án 1\".",
+    "created": "Đã thêm câu hỏi."
   },
   "Errors": {
     "VALIDATION_ERROR": "Một số ô chưa hợp lệ. Kiểm tra lại rồi gửi lại.",
@@ -91,6 +118,12 @@
     "typeToConfirm": "Gõ <strong>{text}</strong> để xác nhận.",
     "save": "Lưu",
     "saving": "Đang lưu…"
+  },
+  "Pagination": {
+    "label": "Phân trang",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "position": "Trang {page, number} / {totalPages, number}"
   },
   "ErrorPage": {
     "title": "Không tải được trang này",

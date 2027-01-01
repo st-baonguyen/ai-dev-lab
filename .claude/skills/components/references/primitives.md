@@ -12,7 +12,8 @@ All of these exist. Read the file for its props before you use it, extend it rat
 - **`ConfirmDialog.tsx`** — opens on mount, so render it only while needed: `{target && <ConfirmDialog … />}`. `confirmLabel` names the action ("Delete post"). `confirmText` makes the user type that text first. It is a modal `<dialog>`: everything outside it, toasts included, is dimmed and cannot be clicked. Close it before you show a toast.
 - **`EmptyState.tsx`** — `action` is the next step, e.g. a link styled with `buttonClasses()`.
 - **`Skeleton.tsx`** — `Skeleton`, `TableSkeleton`. Size a skeleton like the content it stands for.
-- **`Input.tsx`** — a styled `<input>` that takes all its props, `{...form.register("name")}` included.
+- **`Input.tsx`**, **`Textarea.tsx`** — a styled `<input>` and `<textarea>` that take all their props, `{...form.register("name")}` included.
+- **`Pagination.tsx`** — links, so it works in a Server Component. `hrefFor` is a function: a Server Component cannot pass it to a Client Component. Keep the filter in the address it returns. It shows nothing for a single page. Pass `meta.page` from the use case, not the page that was asked for, which may be past the end.
 - **`Field.tsx`** — `id` must match the control inside, and `error` is the translated text. Give the control `aria-invalid={!!error}` and, while there is an error, `aria-describedby="<id>-error"`.
 
 ## Contexts: `core/contexts/`

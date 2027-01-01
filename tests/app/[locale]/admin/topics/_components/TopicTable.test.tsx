@@ -43,13 +43,17 @@ beforeEach(() => {
 });
 
 describe('TopicTable', () => {
-  it('shows each topic with its names, numbers and edit link', () => {
+  it('shows each topic with its names, numbers and links', () => {
     renderUi(<TopicTable topics={[all, family]} />);
 
     const row = screen.getByRole('row', { name: /Gia đình/ });
     expect(within(row).getByText('Family · 가족')).toBeTruthy();
     expect(within(row).getByText('15')).toBeTruthy();
-    expect(within(row).getByText('3')).toBeTruthy();
+    expect(
+      within(row)
+        .getByRole('link', { name: '3 câu hỏi của chủ đề Gia đình' })
+        .getAttribute('href'),
+    ).toBe(`/vi/admin/topics/${family.id}/questions`);
     expect(
       within(row)
         .getByRole('link', { name: t.editLabel.replace('{name}', 'Gia đình') })
@@ -57,14 +61,12 @@ describe('TopicTable', () => {
     ).toBe(`/vi/admin/topics/${family.id}/edit`);
   });
 
-  it('lets All be edited, but not deleted', () => {
+  it('lets All be edited, but not deleted or given questions', () => {
     renderUi(<TopicTable topics={[all]} />);
 
     expect(
-      screen.getByRole('link', {
-        name: t.editLabel.replace('{name}', 'Tất cả'),
-      }),
-    ).toBeTruthy();
+      screen.getAllByRole('link').map((link) => link.getAttribute('href')),
+    ).toEqual([`/vi/admin/topics/${all.id}/edit`]);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
