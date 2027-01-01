@@ -13,6 +13,7 @@ import { useErrorMessage } from '@/shared/hooks/useErrorMessage';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useZodForm } from '@/shared/hooks/useZodForm';
 import type { ActionResult } from '@/shared/types/api';
+import type { Topic } from '@/shared/types/topic';
 import { parseNumberInput } from '@/shared/utils/number-input';
 import { topicName } from '@/shared/utils/topic-name';
 import {
@@ -20,7 +21,7 @@ import {
   topicSchema,
   type TopicInput,
 } from '@/shared/validators/topic';
-import { createTopicAction } from '../actions';
+import { createTopicAction, updateTopicAction } from '../actions';
 
 const NAME_FIELDS = [
   { name: 'nameVi', label: 'fieldNameVi' },
@@ -35,7 +36,16 @@ const EMPTY_TOPIC: TopicInput = {
   maxPerSet: MAX_PER_SET.default,
 };
 
-export function TopicForm() {
+function toInput({ nameVi, nameEn, nameKo, maxPerSet }: Topic): TopicInput {
+  return { nameVi, nameEn, nameKo, maxPerSet };
+}
+
+function maxPerSetHint(topic?: Topic) {
+  if (!topic) return 'maxPerSetHint';
+  return topic.isAll ? 'maxPerSetHintAll' : 'maxPerSetHintEdit';
+}
+
+export function TopicForm({ topic }: { topic?: Topic }) {
   const t = useTranslations('AdminTopics');
   const tCommon = useTranslations('Common');
   const tToast = useTranslations('Toast');
@@ -44,7 +54,10 @@ export function TopicForm() {
   const router = useRouter();
   const toast = useToast();
   const id = useId();
-  const form = useZodForm(topicSchema, { defaultValues: EMPTY_TOPIC });
+  const form = useZodForm(topicSchema, {
+    defaultValues: EMPTY_TOPIC,
+    values: topic && toInput(topic),
+  });
   const { errors, isDirty, isSubmitting } = form.formState;
   const { confirmLeave } = useUnsavedChanges(isDirty, form.reset);
   const [isNavigating, startNavigation] = useTransition();
@@ -53,7 +66,9 @@ export function TopicForm() {
   async function submit(values: TopicInput) {
     let result: ActionResult;
     try {
-      result = await createTopicAction(form.getValues());
+      result = topic
+        ? await updateTopicAction(topic.id, form.getValues())
+        : await createTopicAction(form.getValues());
     } catch (err) {
       unstable_rethrow(err);
       toast.error(tToast('connectionError'));
@@ -61,7 +76,8 @@ export function TopicForm() {
     }
     if (result.ok) {
       form.reset();
-      toast.success(t('created', { name: topicName(values, locale) }));
+      const name = topicName(values, locale);
+      toast.success(topic ? t('updated', { name }) : t('created', { name }));
       startNavigation(() => router.push('/admin/topics'));
     } else {
       form.setServerErrors(result.error.fieldErrors);
@@ -102,7 +118,7 @@ export function TopicForm() {
         id={`${id}-maxPerSet`}
         label={t('fieldMaxPerSet')}
         error={errors.maxPerSet?.message}
-        hint={t('maxPerSetHint', {
+        hint={t(maxPerSetHint(topic), {
           min: MAX_PER_SET.min,
           max: MAX_PER_SET.max,
         })}

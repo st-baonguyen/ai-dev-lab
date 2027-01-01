@@ -3,10 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createTopicAction,
   deleteTopicAction,
+  updateTopicAction,
 } from '@/app/[locale]/admin/topics/actions';
 import { getCurrentUser } from '@/core/auth';
 import { ForbiddenError } from '@/core/errors';
-import { createTopic, deleteTopic } from '@/core/services/topic.service';
+import {
+  createTopic,
+  deleteTopic,
+  updateTopic,
+} from '@/core/services/topic.service';
 import { UserRole } from '@/generated/prisma/browser';
 
 vi.mock('next/cache', () => ({ refresh: vi.fn() }));
@@ -14,6 +19,7 @@ vi.mock('@/core/auth', () => ({ getCurrentUser: vi.fn() }));
 vi.mock('@/core/services/topic.service', () => ({
   createTopic: vi.fn(),
   deleteTopic: vi.fn(),
+  updateTopic: vi.fn(),
 }));
 
 const currentUser = vi.mocked(getCurrentUser);
@@ -33,6 +39,13 @@ const actions = [
     runInvalid: () => createTopicAction({ ...values, nameVi: '' }),
     useCase: vi.mocked(createTopic),
     args: [values, actor],
+  },
+  {
+    name: 'updateTopicAction',
+    run: () => updateTopicAction(id, values),
+    runInvalid: () => updateTopicAction(id, { ...values, maxPerSet: 0 }),
+    useCase: vi.mocked(updateTopic),
+    args: [id, values, actor],
   },
   {
     name: 'deleteTopicAction',
@@ -82,5 +95,15 @@ describe.each(actions)('$name', ({ run, runInvalid, useCase, args }) => {
       error: { code: 'FORBIDDEN' },
     });
     expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateTopicAction', () => {
+  it('refuses an id that is not a UUID', async () => {
+    expect(await updateTopicAction('1', values)).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR' },
+    });
+    expect(updateTopic).not.toHaveBeenCalled();
   });
 });

@@ -86,12 +86,19 @@ export function TopicTable({ topics }: { topics: readonly Topic[] }) {
                     {topic.isAll ? '–' : format.number(topic.questionCount)}
                   </td>
                   <td className="py-3">
-                    <div className="flex justify-end gap-1">
+                    <div className="flex justify-end gap-1 whitespace-nowrap">
+                      <Link
+                        href={`/admin/topics/${topic.id}/edit`}
+                        aria-label={t('editLabel', { name })}
+                        className={buttonClasses('ghost', 'max-sm:px-2')}
+                      >
+                        {t('editAction')}
+                      </Link>
                       {!topic.isAll && (
                         <Button
                           variant="ghost"
                           aria-label={t('deleteLabel', { name })}
-                          className="text-red-600"
+                          className="text-red-600 max-sm:px-2"
                           onClick={() => setToDelete(topic)}
                         >
                           {t('delete')}
