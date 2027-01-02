@@ -39,6 +39,7 @@
     "columnName": "이름",
     "columnMaxPerSet": "세트당 최대 문제 수",
     "columnQuestions": "문제 수",
+    "questionsLabel": "{name} 주제의 문제 {count, number}개",
     "columnActions": "작업",
     "editAction": "수정",
     "editLabel": "{name} 주제 수정",
@@ -57,6 +58,32 @@
     "maxPerSetHintAll": "{min}개에서 {max}개까지. 매번 모든 주제에서 이 수만큼 문제를 무작위로 뽑습니다.",
     "created": "\"{name}\" 주제를 추가했습니다.",
     "updated": "\"{name}\" 주제를 저장했습니다."
+  },
+  "AdminQuestions": {
+    "title": "문제",
+    "new": "문제 추가",
+    "backToTopics": "주제 목록으로",
+    "topic": "주제: {name}",
+    "filterLabel": "문제 필터",
+    "statusActive": "사용 중",
+    "statusRetired": "사용 중지",
+    "emptyActiveTitle": "사용 중인 문제가 없습니다",
+    "emptyActiveDescription": "추가한 문제가 여기에 표시됩니다.",
+    "emptyRetiredTitle": "사용 중지한 문제가 없습니다",
+    "emptyRetiredDescription": "사용을 중지한 문제는 새로 푸는 퀴즈에 나오지 않습니다.",
+    "showActive": "사용 중인 문제 보기",
+    "columnText": "문제",
+    "columnCorrect": "정답",
+    "columnStatus": "상태",
+    "fieldText": "문제",
+    "optionsLegend": "보기",
+    "optionsHint": "정답 옆의 버튼을 선택하세요.",
+    "fieldOption": "보기 {number}",
+    "markCorrect": "보기 {number}번이 정답",
+    "correctRequired": "정답을 선택하세요.",
+    "fieldExplanation": "해설",
+    "explanationHint": "문제를 풀 때 보기 순서가 섞이므로 \"보기 1\" 대신 보기 내용을 적어 주세요.",
+    "created": "문제를 추가했습니다."
   },
   "Errors": {
     "VALIDATION_ERROR": "올바르지 않은 항목이 있습니다. 확인한 후 다시 제출해 주세요.",
@@ -91,6 +118,12 @@
     "typeToConfirm": "확인하려면 <strong>{text}</strong>을(를) 입력하세요.",
     "save": "저장",
     "saving": "저장 중…"
+  },
+  "Pagination": {
+    "label": "페이지 이동",
+    "previous": "이전",
+    "next": "다음",
+    "position": "{page, number} / {totalPages, number} 페이지"
   },
   "ErrorPage": {
     "title": "페이지를 불러오지 못했습니다",

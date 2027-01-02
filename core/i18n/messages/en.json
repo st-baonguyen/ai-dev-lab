@@ -39,6 +39,7 @@
     "columnName": "Name",
     "columnMaxPerSet": "Max questions per set",
     "columnQuestions": "Questions",
+    "questionsLabel": "{count, plural, one {# question} other {# questions}} in topic {name}",
     "columnActions": "Actions",
     "editAction": "Edit",
     "editLabel": "Edit topic {name}",
@@ -57,6 +58,32 @@
     "maxPerSetHintAll": "From {min} to {max}. This many questions are drawn at random from all topics for each attempt.",
     "created": "The topic \"{name}\" was added.",
     "updated": "The topic \"{name}\" was saved."
+  },
+  "AdminQuestions": {
+    "title": "Questions",
+    "new": "Add question",
+    "backToTopics": "Back to topics",
+    "topic": "Topic: {name}",
+    "filterLabel": "Filter questions",
+    "statusActive": "In use",
+    "statusRetired": "Retired",
+    "emptyActiveTitle": "No questions in use yet",
+    "emptyActiveDescription": "Questions you add will show up here.",
+    "emptyRetiredTitle": "No retired questions",
+    "emptyRetiredDescription": "Retired questions are left out of new attempts.",
+    "showActive": "Show questions in use",
+    "columnText": "Question",
+    "columnCorrect": "Correct answer",
+    "columnStatus": "Status",
+    "fieldText": "Question",
+    "optionsLegend": "Answers",
+    "optionsHint": "Select the button next to the correct answer.",
+    "fieldOption": "Answer {number}",
+    "markCorrect": "Answer {number} is correct",
+    "correctRequired": "Choose the correct answer.",
+    "fieldExplanation": "Explanation",
+    "explanationHint": "Answers are shuffled in an attempt, so quote the answer itself instead of writing \"answer 1\".",
+    "created": "The question was added."
   },
   "Errors": {
     "VALIDATION_ERROR": "Some fields are not valid. Check them and submit again.",
@@ -91,6 +118,12 @@
     "typeToConfirm": "Type <strong>{text}</strong> to confirm.",
     "save": "Save",
     "saving": "Saving…"
+  },
+  "Pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "Page {page, number} of {totalPages, number}"
   },
   "ErrorPage": {
     "title": "This page could not be loaded",
