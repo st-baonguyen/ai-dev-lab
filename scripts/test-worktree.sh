@@ -112,6 +112,7 @@ out="$(setup feat/one)"
 log="$(cat "$tmp/log")"
 one="$(port feat-one)"
 contains "it says where the app will be" "$out" "http://localhost:$one"
+if [ "$one" -ge 3003 ]; then ok "ports 3001 and 3002 are left to the dev container"; else bad "port of the dev container" "$one"; fi
 is "its own branch" "$(git -C "$wt/feat-one" branch --show-current)" feat/one
 is "its own database" "$(has_db ailab_wt_feat_one)" yes
 contains "the env file points to that database" "$(cat "$wt/feat-one/.env")" '@localhost:5433/ailab_wt_feat_one"'
