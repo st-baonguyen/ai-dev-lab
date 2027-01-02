@@ -26,7 +26,7 @@ export default function AdminQuestionsPage({
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">{t('title')}</h1>
       </div>
-      <Suspense fallback={<TableSkeleton rows={5} columns={3} />}>
+      <Suspense fallback={<TableSkeleton rows={5} columns={4} />}>
         <QuestionList params={params} searchParams={searchParams} />
       </Suspense>
     </PageContainer>
