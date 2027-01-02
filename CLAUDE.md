@@ -78,12 +78,11 @@ The agent's review happens before the PR exists. The user reads its result in th
 
 ## Worktrees (L4)
 
-- `scripts/worktree-setup.sh <branch>` makes `.claude/worktrees/<branch>` (`/` becomes `-`) from the latest `origin/main`, with its own port, its own database `ailab_wt_…` and its own env file, and prints how to start the app. Run it again to finish a setup that failed; that also applies pending migrations, so not while one is a draft. Once the PR is merged, `scripts/worktree-prune.sh --yes` removes the three, and the local branch.
+- `scripts/worktree-setup.sh <branch>` makes `.claude/worktrees/<branch>` (`/` becomes `-`) from the latest `origin/main`, with its own port, its own database `ailab_wt_…` and its own env file, and prints how to start the app. Run it again to finish a setup that failed; that also applies pending migrations, so not while one is a draft. Once the PR is merged, `scripts/worktree-prune.sh --yes` removes the worktree, its database and its local branch.
 - On the host only: packages installed in the dev container are Linux ones, and the git hooks would fail with them at push time.
 - Run `docker compose` from the main checkout only. In a worktree it starts a second, empty Postgres.
 - A worktree has no Google keys. Use `DEV_ACTOR_ID` (below): Alice is a `USER`, and Bob is a `SUPER_ADMIN` in worktree databases only. To be a guest, use a private window: cookies of `localhost:3000` reach the other ports too.
 - While the dev container runs, Docker also opens the files of a new worktree, and the setup can stop with `ENFILE: file table overflow`. Run it again, or stop the `workspace` container first.
-- When an agent runs `pnpm dev`, Next.js adds a feedback block to `AGENTS.md` (`experimental.agentFeedback`). Take it out with `git restore AGENTS.md`, or `worktree-prune.sh` keeps the worktree.
 - Test the scripts with `bash scripts/test-worktree.sh`.
 
 ## Dev container and MCP (L2)

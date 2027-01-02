@@ -25,6 +25,7 @@
 | `README.md`, `docs/ai-levels/PLAN.md`                            | Câu chữ mới ở dưới; L7 đổi "schema" thành "database"                                                                                                                                                                                                                    |
 | `CLAUDE.md`                                                      | Hai lệnh mới; `docker compose` luôn chạy ở thư mục gốc, vì chạy trong worktree sẽ bật một Postgres thứ hai                                                                                                                                                              |
 | `docs/plans/FEAT-01-roadmap.md`, `docs/ai-levels/evidence/L4.md` | 6c đã merge (#53); sửa phần môi trường theo hai điểm trên; tách PR 8 thành 8a–8c, 9 thành 9a–9b, 10 thành 10a–10b, 11 thành 11a–11b; ghi số đo                                                                                                                          |
+| `next.config.ts`                                                 | Bỏ `experimental.agentFeedback` (thêm sau khi chạy thử, user đã đồng ý): tuỳ chọn này làm `pnpm dev` do agent chạy sửa `AGENTS.md`, nên script dọn giữ lại mọi worktree                                                                                                 |
 
 **Câu chữ mới trong README** (ô chỉ tick sau khi PR này merge, ở commit đầu của PR 7; `PLAN.md` sửa theo cùng ý):
 
@@ -47,6 +48,7 @@
 1. `bash scripts/test-worktree.sh`: tên branch sai bị từ chối, port bận bị bỏ qua, chạy trong container thì dừng; prune giữ worktree chưa merge, còn file chưa commit, chưa có commit, đang chạy app, không do script tạo; không có `--yes` thì không xoá gì.
 2. Chạy thật ngay trong repo, với Postgres local (đổi từ bản clone tạm, user đã đồng ý): `time scripts/worktree-setup.sh` cho hai branch thử, chạy hai app cùng lúc. Bob thêm chủ đề ở bên A; bên B và database gốc không có. `worktree-prune.sh` chỉ liệt kê và giữ cả hai, vì chưa merge. Xong thì xoá tay worktree, branch và database thử. Phần `--yes` xoá thật chờ worktree của PR 7.
 3. `pnpm format:check`, `pnpm lint --max-warnings 0`, `pnpm typecheck`, `pnpm test`, `.claude/hooks/guard-scope.sh check`.
+4. Với cấu hình mới, Next.js không thêm đoạn phản hồi vào `AGENTS.md` khi agent chạy app, và gỡ đoạn đã có.
 
 ```scope
 scripts/worktree-setup.sh
@@ -58,4 +60,5 @@ CLAUDE.md
 docs/ai-levels/PLAN.md
 docs/ai-levels/evidence/L4.md
 docs/plans/FEAT-01-roadmap.md
+next.config.ts
 ```

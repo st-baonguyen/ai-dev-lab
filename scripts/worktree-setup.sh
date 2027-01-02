@@ -4,6 +4,7 @@
 # Usage: scripts/worktree-setup.sh <branch>     e.g. feat/quiz-question-import
 # The branch starts at the latest origin/main, unless it exists already. Run it again to finish a
 # setup that failed. That also installs packages, applies pending migrations and runs the seed.
+# One setup at a time: two that start at the same moment can pick the same port.
 set -euo pipefail
 . "$(dirname "$0")/worktree-common.sh"
 
