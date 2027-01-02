@@ -32,7 +32,7 @@ docker compose up --build
 
 ### Google sign-in
 
-The app starts without these values; only signing in fails until they are set. Create an OAuth client of type "Web application" in the Google Cloud console with the redirect URI `http://localhost:3000/api/auth/callback/google` (add ports 3001 and 3002 for worktrees), then add to `.env`:
+The app starts without these values; only signing in fails until they are set. Create an OAuth client of type "Web application" in the Google Cloud console with the redirect URI `http://localhost:3000/api/auth/callback/google`, then add to `.env`:
 
 | Variable                                   | Value                                                              |
 | ------------------------------------------ | ------------------------------------------------------------------ |
@@ -68,7 +68,7 @@ Use `'USER'` to take the role away again.
 
 ## AI-Driven Development Lab
 
-**Current level: L5** ([evidence](docs/ai-levels/evidence/L5.md)) · Reached: L1, L2, L3, L5 · In progress: L4, 1 of 5 boxes done, the rest come with `FEAT-01` PR 1b ([evidence](docs/ai-levels/evidence/L4.md), [PR status](docs/plans/FEAT-01-roadmap.md)); L6, the agent side of the flow is in place, 1 of 10 boxes done ([evidence](docs/ai-levels/evidence/L6.md)) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
+**Current level: L5** ([evidence](docs/ai-levels/evidence/L5.md)) · Reached: L1, L2, L3, L5 · In progress: L4, 1 of 5 boxes done, the rest come with `FEAT-01` PR 7 and 8a ([evidence](docs/ai-levels/evidence/L4.md), [PR status](docs/plans/FEAT-01-roadmap.md)); L6, the agent side of the flow is in place, 1 of 10 boxes done ([evidence](docs/ai-levels/evidence/L6.md)) · L6–L8 out of scope for `FEAT-01` · Plan: [docs/ai-levels/PLAN.md](docs/ai-levels/PLAN.md) · Evidence: [docs/ai-levels/evidence/](docs/ai-levels/evidence/)
 
 Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), with the detailed checklist below.
 
@@ -117,9 +117,9 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 
 ### L4 · Isolation — tasks never collide
 
-- [ ] `scripts/worktree-setup.sh <task>` creates one worktree + one branch per task, copies `.env`, installs from the shared pnpm store
-- [ ] Each worktree gets its own port (3001, 3002, …) and its own Postgres schema
-- [ ] `scripts/worktree-prune.sh` removes merged worktrees, branches and schemas
+- [ ] `scripts/worktree-setup.sh <branch>` creates one worktree + one branch per task, writes it an env file of its own (no secrets copied), installs from the shared pnpm store
+- [ ] Each worktree gets its own port (3001, 3002, …) and its own Postgres database
+- [ ] `scripts/worktree-prune.sh` removes merged worktrees, branches and databases
 - [x] Worktree folder is git-ignored; the sandbox mounts the repo root (not just the worktree)
 - [ ] Two tasks run side by side without touching each other's state
 
