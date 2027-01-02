@@ -15,10 +15,15 @@ import { useErrorMessage } from '@/shared/hooks/useErrorMessage';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useZodForm } from '@/shared/hooks/useZodForm';
 import type { ActionResult } from '@/shared/types/api';
+import type { Question, QuestionDetail } from '@/shared/types/question';
 import type { Topic } from '@/shared/types/topic';
 import { topicName } from '@/shared/utils/topic-name';
-import { OPTION_COUNT, questionSchema } from '@/shared/validators/question';
-import { createQuestionAction } from '../actions';
+import {
+  OPTION_COUNT,
+  questionSchema,
+  type QuestionInput,
+} from '@/shared/validators/question';
+import { createQuestionAction, updateQuestionAction } from '../actions';
 
 const OPTION_INDEXES = Array.from({ length: OPTION_COUNT }, (_, i) => i);
 
@@ -29,9 +34,20 @@ const EMPTY_QUESTION = {
   explanation: '',
 };
 
+function toInput({ text, options, explanation }: Question): QuestionInput {
+  return {
+    text,
+    options: options.map((option) => ({ text: option.text })),
+    correctOption: options.findIndex(({ isCorrect }) => isCorrect),
+    explanation,
+  };
+}
+
 const optionName = (index: number) => `options.${index}.text` as const;
 
-export function QuestionForm({ topic }: { topic: Topic }) {
+type QuestionFormProps = { topic: Topic; question?: QuestionDetail };
+
+export function QuestionForm({ topic, question }: QuestionFormProps) {
   const t = useTranslations('AdminQuestions');
   const tCommon = useTranslations('Common');
   const tToast = useTranslations('Toast');
@@ -40,8 +56,12 @@ export function QuestionForm({ topic }: { topic: Topic }) {
   const router = useRouter();
   const toast = useToast();
   const id = useId();
-  const listHref = `/admin/topics/${topic.id}/questions`;
-  const form = useZodForm(questionSchema, { defaultValues: EMPTY_QUESTION });
+  const listHref = `/admin/topics/${topic.id}/questions${question?.isRetired ? '?status=retired' : ''}`;
+  const answersLocked = question?.hasAttempts ?? false;
+  const form = useZodForm(questionSchema, {
+    defaultValues: EMPTY_QUESTION,
+    values: question && toInput(question),
+  });
   const { errors, isDirty, isSubmitting } = form.formState;
   const { confirmLeave } = useUnsavedChanges(isDirty, form.reset);
   // Registered first, because a failed save focuses the first invalid field in this order.
@@ -57,7 +77,9 @@ export function QuestionForm({ topic }: { topic: Topic }) {
   async function submit() {
     let result: ActionResult;
     try {
-      result = await createQuestionAction(topic.id, form.getValues());
+      result = question
+        ? await updateQuestionAction(question.id, form.getValues())
+        : await createQuestionAction(topic.id, form.getValues());
     } catch (err) {
       unstable_rethrow(err);
       toast.error(tToast('connectionError'));
@@ -65,7 +87,7 @@ export function QuestionForm({ topic }: { topic: Topic }) {
     }
     if (result.ok) {
       form.reset();
-      toast.success(t('created'));
+      toast.success(t(question ? 'updated' : 'created'));
       startNavigation(() => router.push(listHref));
     } else {
       form.setServerErrors(result.error.fieldErrors);
@@ -80,6 +102,11 @@ export function QuestionForm({ topic }: { topic: Topic }) {
       .map(optionName)
       .filter((name) => form.getFieldState(name).isTouched);
     if (touched.length > 0) void form.trigger(touched);
+  }
+
+  function answersNote() {
+    if (errors.correctOption) return t('correctRequired');
+    return answersLocked ? t('answersLocked') : t('optionsHint');
   }
 
   return (
@@ -112,7 +139,7 @@ export function QuestionForm({ topic }: { topic: Topic }) {
           id={`${id}-correctOption-note`}
           className={`text-sm ${errors.correctOption ? 'text-red-600' : 'text-black/60 dark:text-white/60'}`}
         >
-          {errors.correctOption ? t('correctRequired') : t('optionsHint')}
+          {answersNote()}
         </p>
         {OPTION_INDEXES.map((index) => {
           const fieldId = `${id}-option-${index}`;
@@ -126,10 +153,10 @@ export function QuestionForm({ topic }: { topic: Topic }) {
                 ref={index === 0 ? correctOption.ref : undefined}
                 checked={correctOption.value === index}
                 onChange={() => correctOption.onChange(index)}
-                disabled={pending}
+                disabled={pending || answersLocked}
                 aria-label={t('markCorrect', { number })}
                 aria-describedby={`${id}-correctOption-note`}
-                className="mt-9 size-4 shrink-0"
+                className="mt-9 size-4 shrink-0 scheme-light-dark"
               />
               <div className="min-w-0 flex-1">
                 <Field
@@ -140,9 +167,14 @@ export function QuestionForm({ topic }: { topic: Topic }) {
                   <Input
                     id={fieldId}
                     autoComplete="off"
-                    readOnly={pending}
+                    readOnly={pending || answersLocked}
                     aria-invalid={!!error}
                     aria-describedby={error && `${fieldId}-error`}
+                    className={
+                      answersLocked
+                        ? 'border-dashed text-black/60 dark:text-white/60'
+                        : ''
+                    }
                     {...form.register(optionName(index), {
                       onChange: () => recheckOtherOptions(index),
                     })}

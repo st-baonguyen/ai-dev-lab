@@ -18,6 +18,7 @@ vi.mock('@/core/auth', () => ({ requireSuperAdmin: vi.fn() }));
 vi.mock('@/core/services/topic.service', () => ({ getTopic: vi.fn() }));
 vi.mock('@/app/[locale]/admin/topics/[id]/questions/actions', () => ({
   createQuestionAction: vi.fn(),
+  updateQuestionAction: vi.fn(),
 }));
 
 const guard = vi.mocked(requireSuperAdmin);

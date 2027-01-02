@@ -12,6 +12,9 @@ import { renderUi } from '@/tests/support/render';
 vi.mock('@/core/auth', () => ({ requireSuperAdmin: vi.fn() }));
 vi.mock('@/core/services/topic.service', () => ({ getTopic: vi.fn() }));
 vi.mock('@/core/services/question.service', () => ({ listQuestions: vi.fn() }));
+vi.mock('@/app/[locale]/admin/topics/[id]/questions/actions', () => ({
+  retireQuestionAction: vi.fn(),
+}));
 
 const guard = vi.mocked(requireSuperAdmin);
 const get = vi.mocked(getTopic);

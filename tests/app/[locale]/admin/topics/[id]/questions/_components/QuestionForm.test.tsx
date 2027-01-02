@@ -2,7 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QuestionForm } from '@/app/[locale]/admin/topics/[id]/questions/_components/QuestionForm';
-import { createQuestionAction } from '@/app/[locale]/admin/topics/[id]/questions/actions';
+import {
+  createQuestionAction,
+  updateQuestionAction,
+} from '@/app/[locale]/admin/topics/[id]/questions/actions';
 import messages from '@/core/i18n/messages/vi.json';
 import type { ActionResult } from '@/shared/types/api';
 import { renderUi } from '@/tests/support/render';
@@ -26,9 +29,11 @@ vi.mock('@/core/i18n/navigation', async (original) => ({
 }));
 vi.mock('@/app/[locale]/admin/topics/[id]/questions/actions', () => ({
   createQuestionAction: vi.fn(),
+  updateQuestionAction: vi.fn(),
 }));
 
 const create = vi.mocked(createQuestionAction);
+const update = vi.mocked(updateQuestionAction);
 const t = messages.AdminQuestions;
 const topic = {
   id: '00000000-0000-7000-8000-000000000103',
@@ -40,6 +45,19 @@ const topic = {
   questionCount: 0,
 };
 const ANSWERS = ['할아버지', '할머니', '삼촌', '이모'];
+const question = {
+  id: '00000000-0000-7000-8000-000000000201',
+  topicId: topic.id,
+  text: 'Ai là bố của bố?',
+  explanation: 'Bố của bố là 할아버지.',
+  options: ANSWERS.map((text, index) => ({
+    id: String(index),
+    text,
+    isCorrect: index === 0,
+  })),
+  isRetired: false,
+  hasAttempts: false,
+};
 
 type User = ReturnType<typeof renderUi>['user'];
 type Control = HTMLInputElement | HTMLTextAreaElement;
@@ -66,13 +84,14 @@ async function fillIn(user: User, texts = ANSWERS) {
 beforeEach(() => {
   push.mockReset();
   create.mockReset().mockResolvedValue({ ok: true, data: undefined });
+  update.mockReset().mockResolvedValue({ ok: true, data: undefined });
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('QuestionForm', () => {
+describe('QuestionForm for a new question', () => {
   it('adds the question, empties the form and goes to the list', async () => {
     const { user } = renderUi(<QuestionForm topic={topic} />);
     await fillIn(user);
@@ -212,5 +231,159 @@ describe('QuestionForm', () => {
     await user.click(cancel());
     expect(confirm).toHaveBeenCalledWith(messages.UnsavedChanges.confirm);
     expect(radio(2).checked).toBe(false);
+  });
+});
+
+describe('QuestionForm for an existing question', () => {
+  const saved = {
+    text: question.text,
+    options: ANSWERS.map((text) => ({ text })),
+    correctOption: 0,
+    explanation: question.explanation,
+  };
+  const replace = async (user: User, control: Control, text: string) => {
+    await user.clear(control);
+    await user.type(control, text);
+  };
+
+  it('starts with the saved question, saves the changes and goes to the list', async () => {
+    const { user } = renderUi(
+      <QuestionForm topic={topic} question={question} />,
+    );
+    expect(field(t.fieldText).value).toBe(question.text);
+    expect(answers().map(({ value }) => value)).toEqual(ANSWERS);
+    expect(radio(1).checked).toBe(true);
+    expect(field(t.fieldExplanation).value).toBe(question.explanation);
+
+    await replace(user, answer(4), '고모');
+    await user.click(radio(4));
+    await user.click(save());
+
+    expect(await screen.findByText(t.updated)).toBeTruthy();
+    expect(update.mock.calls).toEqual([
+      [
+        question.id,
+        {
+          ...saved,
+          options: ['할아버지', '할머니', '삼촌', '고모'].map((text) => ({
+            text,
+          })),
+          correctOption: 3,
+        },
+      ],
+    ]);
+    expect(create).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(`/admin/topics/${topic.id}/questions`),
+    );
+  });
+
+  it('locks the answers of a question with attempts, but not its texts', async () => {
+    const { user } = renderUi(
+      <QuestionForm
+        topic={topic}
+        question={{ ...question, hasAttempts: true }}
+      />,
+    );
+    expect(screen.getByText(t.answersLocked)).toBeTruthy();
+    expect(screen.queryByText(t.optionsHint)).toBeNull();
+
+    await user.type(answer(1), '!');
+    await user.click(radio(2));
+    await replace(user, field(t.fieldText), 'Bố của bố là ai?');
+    await replace(user, field(t.fieldExplanation), 'Là 할아버지.');
+    await user.click(save());
+
+    await waitFor(() =>
+      expect(update.mock.calls).toEqual([
+        [
+          question.id,
+          { ...saved, text: 'Bố của bố là ai?', explanation: 'Là 할아버지.' },
+        ],
+      ]),
+    );
+  });
+
+  it('explains when someone answered the question in the meantime, and keeps the text', async () => {
+    update.mockResolvedValue({
+      ok: false,
+      error: {
+        code: 'BUSINESS_RULE',
+        reason: 'QUESTION_ANSWERS_LOCKED',
+        message: '',
+      },
+    });
+    const { user } = renderUi(
+      <QuestionForm topic={topic} question={question} />,
+    );
+    await replace(user, field(t.fieldText), 'Bố của bố là ai?');
+    await user.click(radio(2));
+    await user.click(save());
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      messages.Errors.QUESTION_ANSWERS_LOCKED,
+    );
+    expect(field(t.fieldText).value).toBe('Bố của bố là ai?');
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('does not undo a change that was saved somewhere else', async () => {
+    const { user, rerender } = renderUi(
+      <QuestionForm topic={topic} question={question} />,
+    );
+    await replace(user, field(t.fieldText), 'Bố của bố là ai?');
+
+    rerender(
+      <QuestionForm
+        topic={topic}
+        question={{
+          ...question,
+          options: question.options.map((option, index) => ({
+            ...option,
+            isCorrect: index === 1,
+          })),
+        }}
+      />,
+    );
+    expect(radio(2).checked).toBe(true);
+    await user.click(save());
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(question.id, {
+        ...saved,
+        text: 'Bố của bố là ai?',
+        correctOption: 1,
+      }),
+    );
+  });
+
+  it('shows the saved question again when it was set back somewhere else', async () => {
+    const { user, rerender } = renderUi(
+      <QuestionForm topic={topic} question={question} />,
+    );
+    await user.click(radio(2));
+    await replace(user, answer(3), '고모');
+    await user.click(save());
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
+
+    rerender(<QuestionForm topic={topic} question={{ ...question }} />);
+
+    expect(radio(1).checked).toBe(true);
+    expect(answers().map(({ value }) => value)).toEqual(ANSWERS);
+  });
+
+  it('goes back to the retired questions from a retired one', async () => {
+    const { user } = renderUi(
+      <QuestionForm
+        topic={topic}
+        question={{ ...question, isRetired: true }}
+      />,
+    );
+    const retiredList = `/admin/topics/${topic.id}/questions?status=retired`;
+    expect(cancel().getAttribute('href')).toBe(retiredList);
+
+    await user.click(save());
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith(retiredList));
   });
 });
