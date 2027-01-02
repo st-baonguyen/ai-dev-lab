@@ -118,7 +118,7 @@ Levels L1–L8 of the SupremeTech **AI-Driven Development** playbook (2026/10), 
 ### L4 · Isolation — tasks never collide
 
 - [ ] `scripts/worktree-setup.sh <branch>` creates one worktree + one branch per task, writes it an env file of its own (no secrets copied), installs from the shared pnpm store
-- [ ] Each worktree gets its own port (3001, 3002, …) and its own Postgres database
+- [ ] Each worktree gets its own port (3003, 3004, …) and its own Postgres database
 - [ ] `scripts/worktree-prune.sh` removes merged worktrees, branches and databases
 - [x] Worktree folder is git-ignored; the sandbox mounts the repo root (not just the worktree)
 - [ ] Two tasks run side by side without touching each other's state

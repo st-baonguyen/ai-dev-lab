@@ -28,14 +28,15 @@ if [ -e "$dir" ]; then
   port="$(worktree_port "$dir")"
 else
   git -C "$root" fetch --quiet origin || die "could not fetch from origin"
-  port=3001
+  # Not 3001 or 3002: the dev container publishes both, and does not start while one is taken.
+  port=3003
   taken=' '
   for other in "$root"/.claude/worktrees/*; do
     if is_ours "$other"; then taken="$taken$(worktree_port "$other") "; fi
   done
   while port_busy "$port" || [[ "$taken" = *" $port "* ]]; do
     port=$((port + 1))
-    [ "$port" -le 3099 ] || die "no free port between 3001 and 3099"
+    [ "$port" -le 3099 ] || die "no free port between 3003 and 3099"
   done
 
   # --relative-paths: git in the dev container sees the repo at another path and can still read it.

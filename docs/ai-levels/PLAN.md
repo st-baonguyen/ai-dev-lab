@@ -50,7 +50,7 @@ Hiện trạng repo:
 
 **L4 — Isolation**
 
-- Script `scripts/worktree-setup.sh <branch>`: tạo `git worktree` ở `.claude/worktrees/<branch>` (`/` thành `-`) kèm branch, ghi env file riêng (không copy secret), gán port riêng (3001, 3002…), tạo database Postgres riêng, `pnpm install` từ store chung, chạy `prisma migrate deploy` và seed. Worktree chạy trên máy, không chạy trong dev container.
+- Script `scripts/worktree-setup.sh <branch>`: tạo `git worktree` ở `.claude/worktrees/<branch>` (`/` thành `-`) kèm branch, ghi env file riêng (không copy secret), gán port riêng (3003, 3004…), tạo database Postgres riêng, `pnpm install` từ store chung, chạy `prisma migrate deploy` và seed. Worktree chạy trên máy, không chạy trong dev container.
 - Script `scripts/worktree-prune.sh`: xoá worktree + database + branch đã merge; mặc định chỉ liệt kê, có `--yes` mới xoá.
 - Thêm `.claude/worktrees/` vào `.gitignore`.
 - Bằng chứng: 2 worktree chạy song song không đụng nhau.
