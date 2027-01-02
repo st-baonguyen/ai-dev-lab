@@ -10,7 +10,7 @@ Hiện trạng repo:
 - Chưa có: `CLAUDE.md`, `.claude/rules/`, hooks, `.mcp.json`, devcontainer, test runner, CI, branch ruleset, spec.
 - Mục tiêu: L1–L8 đầy đủ. Feature demo chọn sau (plan dùng placeholder `FEAT-xx`). Checklist viết bằng English.
 
-**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1, L2, L3 và L5 đã đạt (L5 làm trước L2–L4). L4 đang làm: 1/5 ô, phần còn lại ở PR 1b của `FEAT-01`. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự; L1–L5 mỗi level một branch/PR, L6–L8 mỗi level nhiều PR. Xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
+**Trạng thái:** Bước 0 (khung lab: overview trong README, checklist, plan, mẫu evidence) đã xong. L1, L2, L3 và L5 đã đạt (L5 làm trước L2–L4). L4 đang làm: 1/5 ô; script ở PR 1b của `FEAT-01`, các ô còn lại tick ở PR 7 và 8a. L6–L8 ngoài phạm vi `FEAT-01`. Thứ tự PR và lúc nào tick ô nào: [roadmap FEAT-01](../plans/FEAT-01-roadmap.md). File này chỉ mô tả yêu cầu của từng level, ô tick nằm ở README. Các level làm tuần tự; L1–L5 mỗi level một branch/PR, L6–L8 mỗi level nhiều PR. Xong thì tick checklist trong [README.md](../../README.md#ai-driven-development-lab) và cập nhật overview trong README.
 
 ## Quy ước chung (áp dụng mọi level)
 
@@ -50,8 +50,8 @@ Hiện trạng repo:
 
 **L4 — Isolation**
 
-- Script `scripts/worktree-setup.sh <task>`: tạo `git worktree` ở `.claude/worktrees/<task>` (hoặc `claude -w`), copy `.env`, gán `PORT` riêng (3001, 3002…), tạo schema Postgres riêng (`?schema=<task>`), `pnpm install` từ store chung, chạy `prisma migrate deploy`.
-- Script `scripts/worktree-prune.sh`: xoá worktree + schema + branch đã merge.
+- Script `scripts/worktree-setup.sh <branch>`: tạo `git worktree` ở `.claude/worktrees/<branch>` (`/` thành `-`) kèm branch, ghi env file riêng (không copy secret), gán port riêng (3001, 3002…), tạo database Postgres riêng, `pnpm install` từ store chung, chạy `prisma migrate deploy` và seed. Worktree chạy trên máy, không chạy trong dev container.
+- Script `scripts/worktree-prune.sh`: xoá worktree + database + branch đã merge; mặc định chỉ liệt kê, có `--yes` mới xoá.
 - Thêm `.claude/worktrees/` vào `.gitignore`.
 - Bằng chứng: 2 worktree chạy song song không đụng nhau.
 
@@ -102,10 +102,10 @@ Cách đo:
 
 **L7 — Parallel**
 
-Cần L4 xong trước: mỗi session một worktree, port và schema Postgres riêng.
+Cần L4 xong trước: mỗi session một worktree, port và database riêng.
 
 - Chọn 2–3 feature `FEAT-03..05` có spec đã merge, chạm module khác nhau: khối `scope` trong plan của chúng không giao nhau.
-- Bắt đầu với 2 session song song (Claude Desktop sessions / `claude -w`), tối đa 3. Dev container mới mở port 3001–3002 cho worktree: session thứ ba cần thêm một port.
+- Bắt đầu với 2 session song song (Claude Desktop sessions / `claude -w`), tối đa 3.
 - Sửa `driven-flow` ở level này: sau khi plan được duyệt thì push commit plan và mở draft PR làm status board; review của agent sạch thì push phần còn lại; CI xanh thì chuyển PR sang ready rồi báo cáo. Từ L6, flow đã chạy lại `.claude/hooks/label-pr.sh <số PR>` sau mỗi lần push vào PR đang mở. Với draft PR thì việc đó là bắt buộc: hook gắn nhãn chỉ chạy lúc `gh pr create`, khi PR mới có file plan, nên không chạy lại thì PR chạm file nhạy cảm mang sai nhãn.
 - Hook: `guard-scope.sh` (có từ L6) chặn sửa ngoài plan, sửa test, sửa migration. Thêm hook `Notification` báo khi session chờ người.
 - Review theo lô; giảm số session khi thời gian chờ review tăng.
@@ -139,4 +139,4 @@ Overview và checklist đầy đủ L1–L8 nằm trong [README.md](../../README
 ## Verification
 
 - Bước 0: mở README trên GitHub preview, kiểm tra bảng overview render đúng, checklist trong README đủ checkbox cho 8 level, link tới `docs/ai-levels/` hoạt động.
-- Mỗi level sau: trước khi tick, chạy lại kiểm tra cụ thể của level (vd L4 `time scripts/worktree-setup.sh demo`; L5 PR vi phạm bị chặn; L6 `pnpm test` + `pnpm stryker run`; L8 run log của workflow) và ghi số đo vào `evidence/LN.md`.
+- Mỗi level sau: trước khi tick, chạy lại kiểm tra cụ thể của level (vd L4 `time scripts/worktree-setup.sh chore/demo`; L5 PR vi phạm bị chặn; L6 `pnpm test` + `pnpm stryker run`; L8 run log của workflow) và ghi số đo vào `evidence/LN.md`.

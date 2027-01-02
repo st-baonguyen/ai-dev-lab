@@ -22,6 +22,8 @@ pnpm test                      # vitest run (unit tests in tests/: *.test.ts in 
 pnpm test:coverage             # the same with coverage; fails below 90%, as in CI
 pnpm test:watch                # vitest in watch mode
 scripts/spec-check.sh lint <spec>   # a spec in docs/specs/: complete and testable? Also: trace, red
+scripts/worktree-setup.sh <branch>  # one task = one worktree with its own branch, port and database
+scripts/worktree-prune.sh           # lists the merged worktrees; --yes removes them with branch and database
 
 docker compose up -d db        # Postgres 17 on host port 5433 (override with DB_PORT)
 pnpm prisma generate           # regenerate client after any schema change
@@ -74,10 +76,19 @@ The agent's review happens before the PR exists. The user reads its result in th
 - **Not covered by the hook:** PRs opened outside Claude Code and commits pushed after the PR was opened. Label such a PR with `.claude/hooks/label-pr.sh <number>`; the `driven-flow` skill does so after each push to an open PR.
 - A kind label only means that no rule asks for a person: CI still has to pass, and a person merges.
 
+## Worktrees (L4)
+
+- `scripts/worktree-setup.sh <branch>` makes `.claude/worktrees/<branch>` (`/` becomes `-`) from the latest `origin/main`, with its own port, its own database `ailab_wt_…` and its own env file, and prints how to start the app. Run it again to finish a setup that failed; that also applies pending migrations, so not while one is a draft. Once the PR is merged, `scripts/worktree-prune.sh --yes` removes the worktree, its database and its local branch.
+- On the host only: packages installed in the dev container are Linux ones, and the git hooks would fail with them at push time.
+- Run `docker compose` from the main checkout only. In a worktree it starts a second, empty Postgres.
+- A worktree has no Google keys. Use `DEV_ACTOR_ID` (below): Alice is a `USER`, and Bob is a `SUPER_ADMIN` in worktree databases only. To be a guest, use a private window: cookies of `localhost:3000` reach the other ports too.
+- While the dev container runs, Docker also opens the files of a new worktree, and the setup can stop with `ENFILE: file table overflow`. Run it again, or stop the `workspace` container first.
+- Test the scripts with `bash scripts/test-worktree.sh`.
+
 ## Dev container and MCP (L2)
 
 - **Dev container** (`.devcontainer/`): same Node image as `Dockerfile`, plus the compose `db`. It mounts the repo but hides the host's `.env` and `.env.local` behind an empty file; settings come from `.devcontainer/docker-compose.yml`. Compose passes four sign-in values from the host's root env file by name (listed in `README.md`, "Google sign-in"): use development values only, and recreate the container after changing one. Do not mount `~/.ssh`, `~/.aws`, `~/.claude` or any other credentials.
-- **Without the VS Code extension** (run on the host, from the repo root): `touch .env .env.local`, then `docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml up -d --build workspace db`. First time only: `docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml exec -u node -w /workspaces/ai-lab workspace sh -c "pnpm install --frozen-lockfile && pnpm prisma generate && pnpm prisma migrate deploy"`. Then start Claude Code with `... exec -u node -w /workspaces/ai-lab workspace claude` (without `-w` it opens in `/`, not the repo). `pnpm dev` in the container is reachable at `http://localhost:3000` on the host (ports 3001–3002 are for worktrees). The container does not start while one of these host ports is taken, e.g. by `pnpm dev` on the host or the root `app` service: stop that first, or set `WEB_PORT`, `WORKTREE_PORT_1` or `WORKTREE_PORT_2` to a free host port.
+- **Without the VS Code extension** (run on the host, from the repo root): `touch .env .env.local`, then `docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml up -d --build workspace db`. First time only: `docker compose -f docker-compose.yml -f .devcontainer/docker-compose.yml exec -u node -w /workspaces/ai-lab workspace sh -c "pnpm install --frozen-lockfile && pnpm prisma generate && pnpm prisma migrate deploy"`. Then start Claude Code with `... exec -u node -w /workspaces/ai-lab workspace claude` (without `-w` it opens in `/`, not the repo). `pnpm dev` in the container is reachable at `http://localhost:3000` on the host (it also holds ports 3001–3002, so worktrees on the host then start at 3003). The container does not start while one of these host ports is taken, e.g. by `pnpm dev` on the host or the root `app` service: stop that first, or set `WEB_PORT`, `WORKTREE_PORT_1` or `WORKTREE_PORT_2` to a free host port.
 - **Git in the container:** started with `docker compose` as above, it has no git login. Opened with VS Code, it does: VS Code shares the host's git login and SSH agent, so a process inside can push to any repository the user can (accepted in `docs/ai-levels/evidence/L2.md`). Either way, for work in the repo root the user commits, pushes and opens the PR from the host.
 - **MCP** (`.mcp.json`): `context7` for library docs (send library names and questions only, never project code or data) and `postgres` for reading the local database. Prefer `node_modules/next/dist/docs/` and the Prisma skills when they cover the question.
 - **`postgres` is read-only**: it logs in as the `readonly` role (`docker/postgres/init/01-readonly-role.sql`) and `dbhub.toml` sets `readonly = true`. It cannot read `Session`, `Account` and `Verification`; a new table with secrets needs the same `REVOKE` in its migration and in that SQL file. Change data through migrations or the seed; never point it at the `postgres` user or a hosted database. A `db` volume created before L2 lacks the role: run the command at the top of that SQL file once.
